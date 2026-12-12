@@ -20,7 +20,7 @@
 
 import { modulationPicture, modulationSpectrogramPicture, spectrogramPicture } from "./pictures.js";
 
-const PYODIDE_VERSION = "314.0.7"; // what Cho measured on 2026-10-03 (draw_speech.md, M6)
+const PYODIDE_VERSION = "314.0.8"; // Cho measured 314.0.7 on 2026-10-03 (draw_speech.md, M6); 314.0.8 ships the same packages
 const SONORE_VERSION = "0.10.0"; // keep in step with pyproject.toml (app.md, D5)
 // The wheel's file on PyPI (from https://pypi.org/project/sonore/<version>/#files),
 // which is fetched directly: PyPI's by-name address redirects without the
