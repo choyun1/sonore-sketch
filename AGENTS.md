@@ -37,6 +37,12 @@ pass.
   options, a recommendation, and Cho's answer before code. Numbers in a
   design document come from a script in `tools/` (most are
   `measure_*.py`) and name it.
+- **Reasons in words; a decision's label is only a pointer** (the same
+  rule as sonore's philosophy.md, "Code"). Code, docstrings and tests
+  state the reason for a design choice in plain words, so they read
+  without the design documents. The decision's label may follow the
+  reason, with its document named: "(app.md, D5)". Many existing comments
+  cite a bare label; rewrite one when its file is next edited.
 - **The sound comes from sonore.** If a tab needs something sonore lacks,
   propose it as a change to sonore instead of writing the signal
   processing here.
