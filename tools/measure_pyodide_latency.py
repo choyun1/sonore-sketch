@@ -44,7 +44,7 @@ import tempfile
 import time
 
 SONORE_VERSION = "0.4.0"
-PYODIDE_VERSION = "314.0.7"  # the npm "latest" tag on 2026-10-03
+PYODIDE_VERSION = "314.0.8"  # the npm "latest" tag on 2026-12-12 (314.0.7 on 2026-10-03)
 WARM_REPEATS = 3
 FS = 16000
 
