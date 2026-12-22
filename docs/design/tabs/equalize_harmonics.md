@@ -1,0 +1,281 @@
+# The Equalize harmonics tab
+
+A twelfth tab: a steady harmonic complex, and a slider for the level of
+each harmonic, set as one would set a graphic equalizer. Pull a slider
+down and that harmonic gets quieter; pull the first three to the bottom
+and hear the pitch stay where it was (the missing fundamental); leave only
+the odd harmonics and hear the tone go hollow. The sound comes from
+`so.harmonic_complex`.
+
+Status: proposed, nothing built. Cho asked for this on 2026-12-22 ("just
+changing a harmonic complex's spectrum, like you'd do on an equalizer").
+The same day Cho asked for three changes to the first draft: no jump in
+loudness when the phase changes (H6 now plays the tab at one RMS), a schwa
+as the starting shape (H5), and instrument shapes: clarinet, violin,
+trumpet, flute and a typical organ diapason (H5, Q6). The decisions below
+(H1-H11) wait for Cho's answers.
+
+This project is AI-assisted: the document, `tools/measure_harmonic_eq.py`
+and `tools/measure_instrument_spectra.py` were drafted by Claude (Claude Code), for Cho to review.
+
+## Why
+
+The harmonic complex is the most used stimulus in pitch and timbre
+research, and the first thing to do with one is to change its spectrum:
+take harmonics away, tilt the levels, boost one harmonic and hear it pop
+out. None of the eleven tabs does this simply. The nearest is Draw a voice,
+and it differs in three ways:
+
+- Draw a voice's filter is a curve over **frequency**, fixed while the
+  pitch moves, as a vocal tract is. Here each slider belongs to a
+  **harmonic number**: change the F0 and every harmonic keeps its level,
+  so the shape of the spectrum moves with the pitch.
+- Draw a voice changes over time (a pitch line, curves at moments). Here
+  nothing changes over time: one F0, one set of levels, for the whole
+  sound.
+- Draw a voice has breathiness and noise. Here there are only the
+  harmonics, and a choice of their starting phases, which Draw a voice
+  does not offer (draw_voice.md, S7).
+
+## How the claims are verified
+
+Every number is tagged **[measure]** (printed by `tools/measure_harmonic_eq.py`,
+or for the instruments `tools/measure_instrument_spectra.py`, which run sonore 0.11.0 natively on one core, as Pyodide has none to spare,
+on a 4-core Linux cloud container with Python 3.13, NumPy 2.5 and SciPy
+1.18, one run; it is not an independent check) or **[estimate]**.
+
+## What sonore provides
+
+Everything the tab needs is public in sonore 0.11, so it needs no new
+sonore release.
+
+- `so.harmonic_complex(duration, fs, f0, harmonics=, amplitudes=,
+  phases=, rng=)` with a fixed F0 makes `sum a_n cos(2 pi n f0 t + phi_n)`
+  over the harmonic numbers given, one amplitude each, at RMS 1. It drops
+  harmonics at or above Nyquist with a warning, so the tab leaves them out
+  itself.
+- `phases=` takes an array or one of `"cosine"`, `"sine"`,
+  `"alternating"`, `"random"` (from `rng`), `"schroeder+"` and
+  `"schroeder-"`.
+- With a fixed F0 it puts no ramps on the ends; `Sound.ramp` does.
+
+## Measurements
+
+**Q1. Making the sound takes milliseconds.** [measure] On one core,
+warm, all harmonics below 8 kHz at level 0: 2 s takes 0.002 s at 1000 Hz
+(7 harmonics), 0.012 s at 200 Hz (39), 0.020 s at 100 Hz (79) and 0.055 s
+at 50 Hz (159); 30 s takes 0.05, 0.27, 0.46 and 0.89 s (cold up to 1.6 s
+at 50 Hz). In the browser that is under 0.1 s for 2 s and under 2 s for
+30 s [estimate: by the factor of 1.3 to 1.7 in `../app.md`, M2]. So the
+time a change takes to be heard is the page's round trip, not sonore.
+
+**Q2. The level set is the level heard, exactly.** [measure] Random levels
+from 0 to -60 dB on 7 to 40 harmonics at 100, 200, 440 and 1000 Hz, 2 s,
+each harmonic's level measured with a DFT over a whole number of periods
+(each harmonic on one bin): every harmonic within 0.001 dB of its slider,
+after removing the overall level. A harmonic switched off is gone
+(-275 dB, roundoff).
+
+**Q3. Harmonics below 8 kHz.** [measure] 159 at 50 Hz, 79 at 100 Hz,
+39 at 200 Hz, 26 at 300 Hz, 15 at 500 Hz, 7 at 1000 Hz. A slider for
+every one at a low F0 is too many to show (H3).
+
+**Q4. Phase changes the waveform's peak, not the spectrum.** [measure]
+30 harmonics at 200 Hz; crest factor (peak over RMS):
+
+| phases | flat levels | 1/n levels (sawtooth) |
+|---|---|---|
+| cosine | 17.8 dB | 13.0 dB |
+| sine | 15.1 dB | 5.6 dB |
+| alternating | 12.2 dB | 9.3 dB |
+| random | 10.3 dB | 8.1 dB |
+| schroeder+ / schroeder- | 4.3 dB | 7.5 dB |
+
+The six spectra are the same (to 0.0001 dB). This matters because the page
+plays every sound scaled to a peak of -1 dBFS (`app/audio.js`): flat
+harmonics in cosine phase would play 13.5 dB quieter than the same
+harmonics in Schroeder phase (H6).
+
+**Q5. One RMS for every setting.** [measure] As the page plays them (peak
+at -1 dBFS), the other tabs' starting sounds have an RMS of -12.8 dBFS
+(Draw modulation) to -24.0 dBFS (Scatter events), most between -16 and
+-19. No harmonic complex can be peakier than equal harmonics in cosine
+phase, whose crest factor is `sqrt(2N)`: with this tab's most harmonics,
+64, that is 21.1 dB (measured: 21.1 dB). So played at an RMS of
+-22.1 dBFS, every sound this tab can make stays under -1 dBFS, whatever its
+levels and phases, and is as loud as Match a texture's starting sound.
+
+**Q6. Instrument shapes, measured at middle C.** [measure] From the
+University of Iowa Musical Instrument Samples (Fritts; anechoic, mf, free to
+use without restriction), the note nearest middle C of each chromatic scale,
+its middle second, harmonic by harmonic (following vibrato), power averaged,
+dB below the strongest harmonic, harmonics 1 to 30, "off" below -60:
+
+| | F0 | harmonics 1-10 | 11-20 | 21-30 |
+|---|---|---|---|---|
+| flute (no vibrato) | 260.0 | 0 0 -2 -5 -20 -7 -10 -11 -15 -20 | -24 -33 -36 -43 -44 -40 -39 -40 -41 -42 | -43 -49 -48 -47 -45 -46 -47 -46 -49 -51 |
+| clarinet (B-flat) | 260.9 | 0 -37 -2 -21 -12 -23 -25 -36 -41 -40 | -41 -34 -42 -36 -48 -46 -58 -56 -54 -52 | -50 -49 -58 off off -59 -54 -58 off off |
+| trumpet (vibrato) | 260.5 | -23 -10 -7 -3 0 -3 -5 -10 -12 -16 | -18 -21 -25 -28 -31 -32 -36 -37 -39 -40 | -42 -44 -46 -48 -51 -53 -55 -56 -59 off |
+| violin (G string, vibrato) | 263.9 | -3 -16 0 -31 -22 -13 -29 -9 -24 -20 | -17 -24 -25 -25 -24 -32 -46 -34 -46 -40 | -47 -48 -45 -53 -52 -59 -51 off -55 off |
+| diapason (organ) | 262 | 0 -1 -16 -24 -22 -36 -32 -43 -50 -47 | -44 | |
+
+Each shows what it is known for: the clarinet's weak even harmonics in its
+low register (the 2nd 37 dB down), the trumpet's peak near the 5th with a
+weak fundamental, the violin's uneven levels. The diapason is not measured
+here: it is the sound pressure level of each harmonic of middle C of the
+Great #1 Diapason of Yale's Newberry Memorial organ (Harrison &
+Thompson-Allen, 1998, Table II), measured in the hall 30 m away, so the
+room is in it; they list harmonics 1 to 11 only, and say the eight
+diapasons they measured have much the same envelope at C4. Each is one
+note of one player or one pipe, at one dynamic: an instrument's spectrum
+changes with pitch and loudness.
+
+**Q7. The schwa.** [measure] Draw speech's neutral vowel (F1-F5 at 500,
+1500, 2500, 3500 and 4500 Hz, its default bandwidths of 60 to 250 Hz),
+made as Draw a voice makes its vowel curves (resonances in cascade, -6 dB
+per octave above 200 Hz), read at the harmonics of 100 Hz: harmonics 1-10
+at -12 -10 -11 -9 0 -12 -19 -23 -26 -28, the 15th (F2) at -17, the 25th
+(F3) at -33, the 35th (F4) at -50, and at the -60 dB floor from the 37th.
+
+## Proposed design
+
+### Layout (sketch)
+
+    [ F0  [100 Hz]──────●──────────  (log, 50-2000 Hz)   Harmonics [40]   ]
+    [ Shape [Schwa ▾]   Phases [Cosine ▾]                                  ]
+    [  0 dB ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃                          ]
+    [       ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃   one bar per harmonic,  ]
+    [ -60   ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃ ┃   its top is its level   ]
+    [  off    1 2 3 4 5 ...              harmonic number (Hz below)        ]
+    [ Three periods of the waveform                                       ]
+    [ Result spectrogram and waveform (shared)                            ]
+
+The bars are the spectrum and the sliders at once: a bar's height is its
+harmonic's level, and dragging across the bars sets each bar the pointer
+passes to the pointer's height, as Draw a voice's curve is drawn. So a
+slope or a notch is one stroke, and the bars can be narrow on a phone.
+
+### The sound
+
+At the page's duration and rate: harmonics 1 to N of the F0, each at its
+bar's level (dB to amplitude), those at or above 8 kHz left out (and shown
+grayed), in the chosen phases, with 10 ms raised-cosine ramps at both
+ends, at RMS 1 as on the other tabs; the page plays it at one RMS (H6).
+
+## Decisions
+
+**H1. The tab's name.** The others are verb-first. (a) Equalize
+harmonics; (b) Shape a tone; (c) Set harmonic levels.
+*Recommended:* (a), Cho's word, and it says what moves. (b) is shorter but
+does not say harmonics.
+
+**H2. What a slider sets.** (a) One slider per harmonic number; (b) a
+graphic equalizer's fixed bands (say, third octaves), each harmonic taking
+the level of the band it falls in; (c) both, with a switch.
+*Recommended:* (a). A harmonic complex's spectrum is a set of lines, and a
+slider per line sets it exactly (Q2) with nothing to explain. With a fixed
+F0, (b) only groups the lines coarsely; it differs from (a) only when the
+F0 changes, where the levels then stay put in frequency, which is a filter:
+Draw a voice's curve already does that.
+
+**H3. How many harmonics.** (a) A Harmonics field, 1 to 64, default 40,
+the F0 a slider from 50 to 2000 Hz on a log axis, default 100 Hz (the
+schwa, H5); bars
+whose harmonic is at or above 8 kHz are grayed and silent; (b) every
+harmonic below 8 kHz, as many bars as that takes (159 at 50 Hz, Q3).
+*Recommended:* (a). 64 bars fit a phone's width at about 5 px each,
+which drawing across them (above) can still set [estimate]; 159 cannot.
+40 at 100 Hz reach 4 kHz, past the schwa's F4.
+
+**H4. The level axis.** 0 to -60 dB, with a strip at the bottom for
+"off". Levels are relative: the sound is played at one level (H6), so
+raising every bar together changes nothing heard, as on an equalizer whose
+output is turned back up.
+*Recommended:* as stated.
+
+**H5. Shapes and the start.** A Shape menu that sets the bars (and,
+for an instrument, the F0), which can then be redrawn:
+
+- Schwa (Q7), the start: 40 harmonics of 100 Hz, as Draw speech's neutral
+  vowel, so the first sound is a voice-like buzz with formants to see.
+- Instruments at middle C (Q6): Flute, Clarinet, Trumpet, Violin and
+  Diapason (organ), each setting the F0 to the note measured and 30
+  harmonics (11 for the diapason, all the paper lists). Changing the F0
+  afterwards keeps the levels on the harmonic numbers (H2), so the shape
+  moves with the pitch, which a real instrument's does not do exactly.
+- Textbook shapes: Flat, 1/n (a sawtooth's levels), Odd only (a square
+  wave's), Missing fundamental (flat with harmonics 1 to 3 off), and One
+  harmonic up (the 5th at 0 dB, the rest at -30 dB).
+
+*Recommended:* as stated. The menu shows the last shape chosen until a bar
+is moved, then "Drawn". The instrument levels are written into the page's
+code from Q6's table, with the script and recordings named beside them.
+
+**H6. Phases and loudness.** A Phases menu with sonore's six presets
+(cosine, the start; sine; alternating; random, from the section's seed
+(H10); Schroeder + and -). The spectrum stays; the waveform's peak moves by
+up to 13.5 dB (Q4). How the tab is played:
+(a) as every tab, scaled to a peak of -1 dBFS, so a change of phase is
+also a jump in loudness of up to 13.5 dB; (b) at one RMS, -22.1 dBFS,
+which no setting of this tab can push past -1 dBFS (Q5), so neither the
+phases nor the levels change how loud it plays; (c) cosine phase only.
+*Recommended:* (b), as Cho asked. It is about as loud as Match a texture
+and 2 dB quieter than Scatter events' start (Q5), and a sound saved from
+the tab is saved at the same level. The result carries a note for the page
+(`"level": "rms"`), so `app/audio.js` keeps its peak rule for every other
+tab. A gain worked out from the levels alone (their sum is the peak in
+cosine phase) would also keep phase from changing loudness, but would make
+loudness jump when a bar moves.
+
+**H7. Hearing a change.** (a) As on every tab: the sound is made again
+when a stroke ends, and Play plays it; (b) a Loop button: the sound plays
+round and round, and the newest one takes over at the next turn, so the
+bars can be moved while listening.
+*Recommended:* (a) for this tab, with (b) as a later change to the page's
+player, which every tab would get. The sound is ready in milliseconds
+(Q1), so (a) already answers quickly.
+
+**H8. Duration.** The page's duration, up to 30 s (Q1: under 2 s in the
+browser at 30 s), as on every tab.
+*Recommended:* as stated.
+
+**H9. Where it goes.** (a) After Draw a voice, its neighbour in subject;
+(b) first, as the simplest tab; (c) last.
+*Recommended:* (a). Tab id `equalize_harmonics`, link
+`#tab=equalize-harmonics`. Its sound is offered as a source on Quilt a
+sound and Match a texture only if Cho wants it (a steady tone is a dull
+texture). Twelve tabs keep the labels at two lines at 1280 px [estimate:
+eleven already take two].
+
+**H10. The pictures.** The bars (above), three periods of the waveform
+(so the phase is seen), and the page's shared result spectrogram and
+waveform.
+*Recommended:* as stated.
+
+**H11. What is saved.** `{"equalize_harmonics": 1, "sonore": "0.11.0",
+"duration", "fs", "f0": 100, "levels_db": [one per harmonic, null for
+off], "phases": "cosine", "seed": 1}`; the Shape menu is not saved, only
+the F0 and levels it set.
+*Recommended:* as stated.
+
+## Order of work
+
+1. Cho answers H1-H11.
+2. The tab: `src/sonore_sketch/equalize_harmonics.py`,
+   `app/equalize_harmonics/`, tests (each harmonic at its level, as Q2;
+   an off harmonic is silent; phases leave the spectrum alone; every shape
+   and phase plays under -1 dBFS at the one RMS), an output
+   fingerprint, the worker's file list, the README's tabs table and design
+   list, a screenshot and an example.
+
+## References
+
+- Fritts, L. University of Iowa Musical Instrument Samples.
+  https://theremin.music.uiowa.edu/MIS.html
+- Harrison, J. M., & Thompson-Allen, N. (1998). Steady-state spectra of
+  diapason class stops of the Newberry Memorial organ, Yale University.
+  *JASA*, 103(1), 626–629.
+
+- Schroeder, M. R. (1970). Synthesis of low-peak-factor signals and binary
+  sequences with low autocorrelation. *IEEE Transactions on Information
+  Theory*, 16(1), 85–89.
