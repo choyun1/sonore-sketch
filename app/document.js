@@ -7,6 +7,7 @@
 //    "duration": 0.6, "fs": 16000, "tab": "draw_speech",
 //    "draw_speech": {"mode": "klatt", "params": {...}},
 //    "draw_voice": {"f0": [[t, ...], [Hz, ...]], "breathiness": [...], "filter": {"f": [...], "moments": [...], "db": [...]}, "seed": 1},
+//    "draw_harmonics": {"f0": 100, "levels_db": [-12, ..., null], "phases": "cosine", "seed": 1},
 //    "draw_spectrogram": {"f_lo": 100, "f_hi": 6400, ..., "levels": "..."},
 //    "draw_modulation": {"carrier": "tones", ..., "items": [{"rate": 4, ...}]},
 //    "erase_modulation": {"source": "syllables", ..., "levels": "..."},
@@ -37,6 +38,7 @@ import * as eraseSpectrogram from "./erase_spectrogram/model.js";
 import * as drawSpectrogram from "./draw_spectrogram/model.js";
 import * as drawPath from "./draw_path/model.js";
 import * as drawRoom from "./draw_room/model.js";
+import * as drawHarmonics from "./draw_harmonics/model.js";
 import * as quiltSound from "./quilt_sound/model.js";
 import * as matchTexture from "./match_texture/model.js";
 import { MAX_RECORDING_S, checkRecording } from "./sources.js";
@@ -45,7 +47,7 @@ import * as drawVoice from "./draw_voice/model.js";
 
 export const APP = "sonore-sketch";
 export const VERSION = 3;
-export const TABS = ["draw_speech", "draw_voice", "draw_spectrogram", "erase_spectrogram", "draw_modulation", "erase_modulation", "draw_path", "draw_room", "scatter_events", "quilt_sound", "match_texture"];
+export const TABS = ["draw_speech", "draw_voice", "draw_harmonics", "draw_spectrogram", "erase_spectrogram", "draw_modulation", "erase_modulation", "draw_path", "draw_room", "scatter_events", "quilt_sound", "match_texture"];
 
 // The tabs' ids in version-2 documents (before 2026-10-20), each with the id
 // it has now; a source naming a tab used the same ids, but "speech" for Draw
@@ -83,7 +85,7 @@ export function defaultPage(tab = "draw_speech") {
     app: APP, version: VERSION, sonore, duration, fs, tab,
     draw_speech: { mode, params }, draw_spectrogram: drawSpectrogram.defaultSection(), draw_modulation: drawModulation.defaultSection(), erase_modulation: eraseModulation.defaultSection(),
     erase_spectrogram: eraseSpectrogram.defaultSection(), draw_path: drawPath.defaultSection(), scatter_events: scatterEvents.defaultSection(), quilt_sound: quiltSound.defaultSection(),
-    match_texture: matchTexture.defaultSection(), draw_voice: voiceAt(duration), draw_room: drawRoom.defaultSection(),
+    match_texture: matchTexture.defaultSection(), draw_voice: voiceAt(duration), draw_room: drawRoom.defaultSection(), draw_harmonics: drawHarmonics.defaultSection(),
   };
 }
 
@@ -105,7 +107,7 @@ export function upgrade(opened) {
       app: APP, version: VERSION, sonore, duration, fs, tab: "draw_speech",
       draw_speech: { mode, params }, draw_spectrogram: drawSpectrogram.defaultSection(), draw_modulation: drawModulation.defaultSection(), erase_modulation: eraseModulation.defaultSection(),
       erase_spectrogram: eraseSpectrogram.defaultSection(), draw_path: drawPath.defaultSection(), scatter_events: scatterEvents.defaultSection(), quilt_sound: quiltSound.defaultSection(),
-      match_texture: matchTexture.defaultSection(), draw_voice: voiceAt(duration), draw_room: drawRoom.defaultSection(),
+      match_texture: matchTexture.defaultSection(), draw_voice: voiceAt(duration), draw_room: drawRoom.defaultSection(), draw_harmonics: drawHarmonics.defaultSection(),
     };
   }
   if (opened?.app !== APP || opened.version !== VERSION) {
@@ -124,6 +126,7 @@ export function upgrade(opened) {
     match_texture: opened.match_texture ?? matchTexture.defaultSection(),
     draw_voice: opened.draw_voice ?? voiceAt(opened.duration),
     draw_room: opened.draw_room ?? drawRoom.defaultSection(),
+    draw_harmonics: opened.draw_harmonics ?? drawHarmonics.defaultSection(),
   };
 }
 
@@ -148,6 +151,10 @@ export function tabState(page, tab) {
   if (tab === "draw_voice") {
     const { sonore, duration, fs } = page;
     return { draw_voice: drawVoice.FORMAT, sonore, duration, fs, ...page.draw_voice };
+  }
+  if (tab === "draw_harmonics") {
+    const { sonore, duration, fs } = page;
+    return { draw_harmonics: drawHarmonics.FORMAT, sonore, duration, fs, ...page.draw_harmonics };
   }
   if (tab === "erase_modulation" || tab === "erase_spectrogram" || tab === "draw_path" || tab === "quilt_sound" || tab === "match_texture" || tab === "draw_room") {
     // the source's own drawing goes with the state, so a change to it is heard
@@ -201,6 +208,10 @@ export function withTabState(page, tab, state) {
     const { scatter_events: _format, sonore: _sonore, duration: _duration, fs: _fs, ...section } = state;
     return { ...page, scatter_events: section };
   }
+  if (tab === "draw_harmonics") {
+    const { draw_harmonics: _format, sonore: _sonore, duration: _duration, fs: _fs, ...section } = state;
+    return { ...page, draw_harmonics: section };
+  }
   if (tab === "draw_voice") {
     const { draw_voice: _format, sonore: _sonore, duration: _duration, fs: _fs, recording: _recording, ...section } = state;
     return { ...page, draw_voice: section };
@@ -241,6 +252,7 @@ export function openDocument(opened) {
   matchTexture.check(tabState(page, "match_texture"));
   drawVoice.check(tabState(page, "draw_voice"));
   drawRoom.check(tabState(page, "draw_room"));
+  drawHarmonics.check(tabState(page, "draw_harmonics"));
   if (page.recording !== undefined) checkRecording(page.recording);
   return withTabState({ ...page, tab: TABS.includes(page.tab) ? page.tab : "draw_speech" }, "draw_speech", state);
 }
@@ -278,7 +290,8 @@ export function resetTab(page, tab, start = defaultPage()) {
 // default; Quilt a sound and Match a texture have none at all, and keep their settings.
 // Draw a voice cannot be blank either: a steady 100 Hz with a flat filter at
 // one moment, a buzz to draw on. Nor can Draw a room: its curve goes flat at
-// its median.
+// its median. Draw harmonics goes flat: every harmonic at 0 dB, keeping the
+// F0 and how many there are.
 export async function clearTab(page, tab) {
   const fresh = defaultPage();
   const cleared = { ...page, fs: fresh.fs, sonore: fresh.sonore };
@@ -291,6 +304,7 @@ export async function clearTab(page, tab) {
   if (tab === "quilt_sound" || tab === "match_texture") return cleared;
   if (tab === "draw_voice") return { ...cleared, draw_voice: drawVoice.clearedSection(page.draw_voice, page.duration) };
   if (tab === "draw_room") return { ...cleared, draw_room: drawRoom.clearedSection(page.draw_room) };
+  if (tab === "draw_harmonics") return { ...cleared, draw_harmonics: drawHarmonics.clearedSection(page.draw_harmonics) };
   if (tab === "erase_spectrogram") {
     const { span: _span, ...section } = page.erase_spectrogram;
     return { ...cleared, erase_spectrogram: { ...section, levels: eraseSpectrogram.BLANK_LEVELS } };

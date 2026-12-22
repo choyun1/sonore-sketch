@@ -219,6 +219,7 @@ export function readResult(body) {
     match: body.match ?? null,
     imposed: body.imposed ?? null,
     voice: body.voice ?? null,
+    playbackRmsDb: body.playback_rms_db ?? null, // Draw harmonics: the RMS to play at, in place of the usual peak
     roomStft: body.room_stft && readPicture(body.room_stft, spectrogramPicture),
     measured: body.measured ?? null,
     modulationFrames: body.modulation_frames && readPicture(body.modulation_frames, modulationSpectrogramPicture),

@@ -1,21 +1,24 @@
-# The Equalize harmonics tab
+# The Draw harmonics tab
 
-A twelfth tab: a steady harmonic complex, and a slider for the level of
+A twelfth tab, Draw harmonics: a steady harmonic complex, and a slider for the level of
 each harmonic, set as one would set a graphic equalizer. Pull a slider
 down and that harmonic gets quieter; pull the first three to the bottom
 and hear the pitch stay where it was (the missing fundamental); leave only
 the odd harmonics and hear the tone go hollow. The sound comes from
 `so.harmonic_complex`.
 
-Status: proposed, nothing built. Cho asked for this on 2026-12-22 ("just
+Status: built (see "As built" at the end). First proposed as "Equalize harmonics",
+renamed Draw harmonics by Cho (H1), since "equalize" also reads as "make
+equal". Cho asked for this on 2026-12-22 ("just
 changing a harmonic complex's spectrum, like you'd do on an equalizer").
 The same day Cho asked for three changes to the first draft: no jump in
 loudness when the phase changes (H6 now plays the tab at one RMS), a schwa
 as the starting shape (H5), and instrument shapes: clarinet, violin,
 trumpet, flute and a typical organ diapason (H5, Q6). The decisions below
-(H1-H11) wait for Cho's answers.
+(H1-H11) were all accepted as recommended on 2026-12-22, with the name
+changed in H1.
 
-This project is AI-assisted: the document, `tools/measure_harmonic_eq.py`
+This project is AI-assisted: the document, `tools/measure_draw_harmonics.py`
 and `tools/measure_instrument_spectra.py` were drafted by Claude (Claude Code), for Cho to review.
 
 ## Why
@@ -39,7 +42,7 @@ and it differs in three ways:
 
 ## How the claims are verified
 
-Every number is tagged **[measure]** (printed by `tools/measure_harmonic_eq.py`,
+Every number is tagged **[measure]** (printed by `tools/measure_draw_harmonics.py`,
 or for the instruments `tools/measure_instrument_spectra.py`, which run sonore 0.11.0 natively on one core, as Pyodide has none to spare,
 on a 4-core Linux cloud container with Python 3.13, NumPy 2.5 and SciPy
 1.18, one run; it is not an independent check) or **[estimate]**.
@@ -165,9 +168,14 @@ ends, at RMS 1 as on the other tabs; the page plays it at one RMS (H6).
 ## Decisions
 
 **H1. The tab's name.** The others are verb-first. (a) Equalize
-harmonics; (b) Shape a tone; (c) Set harmonic levels.
+harmonics; (b) Shape a tone; (c) Set harmonic levels; (d) Draw harmonics.
 *Recommended:* (a), Cho's word, and it says what moves. (b) is shorter but
 does not say harmonics.
+
+*Decided (2026-12-22):* (d), Draw harmonics. "Equalize" also reads as
+"make the harmonics equal"; every tab that adds sound is "Draw", and the
+levels are drawn across the bars. Tab id `draw_harmonics`, link
+`#tab=draw-harmonics`.
 
 **H2. What a slider sets.** (a) One slider per harmonic number; (b) a
 graphic equalizer's fixed bands (say, third octaves), each harmonic taking
@@ -178,6 +186,8 @@ F0, (b) only groups the lines coarsely; it differs from (a) only when the
 F0 changes, where the levels then stay put in frequency, which is a filter:
 Draw a voice's curve already does that.
 
+*Decided (2026-12-22):* as recommended.
+
 **H3. How many harmonics.** (a) A Harmonics field, 1 to 64, default 40,
 the F0 a slider from 50 to 2000 Hz on a log axis, default 100 Hz (the
 schwa, H5); bars
@@ -187,11 +197,15 @@ harmonic below 8 kHz, as many bars as that takes (159 at 50 Hz, Q3).
 which drawing across them (above) can still set [estimate]; 159 cannot.
 40 at 100 Hz reach 4 kHz, past the schwa's F4.
 
+*Decided (2026-12-22):* as recommended.
+
 **H4. The level axis.** 0 to -60 dB, with a strip at the bottom for
 "off". Levels are relative: the sound is played at one level (H6), so
 raising every bar together changes nothing heard, as on an equalizer whose
 output is turned back up.
 *Recommended:* as stated.
+
+*Decided (2026-12-22):* as recommended.
 
 **H5. Shapes and the start.** A Shape menu that sets the bars (and,
 for an instrument, the F0), which can then be redrawn:
@@ -211,6 +225,8 @@ for an instrument, the F0), which can then be redrawn:
 is moved, then "Drawn". The instrument levels are written into the page's
 code from Q6's table, with the script and recordings named beside them.
 
+*Decided (2026-12-22):* as recommended.
+
 **H6. Phases and loudness.** A Phases menu with sonore's six presets
 (cosine, the start; sine; alternating; random, from the section's seed
 (H10); Schroeder + and -). The spectrum stays; the waveform's peak moves by
@@ -227,6 +243,8 @@ tab. A gain worked out from the levels alone (their sum is the peak in
 cosine phase) would also keep phase from changing loudness, but would make
 loudness jump when a bar moves.
 
+*Decided (2026-12-22):* as recommended.
+
 **H7. Hearing a change.** (a) As on every tab: the sound is made again
 when a stroke ends, and Play plays it; (b) a Loop button: the sound plays
 round and round, and the newest one takes over at the next turn, so the
@@ -235,38 +253,77 @@ bars can be moved while listening.
 player, which every tab would get. The sound is ready in milliseconds
 (Q1), so (a) already answers quickly.
 
+*Decided (2026-12-22):* as recommended.
+
 **H8. Duration.** The page's duration, up to 30 s (Q1: under 2 s in the
 browser at 30 s), as on every tab.
 *Recommended:* as stated.
 
+*Decided (2026-12-22):* as recommended.
+
 **H9. Where it goes.** (a) After Draw a voice, its neighbour in subject;
 (b) first, as the simplest tab; (c) last.
-*Recommended:* (a). Tab id `equalize_harmonics`, link
-`#tab=equalize-harmonics`. Its sound is offered as a source on Quilt a
+*Recommended:* (a). Tab id `draw_harmonics` (H1). Its sound is offered as a source on Quilt a
 sound and Match a texture only if Cho wants it (a steady tone is a dull
 texture). Twelve tabs keep the labels at two lines at 1280 px [estimate:
 eleven already take two].
+
+*Decided (2026-12-22):* as recommended.
 
 **H10. The pictures.** The bars (above), three periods of the waveform
 (so the phase is seen), and the page's shared result spectrogram and
 waveform.
 *Recommended:* as stated.
 
-**H11. What is saved.** `{"equalize_harmonics": 1, "sonore": "0.11.0",
+*Decided (2026-12-22):* as recommended.
+
+**H11. What is saved.** `{"draw_harmonics": 1, "sonore": "0.11.0",
 "duration", "fs", "f0": 100, "levels_db": [one per harmonic, null for
 off], "phases": "cosine", "seed": 1}`; the Shape menu is not saved, only
 the F0 and levels it set.
 *Recommended:* as stated.
 
+*Decided (2026-12-22):* as recommended.
+
 ## Order of work
 
-1. Cho answers H1-H11.
-2. The tab: `src/sonore_sketch/equalize_harmonics.py`,
-   `app/equalize_harmonics/`, tests (each harmonic at its level, as Q2;
+1. Cho answers H1-H11 (done, 2026-12-22).
+2. The tab: `src/sonore_sketch/draw_harmonics.py`,
+   `app/draw_harmonics/`, tests (each harmonic at its level, as Q2;
    an off harmonic is silent; phases leave the spectrum alone; every shape
    and phase plays under -1 dBFS at the one RMS), an output
    fingerprint, the worker's file list, the README's tabs table and design
    list, a screenshot and an example.
+
+## As built
+
+- `src/sonore_sketch/draw_harmonics.py` and `app/draw_harmonics/`, the
+  third tab, after Draw a voice. Harmonics switched off are made at
+  amplitude 0 rather than left out, so switching one off leaves the
+  others' starting phases as they were (with "random" and Schroeder phases,
+  which depend on the harmonics given).
+- One RMS (H6): `page.handle` returns `playback_rms_db` (-22.07) for this
+  tab, and `app/audio.js` plays and saves the samples at that RMS instead
+  of at a peak of -1 dBFS. The tone is brought to RMS 1 before its 10 ms
+  ramps and not after, so the bound of Q5 holds for the samples played.
+  The three periods are drawn on the scale they play at, with full scale
+  dashed, and say their peak and RMS in dBFS.
+- The Shape menu (H5) works as Draw a room's "Start from": it reads
+  "Choose a shape…" and sets the bars when a shape is chosen, rather than
+  showing the last shape until a bar moves. The labels are short to fit
+  the side panel ("Clarinet, C4", "No fundamental (1-3 off)").
+- The instrument levels are written into `app/draw_harmonics/model.js`
+  from Q6's table, rounded to 1 dB; the schwa is computed there.
+- Harmonics added with the Harmonics field come in switched off.
+- `tests/test_draw_harmonics.py` checks each level heard (Q2), an off
+  harmonic is silent, the phases leave the spectrum alone, switching one
+  off leaves the rest, nothing passes -1 dBFS at the one RMS, and the page
+  returns the RMS; `tests/js/draw_harmonics.test.mjs` checks the shapes,
+  drawing across the bars and the playback gain; `tests/test_fingerprints.py`
+  pins a case with random phases and a harmonic off; `tools/check_page.py`
+  draws, switches off, picks a shape, the phases, the F0 and the count, and
+  clears.
+- Not timed in the browser.
 
 ## References
 

@@ -18,6 +18,7 @@ import { createEraseSpectrogramTab } from "./erase_spectrogram/tab.js";
 import { createDrawSpectrogramTab } from "./draw_spectrogram/tab.js";
 import { createDrawPathTab } from "./draw_path/tab.js";
 import { createDrawRoomTab } from "./draw_room/tab.js";
+import { createDrawHarmonicsTab } from "./draw_harmonics/tab.js";
 import { createQuiltSoundTab } from "./quilt_sound/tab.js";
 import { createMatchTextureTab } from "./match_texture/tab.js";
 import { SONORE_VERSION, clampDuration } from "./draw_speech/model.js";
@@ -152,6 +153,7 @@ const tabs = {
     measure: measureVoice,
     log,
   }),
+  draw_harmonics: createDrawHarmonicsTab(byId("tab-draw_harmonics"), { commit: commitFrom("draw_harmonics") }),
   draw_spectrogram: createDrawSpectrogramTab(byId("tab-draw_spectrogram"), { commit: commitFrom("draw_spectrogram"), log }),
   erase_spectrogram: createEraseSpectrogramTab(byId("tab-erase_spectrogram"), {
     commit: commitFrom("erase_spectrogram"),
@@ -462,7 +464,7 @@ function showResult() {
 let ticking = false; // one playhead loop, however often a sound is restarted
 
 function start(sound) {
-  player.play(sound.samples, sound.fs, sound.right);
+  player.play(sound.samples, sound.fs, sound.right, sound.playbackRmsDb);
   ui.play.textContent = "■ Stop";
   if (ticking) return;
   ticking = true;
@@ -539,7 +541,7 @@ ui.save.addEventListener("click", () => {
 // The sound of the drawing shown: made first if the last one is of an older drawing.
 ui.wav.addEventListener("click", async () => {
   const sound = result?.page === history.present ? result.sound : await synthesize({ play: false });
-  if (sound) download(wavBlob(sound.samples, sound.fs, sound.right), "sketch.wav");
+  if (sound) download(wavBlob(sound.samples, sound.fs, sound.right, sound.playbackRmsDb), "sketch.wav");
 });
 ui.open.addEventListener("click", () => ui.file.click());
 ui.file.addEventListener("change", async () => {

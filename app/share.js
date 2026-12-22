@@ -29,6 +29,7 @@ export function stateFromHash(hash) {
 export const TAB_NAMES = {
   "draw-speech": "draw_speech",
   "draw-a-voice": "draw_voice",
+  "draw-harmonics": "draw_harmonics",
   "draw-spectrogram": "draw_spectrogram",
   "erase-spectrogram": "erase_spectrogram",
   "draw-modulation": "draw_modulation",
