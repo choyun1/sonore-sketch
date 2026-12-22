@@ -68,9 +68,20 @@ sonore release.
 warm, all harmonics below 8 kHz at level 0: 2 s takes 0.002 s at 1000 Hz
 (7 harmonics), 0.012 s at 200 Hz (39), 0.020 s at 100 Hz (79) and 0.055 s
 at 50 Hz (159); 30 s takes 0.05, 0.27, 0.46 and 0.89 s (cold up to 1.6 s
-at 50 Hz). In the browser that is under 0.1 s for 2 s and under 2 s for
-30 s [estimate: by the factor of 1.3 to 1.7 in `../app.md`, M2]. So the
-time a change takes to be heard is the page's round trip, not sonore.
+at 50 Hz). The tab itself stops at 64 harmonics. In the browser
+[measure: `tools/time_draw_harmonics.py`, Pyodide 314.0.8 in headless
+Chromium on this container, three new sounds each, 2026-12-22], from Play
+(or the edit, at 2 s) to the sound, with the synthesis alone in brackets:
+
+| | 2 s | 10 s | 30 s |
+|---|---|---|---|
+| schwa, 40 harmonics of 100 Hz | 0.19-0.27 s (0.04) | 0.26-0.36 s (0.15-0.17) | 0.61-0.85 s (0.45-0.66) |
+| 64 equal harmonics of 50 Hz | 0.16-0.20 s (0.04-0.05) | 0.36-0.50 s (0.24-0.34) | 0.89-1.30 s (0.75-1.16) |
+
+So at 2 s a change is heard in about 0.2 s, most of it the page's round
+trip, not sonore; at 30 s it takes up to about 1.3 s, most of it
+synthesis. Loading Python and sonore took 11.5 s before the first sound,
+as on every tab.
 
 **Q2. The level set is the level heard, exactly.** [measure] Random levels
 from 0 to -60 dB on 7 to 40 harmonics at 100, 200, 440 and 1000 Hz, 2 s,
@@ -323,7 +334,7 @@ the F0 and levels it set.
   pins a case with random phases and a harmonic off; `tools/check_page.py`
   draws, switches off, picks a shape, the phases, the F0 and the count, and
   clears.
-- Not timed in the browser.
+- Timed in the browser under Pyodide (Q1), with `tools/time_draw_harmonics.py`.
 
 ## References
 
