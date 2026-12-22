@@ -1,5 +1,5 @@
 """Measure the harmonic levels of instrument recordings, for the instrument
-shapes proposed in docs/design/tabs/equalize_harmonics.md.
+shapes proposed in docs/design/tabs/draw_harmonics.md.
 
 The recordings are the University of Iowa Musical Instrument Samples
 (Fritts, theremin.music.uiowa.edu/MIS.html), made in an anechoic chamber and

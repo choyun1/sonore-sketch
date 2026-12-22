@@ -1,7 +1,9 @@
 // Playback with Web Audio, and WAV export.
 //
 // sonore normalizes every sound to RMS 1, so the page scales each result to a
-// peak of -1 dBFS before playing or saving it. A sound with a right channel
+// peak of -1 dBFS before playing or saving it. The Draw harmonics tab's sound
+// says the RMS to play it at instead (`rmsDb`), so that changing its phases,
+// which moves its peak, does not change how loud it is (draw_harmonics.md, H6). A sound with a right channel
 // (the Draw path tab's, one channel per ear) plays and saves in stereo, both
 // channels scaled by the same gain so the difference between the ears stays.
 
@@ -14,10 +16,13 @@ export function absolutePeak(samples) {
   return peak;
 }
 
-// The channels (the samples, and the right ear's if any) at one gain, to a peak of -1 dBFS.
-export function toPlayback(samples, right = null) {
+// The channels (the samples, and the right ear's if any) at one gain, to a
+// peak of -1 dBFS, or, given `rmsDb`, samples at RMS 1 to that RMS in dBFS
+// (never past -1 dBFS, which the tab that asks for it already ensures).
+export function toPlayback(samples, right = null, rmsDb = null) {
   const peak = Math.max(absolutePeak(samples), right ? absolutePeak(right) : 0);
-  const gain = peak > 0 ? PLAYBACK_PEAK / peak : 0;
+  const atPeak = peak > 0 ? PLAYBACK_PEAK / peak : 0;
+  const gain = Number.isFinite(rmsDb) ? Math.min(10 ** (rmsDb / 20), atPeak) : atPeak;
   const scaled = samples.map((sample) => sample * gain);
   return right ? [scaled, right.map((sample) => sample * gain)] : scaled;
 }
@@ -29,13 +34,13 @@ export class Player {
     this.onended = null;
   }
 
-  play(samples, fs, right = null) {
+  play(samples, fs, right = null, rmsDb = null) {
     this.stop();
     // A context made inside a user gesture can play; later ones resume it.
     this.context ??= new AudioContext();
     if (this.context.state === "suspended") this.context.resume();
     const buffer = this.context.createBuffer(right ? 2 : 1, samples.length, fs);
-    const channels = right ? toPlayback(samples, right) : [toPlayback(samples)];
+    const channels = right ? toPlayback(samples, right, rmsDb) : [toPlayback(samples, null, rmsDb)];
     channels.forEach((channel, i) => buffer.copyToChannel(channel, i));
     const source = this.context.createBufferSource();
     source.buffer = buffer;
@@ -70,8 +75,8 @@ export class Player {
 }
 
 // 16-bit PCM WAV of the playback-scaled samples: mono, or stereo with `right`.
-export function wavBlob(samples, fs, right = null) {
-  const channels = right ? toPlayback(samples, right) : [toPlayback(samples)];
+export function wavBlob(samples, fs, right = null, rmsDb = null) {
+  const channels = right ? toPlayback(samples, right, rmsDb) : [toPlayback(samples, null, rmsDb)];
   const n = channels.length;
   const scaled = new Float32Array(n * samples.length); // interleaved
   channels.forEach((channel, c) => channel.forEach((sample, i) => (scaled[i * n + c] = sample)));

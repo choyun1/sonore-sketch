@@ -13,7 +13,7 @@ rate and hear separate events pile up into a texture; or cut a sound into
 short segments and hear them put back in a new order, as a sound quilt. sonore does the synthesis, in your
 browser (Python under Pyodide); this project is only the interface.
 
-**[▶ Try it in your browser](https://choyun1.github.io/sonore-sketch/)**: eleven tabs, each a different
+**[▶ Try it in your browser](https://choyun1.github.io/sonore-sketch/)**: twelve tabs, each a different
 route to sound, with nothing to install.
 
 **[▶ Listen to sonore's gallery](https://choyun1.github.io/sonore/gallery/)**: what sonore, the library
@@ -62,6 +62,7 @@ different sound from it.
 |---|---|---|---|
 | **[Draw speech](https://choyun1.github.io/sonore-sketch/#tab=draw-speech)** | tracks over time: formants (F1–F5) and their bandwidths, F0, voicing (AV), frication (AF), aspiration (AH) and the nasal zero (FNZ) | the speech Klatt's (1980) synthesizer makes from them, after Track-Draw (Assmann et al., 1994) | built |
 | **[Draw a voice](https://choyun1.github.io/sonore-sketch/#tab=draw-a-voice)** | the source and the filter apart: a pitch line (with unvoiced stretches) and how breathy the voice is, over time; and the filter as a curve of level over frequency at a few moments | the voice they make together, its vowel following the curves and its pitch the line (sonore's `source_filter_synthesize`; Fant, 1960) | built |
+| **[Draw harmonics](https://choyun1.github.io/sonore-sketch/#tab=draw-harmonics)** | the level of each harmonic of a steady tone, as bars, as on a graphic equalizer, from a schwa, an instrument at middle C (flute, clarinet, trumpet, violin, organ diapason) or a textbook shape; its F0 and its phases | the tone, its timbre following the bars, played at one loudness whatever its phases (sonore's `harmonic_complex`) | built |
 | **[Draw spectrogram](https://choyun1.github.io/sonore-sketch/#tab=draw-spectrogram)** | level painted on time × log-frequency | a sound whose spectrogram is the painting (sonore's `ripple_sound`) | built |
 | **[Erase spectrogram](https://choyun1.github.io/sonore-sketch/#tab=erase-spectrogram)** | erasures on a sound's spectrogram (a syllable train, the Draw speech tab's sound, or a recording) | what is left of the sound (sonore's least-squares STFT resynthesis) | built |
 | **[Draw modulation](https://choyun1.github.io/sonore-sketch/#tab=draw-modulation)** | blobs on a modulation spectrum (rate × density), and optional frequency bands | a sound with that modulation (sonore's `ModulationSpectrum.from_blobs`), confined to the bands | built |
@@ -145,6 +146,24 @@ time. Put one voice's source under another's filter, or a voice's filter
 over a drawn pitch. **Record** here and the pitch is tracked as you sing or
 speak, drawn in gray on the pitch track, so Take the source does not have
 to track it again.
+
+**Draw harmonics.** A steady tone with a bar for the level of each of its
+harmonics, 0 to −60 dB. Drag across the bars to set them, as on a graphic
+equalizer; drag into the **off** strip under the axis to switch harmonics
+off. Pointing at a bar shows its frequency and level. **F0** moves every
+harmonic and keeps its level, so the shape of the spectrum moves with the
+pitch; **Harmonics** sets how many bars there are (up to 64; those at or
+above 8 kHz are grayed and not heard). **Shape** sets the bars: it starts on
+a **schwa** (Draw speech's neutral vowel, on 100 Hz), and offers a
+**flute**, **clarinet**, **trumpet** and **violin** at middle C, measured
+from the University of Iowa's recordings, an **organ diapason** (Harrison
+& Thompson-Allen, 1998), and textbook shapes (flat, 1/n, odd only, no
+fundamental, one harmonic up). **Phases** changes the waveform but not the
+spectrum: in cosine phase each period is one sharp pulse, in Schroeder
+phase a flat sweep, as the three periods drawn under the bars show. This
+tab plays at one loudness (an RMS of −22.1 dBFS) rather than at one peak,
+so changing the phases changes the sound, not how loud it is. **Clear**
+sets every bar to 0 dB.
 
 **Draw spectrogram.** It starts with "sonore" written by hand on the
 harmonic carrier at 50 Hz. Drag to paint at the brush's level (0 dB is the
@@ -326,6 +345,29 @@ synthesizer, given as breakpoints and interpolated in time
    is; a copied curve is the envelope at the window nearest the moment, its
    loudest voiced window at 0 dB. Measuring takes about a second per second
    of sound natively.
+
+### Draw harmonics
+
+1. Each bar is a harmonic's amplitude in dB; those switched off are made at
+   amplitude 0, so the others keep their phases, and those at or above
+   8 kHz are left out. `so.harmonic_complex` adds the harmonics of the
+   fixed F0 in the chosen phases (random ones drawn from the seed); each is
+   heard at its bar's level to within 0.001 dB
+   (`docs/design/tabs/draw_harmonics.md`, Q2). 10 ms raised-cosine ramps
+   start and end it.
+2. The tone is at RMS 1, and the page plays it at an RMS of −22.1 dBFS
+   instead of scaling its peak to −1 dBFS as on the other tabs. No sum of
+   64 harmonics is peakier than 64 equal ones in cosine phase, whose peak is
+   √128 times the RMS (21.1 dB), so at that level no setting passes −1 dBFS,
+   and the phases, which move the peak by up to 13.5 dB, leave the loudness
+   alone (Q4, Q5).
+3. The instrument shapes are one note each at mezzo-forte, measured by
+   `tools/measure_instrument_spectra.py` from the University of Iowa Musical
+   Instrument Samples (Fritts; anechoic): each harmonic's level over the
+   note's middle second, following vibrato, power averaged. The diapason's
+   are the sound pressure levels Harrison & Thompson-Allen (1998, Table II)
+   give for harmonics 1 to 11 of middle C of one organ stop, measured in the
+   hall.
 
 ### Draw spectrogram
 
@@ -596,6 +638,10 @@ https://doi.org/10.3138/FM57-6770-U75U-7727
 
 Fant, G. (1960). *Acoustic theory of speech production*. Mouton.
 
+Fritts, L. (1997–). *University of Iowa Musical Instrument Samples*
+[Audio recordings]. University of Iowa Electronic Music Studios.
+https://theremin.music.uiowa.edu/MIS.html
+
 Gardner, W. G., & Martin, K. D. (1995). HRTF measurements of a KEMAR.
 *The Journal of the Acoustical Society of America*, *97*(6), 3907–3908.
 
@@ -606,6 +652,11 @@ https://doi.org/10.1016/0378-5955(90)90170-T
 Griffin, D. W., & Lim, J. S. (1984). Signal estimation from modified
 short-time Fourier transform. *IEEE Transactions on Acoustics, Speech, and
 Signal Processing*, *32*(2), 236–243. https://doi.org/10.1109/TASSP.1984.1164317
+
+Harrison, J. M., & Thompson-Allen, N. (1998). Steady-state spectra of
+diapason class stops of the Newberry Memorial organ, Yale University.
+*The Journal of the Acoustical Society of America*, *103*(1), 626–629.
+https://doi.org/10.1121/1.421134
 
 Klatt, D. H. (1980). Software for a cascade/parallel formant synthesizer.
 *The Journal of the Acoustical Society of America*, *67*(3), 971–995.
@@ -657,6 +708,7 @@ and its design document.
 |---|---|---|---|
 | Draw speech | `app/draw_speech/` | `draw_speech.py` | `test_draw_speech.py`, `draw_speech.test.mjs` |
 | Draw a voice | `app/draw_voice/` | `draw_voice.py` | `test_draw_voice.py`, `draw_voice.test.mjs` |
+| Draw harmonics | `app/draw_harmonics/` | `draw_harmonics.py` | `test_draw_harmonics.py`, `draw_harmonics.test.mjs` |
 | Draw spectrogram | `app/draw_spectrogram/` | `draw_spectrogram.py` | `test_draw_spectrogram.py`, `draw_spectrogram.test.mjs` |
 | Erase spectrogram | `app/erase_spectrogram/` | `erase_spectrogram.py` | `test_erase_spectrogram.py`, `erase_spectrogram.test.mjs` |
 | Draw modulation | `app/draw_modulation/` | `draw_modulation.py` | `test_draw_modulation.py`, `draw_modulation.test.mjs` |
@@ -727,7 +779,7 @@ Six things to keep in step:
 
 Every tab is designed before it is built, in `docs/design/`: `app.md` for
 the page as a whole, and `tabs/` for each tab (`draw_speech.md` for Draw speech, `draw_voice.md` for Draw a voice,
-`draw_spectrogram.md` for Draw spectrogram, `draw_modulation.md` and `bands.md` for Draw modulation,
+`draw_harmonics.md` for Draw harmonics, `draw_spectrogram.md` for Draw spectrogram, `draw_modulation.md` and `bands.md` for Draw modulation,
 `erase_spectrogram.md` for Erase spectrogram, `erase_modulation.md` for Erase modulation, `draw_path.md`
 for Draw path, `draw_room.md` for Draw a room, `scatter_events.md` for Scatter events, `match_texture.md` for Match a texture).
 Each records the measurements behind it, made by the scripts in `tools/`,

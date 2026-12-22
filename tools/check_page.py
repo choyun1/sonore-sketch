@@ -386,7 +386,7 @@ def main() -> None:
             page.keyboard.press("Home")
             expect(page.locator("#tab-draw_speech")).to_be_visible()
             assert page.locator(".tabs [tabindex='0']").get_attribute("data-tab") == "draw_speech"
-            assert page.locator(".tabs [role=tab][tabindex='-1']").count() == 10
+            assert page.locator(".tabs [role=tab][tabindex='-1']").count() == 11
             expect(status).to_contain_text("Made", timeout=60_000)
             print("tabs: the arrow keys and Home move between the tabs")
 
@@ -596,6 +596,50 @@ def main() -> None:
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
             print("Draw a room: the room, its measured RT60 and the result are drawn; a stroke, a room to start from, the RT60 box, the direct sound, Clear and the clap work")
+
+            # The Draw harmonics tab: the result and three periods are drawn;
+            # a stroke across the bars, a stroke into the off strip, a shape,
+            # the phases, the F0 and the number of harmonics are each saved and
+            # heard; the result says the RMS to play at; Clear goes flat.
+            page.click(".tabs [data-tab=draw_harmonics]")
+            expect(page.locator("#tab-draw_harmonics")).to_be_visible()
+            expect(status).to_contain_text("Made", timeout=60_000)
+            harmonics = lambda: page_document_in(page)["draw_harmonics"]  # noqa: E731
+            assert harmonics()["f0"] == 100 and len(harmonics()["levels_db"]) == 40
+            assert page.evaluate("[...document.querySelector('#tab-draw_harmonics canvas.result-stft').getContext('2d').getImageData(120, 80, 1, 1).data].some((v) => v > 0)")
+            box = page.locator("#tab-draw_harmonics canvas.bars").bounding_box()
+            page.mouse.move(box["x"] + 60, box["y"] + 30)
+            page.mouse.down()
+            page.mouse.move(box["x"] + 0.5 * box["width"], box["y"] + 30, steps=10)
+            page.mouse.up()
+            levels = harmonics()["levels_db"]
+            assert levels[0] > -5 and levels[10] > -5, levels
+            expect(status).to_contain_text("Made", timeout=60_000)
+            page.mouse.move(box["x"] + 60, box["y"] + box["height"] - 40)
+            page.mouse.down()
+            page.mouse.move(box["x"] + 80, box["y"] + box["height"] - 40, steps=4)
+            page.mouse.up()
+            assert harmonics()["levels_db"][0] is None, harmonics()["levels_db"][:4]
+            page.select_option("#tab-draw_harmonics .shape", "clarinet")
+            assert harmonics()["f0"] == 261.6 and harmonics()["levels_db"][1] == -37
+            expect(page.locator("#tab-draw_harmonics .shape")).to_have_value("")
+            page.select_option("#tab-draw_harmonics .phases", "schroeder+")
+            assert harmonics()["phases"] == "schroeder+"
+            expect(status).to_contain_text("Made", timeout=60_000)
+            assert page.evaluate("document.querySelector('#tab-draw_harmonics canvas.periods').getContext('2d').getImageData(0, 0, 1, 1) !== null")
+            page.fill("#tab-draw_harmonics .slider-value", "200")
+            page.press("#tab-draw_harmonics .slider-value", "Enter")
+            assert harmonics()["f0"] == 200, harmonics()["f0"]
+            page.fill("#tab-draw_harmonics .count", "50")
+            page.press("#tab-draw_harmonics .count", "Enter")
+            assert len(harmonics()["levels_db"]) == 50
+            expect(status).to_contain_text("Made", timeout=60_000)
+            page.click("#clear")
+            assert set(harmonics()["levels_db"]) == {0}
+            expect(status).to_contain_text("Made", timeout=60_000)
+            page.click(".tabs [data-tab=draw_speech]")
+            expect(status).to_contain_text("Made", timeout=60_000)
+            print("Draw harmonics: the result and its periods are drawn; strokes, off, a shape, the phases, the F0, the count and Clear work")
 
             # The Draw a voice tab: a pitch stroke, an unvoiced stretch, a
             # breathiness stroke, a curve drawn, a vowel, a moment added and

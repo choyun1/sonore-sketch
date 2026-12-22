@@ -1,5 +1,5 @@
-"""Measure what an equalizer tab for a harmonic complex would need
-(docs/design/tabs/equalize_harmonics.md).
+"""Measure what an Draw harmonics tab would need
+(docs/design/tabs/draw_harmonics.md).
 
 This script runs sonore to measure it; it is not an independent check. At
 the page's 16 kHz, on one core (as in Pyodide, which has no threads):

@@ -17,7 +17,7 @@ import numpy as np
 import sonore as so
 
 from . import (
-    draw_modulation, draw_path, draw_room, draw_spectrogram, draw_speech, draw_voice, erase_modulation, erase_spectrogram, match_texture, quilt_sound,
+    draw_harmonics, draw_modulation, draw_path, draw_room, draw_spectrogram, draw_speech, draw_voice, erase_modulation, erase_spectrogram, match_texture, quilt_sound,
     scatter_events, shared,
 )
 
@@ -25,7 +25,7 @@ TABS = {
     "draw_speech": draw_speech.synthesize, "draw_voice": draw_voice.synthesize, "draw_spectrogram": draw_spectrogram.synthesize, "erase_spectrogram": erase_spectrogram.synthesize,
     "draw_modulation": draw_modulation.synthesize, "erase_modulation": erase_modulation.synthesize, "draw_path": draw_path.synthesize,
     "scatter_events": scatter_events.synthesize, "quilt_sound": quilt_sound.synthesize, "match_texture": match_texture.synthesize,
-    "draw_room": draw_room.synthesize,
+    "draw_room": draw_room.synthesize, "draw_harmonics": draw_harmonics.synthesize,
 }
 
 # The page's document (docs/design/tabs/draw_spectrogram.md, "Data model"), as
@@ -86,6 +86,8 @@ def tab_state(document: Mapping[str, Any], tab: str | None = None) -> dict[str, 
         return {"draw_modulation": draw_modulation.FORMAT, "sonore": page.get("sonore"), "duration": page["duration"], "fs": page["fs"], **page["draw_modulation"]}
     if tab == "draw_voice" and "draw_voice" in page:
         return {"draw_voice": draw_voice.FORMAT, "sonore": page.get("sonore"), "duration": page["duration"], "fs": page["fs"], **page["draw_voice"]}
+    if tab == "draw_harmonics" and "draw_harmonics" in page:
+        return {"draw_harmonics": draw_harmonics.FORMAT, "sonore": page.get("sonore"), "duration": page["duration"], "fs": page["fs"], **page["draw_harmonics"]}
     if tab == "scatter_events" and "scatter_events" in page:
         return {"scatter_events": scatter_events.FORMAT, "sonore": page.get("sonore"), "duration": page["duration"], "fs": page["fs"], **page["scatter_events"]}
     if tab == "draw_path" and "draw_path" in page:
@@ -170,7 +172,9 @@ def handle(request: Mapping[str, Any]) -> dict[str, Any]:
     class of ``match_texture.BARS``, in that order) with which were imposed
     (``imposed``); on the Draw a room tab the room's impulse response's
     spectrogram (``room_stft``) and its RT60 measured back
-    (``measured``: ``draw_room.measured``). A Draw a voice request with ``"measure": true`` makes the
+    (``measured``: ``draw_room.measured``); on the Draw harmonics tab the
+    RMS in dBFS to play it at (``playback_rms_db``), in place of the page's
+    usual peak of -1 dBFS (``draw_harmonics.PLAYBACK_RMS_DB``). A Draw a voice request with ``"measure": true`` makes the
     source's sound instead and measures its voice (``voice``:
     ``draw_voice.measure_steps``).
     """
@@ -245,6 +249,8 @@ def handle_steps(request: Mapping[str, Any]) -> Iterator[shared.Step | shared.So
         result["room_stft"], result["measured"] = spectrogram(ir), draw_room.measured(ir)
     if tab == "draw_voice" and request.get("measure"):
         result["voice"] = voice
+    if tab == "draw_harmonics":  # played at one RMS, so neither the phases nor the levels change its loudness (draw_harmonics.md, H6)
+        result["playback_rms_db"] = round(float(draw_harmonics.PLAYBACK_RMS_DB), 3)
     if tab == "erase_spectrogram":  # the source's and the result's spectrograms in the mask's own STFT (erase_spectrogram.md)
         result["source_stft"], result["result_stft"] = erase_spectrogram.pictures(source_stft, result_stft)
     return result

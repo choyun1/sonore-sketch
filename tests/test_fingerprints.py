@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from sonore_sketch import draw_modulation, draw_room, draw_voice, erase_modulation, erase_spectrogram, page, draw_spectrogram, draw_speech
+from sonore_sketch import draw_harmonics, draw_modulation, draw_room, draw_voice, erase_modulation, erase_spectrogram, page, draw_spectrogram, draw_speech
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "sound_fingerprints.json"
@@ -77,6 +77,10 @@ def _cases() -> dict[str, dict]:
     return {
         "draw_speech": ("draw_speech", {"trackdraw": draw_speech.FORMAT, **common, "mode": "klatt", "seed": 3, "params": _speech_params()}),
         "draw_voice, unvoiced gap, breathier": ("draw_voice", voice),
+        "draw_harmonics, random phases, one off": ("draw_harmonics", {
+            "draw_harmonics": draw_harmonics.FORMAT, **common, "f0": 150.0, "levels_db": [0.0, -6.0, None, -20.0, -3.0, -40.0, -12.0, -60.0],
+            "phases": "random", "seed": 2,
+        }),
         "draw_spectrogram, tones": ("draw_spectrogram", {**painting, "carrier": "tones"}),
         "draw_spectrogram, harmonic": ("draw_spectrogram", {**painting, "carrier": "harmonic"}),
         "draw_spectrogram, noise": ("draw_spectrogram", {**painting, "carrier": "noise"}),
