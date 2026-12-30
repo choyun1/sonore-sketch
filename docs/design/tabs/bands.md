@@ -11,7 +11,7 @@ and, for K7, chose that the measured modulation spectrum be analyzed within
 the bands. Built: steps 1 and 2 of the order of work, and the measured
 plane (`draw_modulation.md`, B7) with K7's analysis within the bands (K-M4).
 
-Open issues: #129, #140, #145.
+Open issues: #140, #145. (#129 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_bands.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -34,6 +34,11 @@ analyzed within the bands, and the Iterations setting goes back and forth
 between the blobs and the bands. With no bands the tab sounds as it did.
 (2026-12-30: an adversarial review found that with iterations the bands'
 gain is applied twice, #129; see "Adversarial review" below.)
+What came of it (2026-12-30): the search step no longer gives the gain
+back, so `band_limit` applies it once after each step (#129). With a 0 dB
+and a −20 dB band, the two differ by 19.5 dB at 0 iterations, 20.6 dB at 1
+and 21.0 dB at 5 on tones (before: 19.5, 40.6, 41.0);
+`docs/design/reviews/2026-12-30/bands/level_iter.py` measures it.
 
 ## Terms
 
@@ -113,6 +118,8 @@ the largest difference was 5e-12 dB, and the skirt is −6.0 dB at its
 middle and −60 dB 1/6 octave past the flat top. This holds for the sound
 at 0 iterations. With iterations the gain is applied twice, so a band's
 level, skirt and floor are squared in the result; see K2 and #129.)
+(2026-12-30, later: fixed in #129; with iterations the gain is now applied
+once, as above.)
 
 ## Three ways to put the gain on the sound
 

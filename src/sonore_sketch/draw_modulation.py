@@ -230,7 +230,10 @@ def _toward_blobs(sound: so.Sound, drawn: so.ModulationSpectrum, bands: list) ->
     """One step of the search between the blobs and the bands: ``to_sound``'s
     iteration (keep the fine structure and the modulation phase, impose the
     drawn magnitudes) taken on the envelopes relative to the bands' gain, as
-    ``measured`` reads them, then given the gain back. The bands' own shape
+    ``measured`` reads them. The gain is not given back here: ``band_limit``
+    applies it after each step, so it is applied once (giving it back here
+    too squared it, a -20 dB band playing about 41 dB down; issue #129).
+    The bands' own shape
     and motion stay out of what the blobs are imposed on, so the two
     constraints pull on different things (tools/measure_loop.py, ``within``).
     The search is an experiment of sonore-sketch's, not sonore's: it is
@@ -245,7 +248,7 @@ def _toward_blobs(sound: so.Sound, drawn: so.ModulationSpectrum, bands: list) ->
     phase = np.angle(np.fft.fft2((weight * (relative - 1)).T))
     rebuilt = drawn.to_envelopes(phase=phase, quiet=True).data[:, 1:-1, 0]  # clipped at 0, edges dropped
     values = np.zeros((envelopes.shape[0], bank.n_filters))
-    values[:, 1:-1] = gain * rebuilt
+    values[:, 1:-1] = rebuilt
     out = (so.TemporalEnvelope(values, ENV_FS, bank) * subbands.tfs()).to_sound()
     return so.Sound(out.data[: sound.n_samples], sound.fs)
 

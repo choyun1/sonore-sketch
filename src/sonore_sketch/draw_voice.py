@@ -41,6 +41,7 @@ DB_RANGE = (-60.0, 0.0)  # the filter's axis (draw_voice.md, S3)
 N_POINTS = 48  # points per curve, as the page draws them (draw_voice.md, S3, V3)
 F_RANGE = (50.0, 8000.0)  # Hz, the page's points from the first to the last
 HOP = 0.005  # s, the synthesis grid (sonore's)
+BREATHINESS_FROM = 3000.0  # Hz, D4C's first band's center, where its measured share starts
 MAX_BREAKPOINTS = 2000
 MAX_MOMENTS = 32
 SOURCES = quilt_sound.SOURCES  # the sounds a voice can be taken from, the same list as Quilt a sound's (draw_voice.md, S6)
@@ -174,7 +175,7 @@ def measure_steps(state: Mapping[str, Any], pitch: Mapping[str, list] | None = N
     (with its own section: ``draw_speech``, ``recording`` or ``drawing``).
     Returns the source and, every 5 ms (``t``): its pitch (``f0``, 0 where
     unvoiced; sonore's ``f0_track``), its noise share (``breathiness``: D4C's
-    aperiodicity averaged over frequency, weighted by the envelope's power)
+    aperiodicity averaged from 3 kHz to Nyquist, unweighted; see below)
     and its filter (``db``: CheapTrick's envelope at the ``f`` points, the
     loudest voiced value at 0 dB, held at the axis's floor).
 
@@ -198,7 +199,14 @@ def measure_steps(state: Mapping[str, Any], pitch: Mapping[str, list] | None = N
     yield 0.6, "Measuring the filter"
     envelope = so.pitch_adaptive_envelope(sound, contour)
     yield 0.75, "Measuring the breathiness"
-    share = so.band_aperiodicity(sound, contour).bands([0.0, sound.fs / 2], envelope=envelope)[0, 0]
+    # D4C measures the noise share only in bands centered every 3 kHz from 3 kHz
+    # (one band at 16 kHz) and runs it down to -60 dB at 0 Hz. Weighting by the
+    # envelope's power read that ramp below 1 kHz, where a vowel's power is, so a
+    # voice drawn at 0.25 came back at 0.001 (issue #124). Averaging over the
+    # bands D4C measures gives back 0.010 for 0.01 and 0.050 for 0.05; D4C reads
+    # higher shares high, 0.25 as 0.40 (median of six voices,
+    # tools/measure_breathiness_round_trip.py).
+    share = so.band_aperiodicity(sound, contour).bands([BREATHINESS_FROM, sound.fs / 2])[0, 0]
     f = points()
     db = 10 * np.log10(np.maximum(envelope(times, f)[0], 1e-30)).T  # (windows, points)
     voiced = f0 > 0

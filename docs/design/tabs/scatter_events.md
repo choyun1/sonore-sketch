@@ -16,7 +16,7 @@ on 2026-10-14: add lowpass-filtered impacts such as claps to the events
 README tagline (E9); the rest was built as recommended, except E5 (see
 "As built").
 
-Open issues: #126.
+Open issues: none. (#126 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_scatter_events.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -433,6 +433,13 @@ decision card (the plots), the rest were asked for directly.
   harmonics at +500 cents. The tab also cuts harmonics and noise at
   0.45 fs but tones and chirps at fs/2, so the events do not share one
   ceiling. Issue #126.)
+  What came of it (2026-12-30, later): #126. The ceiling is one constant,
+  `CEILING` (0.45 fs). A noise band wholly above it is refused with a
+  message naming the ceiling, instead of playing silence; the sliders keep
+  their ranges, so files saved with 7500 Hz still open, and the From, To
+  and Cutoff tooltips say that settings above the ceiling sound the same.
+  Tones and chirps still go up to fs/2, and the 0.15 dB match above still
+  holds only for the cases named.
   (2026-12-30: at the default 2 s, the slowest case is the noise burst,
   not the chirp. At 1000/s, 500 ms and 1200 cents, the review's `speed.py`
   gave 4.2 s natively for 2 s of noise bursts, against 1.2 s for the

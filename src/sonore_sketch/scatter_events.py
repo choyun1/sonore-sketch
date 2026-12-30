@@ -63,6 +63,10 @@ CUTOFF_RANGE = (300.0, 8000.0)  # Hz, the impact's lowpass (scatter_events.md, E
 IMPACT_DECAYS = 8  # the impact lasts this many time constants,
 IMPACT_MIN_LENGTH = 0.05  # and at least this long, in seconds
 FREQUENCY_RANGE = (50.0, 7500.0)  # Hz, the chirp's, tone pip's and noise burst's, under the page's 8 kHz
+# Harmonics, the noise burst's band and the impact's lowpass stop at this share
+# of the sampling rate (7200 Hz at the page's 16 kHz), where sonore's filters
+# still hold their shape; a pure tone or chirp goes up to fs/2.
+CEILING = 0.45
 HARMONICS_RANGE = (1, 30)  # the harmonic complex's number of harmonics
 MAX_BREAKPOINTS = 2000
 
@@ -119,6 +123,13 @@ def check(state: Mapping[str, Any]) -> None:
             raise ValueError(f"'{name}' must be a number from {low:g} to {high:g}, not {value!r}")
     if state.get("noise_low", DEFAULTS["noise_low"]) >= state.get("noise_high", DEFAULTS["noise_high"]):
         raise ValueError("the noise burst's lowest frequency must be below its highest")
+    noise_low, ceiling = state.get("noise_low", DEFAULTS["noise_low"]), CEILING * fs
+    if state.get("event", "chirp") == "noise" and noise_low >= ceiling:
+        # the band would be silent: noise stops at the ceiling (issue #126)
+        raise ValueError(
+            f"the noise burst's band starts at {noise_low:g} Hz, above {ceiling:g} Hz where noise stops "
+            f"({CEILING:g} times the sampling rate): lower its From"
+        )
     if not isinstance(state.get("seed", 0), int) or isinstance(state.get("seed", 0), bool):
         raise ValueError(f"'seed' must be a whole number, not {state.get('seed')!r}")
     rate = state.get("rate", DEFAULTS["rate"])
@@ -170,7 +181,7 @@ def _event_at(knobs: tuple, ratio: float) -> so.Sound:
         t = np.arange(round(length * fs)) / fs
         # noise read faster keeps its power over a wider band; fresh noise over that band has ratio times more
         burst = so.Sound(noise(length) * (np.exp(-t / decay) / np.sqrt(ratio))[:, None], fs)
-        return so.butter_filter(burst, min(cutoff, 0.45 * fs), btype="lowpass", zero_phase=False)
+        return so.butter_filter(burst, min(cutoff, CEILING * fs), btype="lowpass", zero_phase=False)
     length = values[0] / ratio
     n = round(length * fs)
     silent = so.Sound(np.zeros((n, 1)), fs)
@@ -179,8 +190,8 @@ def _event_at(knobs: tuple, ratio: float) -> so.Sound:
             sound = _chirp_below(length, fs, values[1] * ratio, values[2] * ratio, fs / 2) or silent
         case "pip" if values[2] == "harmonic":
             f0 = values[1] * ratio
-            # the harmonics under 0.45 times the sampling rate, and at least the fundamental while it is
-            count = min(int(values[3]), int(0.45 * fs // f0))
+            # the harmonics under the ceiling, and at least the fundamental while it is
+            count = min(int(values[3]), int(CEILING * fs // f0))
             if ratio == 1:
                 count = max(1, count)
             sound = so.harmonic_complex(length, fs, f0, harmonics=np.arange(1, count + 1), ramp=0.0) if count else silent
@@ -188,7 +199,7 @@ def _event_at(knobs: tuple, ratio: float) -> so.Sound:
             frequency = values[1] * ratio
             sound = so.pure_tone(length, fs, frequency) if frequency < fs / 2 else silent
         case _:
-            band = (values[1] * ratio, min(values[2] * ratio, 0.45 * fs))
+            band = (values[1] * ratio, min(values[2] * ratio, CEILING * fs))
             burst = so.Sound(noise(length) / np.sqrt(ratio), fs)  # as for the impact
             sound = so.butter_filter(burst, band, btype="bandpass") if band[0] < band[1] else silent
     return sound * np.hanning(sound.n_samples)[:, None]

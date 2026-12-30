@@ -16,6 +16,34 @@ fixture's history and the pull requests named.
 The page has no releases; entries are dated by the day the change was
 merged.
 
+## 2026-12-30: Scatter events refuses a noise band above its ceiling (#126)
+
+- **Scatter events**: a noise burst whose band lies wholly above 0.45
+  times the sampling rate (7200 Hz at 16 kHz) played silence with no
+  message; it is now refused with a message. Every other sound is
+  unchanged (the fingerprints did not move).
+
+## 2026-12-30: Take the source gives back the breathiness (#124)
+
+- **Draw a voice**, Take the source: the breathiness line it draws was
+  near 0 whatever the source (a vowel drawn at 0.25 came back at 0.0012).
+  It now comes back at 0.40 for 0.25 and 0.050 for 0.05
+  (`tools/measure_breathiness_round_trip.py`), so a voice taken from a
+  breathy source is heard noisier than before. A drawn voice, and a file
+  saved before, play as they did: the fingerprints did not move.
+
+## 2026-12-30: bands' gain applied once with iterations (#129)
+
+- **Draw modulation** with bands and iterations on: the bands' gain was
+  applied twice, so a band drawn at −20 dB played about 41 dB below a
+  0 dB band; it now plays about 21 dB below. The fingerprint case
+  "tones, band, 2 iterations" moved by at most 0.37 dB over time and, in
+  bands, by a median of 8.6 dB and at most 13.6 dB; "harmonic, band,
+  1 iteration" by at most 0.75 dB over time and, in bands, by a median of
+  13.5 dB and at most 41.3 dB (the largest changes are in bands outside
+  the drawn band, which were pushed down twice). Without bands, or at 0
+  iterations, nothing changed.
+
 ## 2026-10-28: sonore 0.9.0 (#99)
 
 - **Draw a voice** (its fingerprint case, "unvoiced gap, breathier")

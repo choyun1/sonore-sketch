@@ -134,10 +134,23 @@ def test_a_drawn_voice_measured_gives_back_its_pitch_voicing_and_filter():
     first, gap, second = (t > 0.05) & (t < 0.35), (t > 0.45) & (t < 0.55), (t > 0.65) & (t < 0.95)
     assert np.median(f0[first]) == pytest.approx(120, rel=0.03) and np.median(f0[second]) == pytest.approx(150, rel=0.03)
     assert np.mean(f0[gap] == 0) > 0.5  # the unvoiced stretch is found unvoiced
-    assert np.median(np.array(voice["breathiness"])[first]) < 0.3
+    assert np.median(np.array(voice["breathiness"])[first]) == pytest.approx(0.05, rel=0.5)
     curve = np.array(voice["db"])[np.argmin(abs(t - 0.2))]
     assert F[int(np.argmax(curve))] == pytest.approx(700, rel=0.2)  # the filter's first peak
     assert max(map(max, voice["db"])) <= 0 and min(map(min, voice["db"])) >= -60
+
+
+@pytest.mark.parametrize("f0, share, low, high", [(150, 0.01, 0.005, 0.02), (220, 0.05, 0.03, 0.08), (220, 0.25, 0.15, 0.7)])
+def test_a_drawn_breathiness_comes_back_near_itself(f0, share, low, high):
+    # D4C's share is read where it measures it, from 3 kHz up, not weighted by the
+    # envelope's power (issue #124: 0.25 came back at 0.001). Over six voices
+    # (tools/measure_breathiness_round_trip.py) 0.01 comes back at 0.010 and 0.05
+    # at 0.050; D4C reads 0.25 high, at 0.31 to 0.52, so its bounds are wide.
+    drawn = {**STATE, "f0": [[0, 1.0], [f0, f0]], "breathiness": [[0], [share]]}
+    state = {**STATE, "source": "file", "recording": _recording(draw_voice.synthesize(drawn))}
+    _sound, voice = _measured(state)
+    voiced = np.array(voice["f0"]) > 0
+    assert low <= np.median(np.array(voice["breathiness"])[voiced]) <= high
 
 
 def test_the_page_measures_draw_speechs_sound_and_still_gives_the_source():
