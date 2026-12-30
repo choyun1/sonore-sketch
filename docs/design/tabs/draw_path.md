@@ -504,6 +504,69 @@ speeds scaled so that 1 is the average speed, interpolates them on a log
 scale as the track shows them (from 1/8 to 8 times the average), and its
 own timeline of the path matches the Python side's (`tests/test_draw_path.py`).
 
+## Recordings at 32 kHz and elevation along the path (2026-12-30)
+
+This section answers #151 and #152, which the adversarial review raised
+under W5 and W7. Cho chose a direction for each on 2026-12-30: keep
+recordings up to 32 kHz, and lay the elevation track along the path as
+the speed track is. The decisions below are the details that choice
+leaves open, for Cho to answer before the build.
+
+**W9. The rate a recording is kept at.** Today the page decodes a file
+at the page's rate, 16 kHz (`decodeAudio(file, state().fs)` in
+`app/sources.js`), and stores it in the saved file as 16-bit samples
+with that rate (`"recording": {"name", "fs", "pcm16"}`). Python already
+resamples a recording whose `fs` differs from the rate a tab asks for
+(`sources.recording`), and Draw path asks for 32 kHz. So the change is
+only in what the page decodes to. (a) Decode every file at 32 kHz,
+whatever the page's rate. (b) Decode at the file's own rate, capped at
+32 kHz, so a 22.05 kHz file stays at 22.05 kHz. (c) Keep a 16 kHz copy
+for the other tabs and a 32 kHz copy for Draw path.
+*Recommended:* (a). One rate is simplest to test, and a file below
+32 kHz gains nothing by being kept at its own rate, since the browser's
+upsampling adds no content above the file's own Nyquist frequency. (c)
+would store the recording twice.
+What it costs [estimate: from the sizes, not measured]: a 30 s recording
+grows from 0.96 MB of samples (1.28 MB as base64) to 1.92 MB (2.56 MB
+as base64) in a saved file. Every other tab then resamples the
+recording from 32 to 16 kHz with `scipy.signal.resample_poly` instead of
+taking the browser's 16 kHz decode, so their sound from a newly opened
+recording may differ slightly from today's; the build measures that
+difference and lists it in `CHANGELOG.md`. A file saved before keeps its
+16 kHz recording and plays as it did. The live pictures of a recording
+(`live.py`) are made at the recording's own rate, which the build also
+checks.
+
+**W10. How the elevation track is stored.** Today it is a number of
+degrees or `[times, degrees]` over the page's time. (a) `[fractions,
+degrees]`, at fractions of the path's length from 0 to 1, as the speed
+track stores its breakpoints, with the section's format number raised
+from 1 to 2 so the two kinds are told apart. (b) A separate key,
+`"elevation_along"`, beside the old one.
+*Recommended:* (a). It keeps one key with one meaning per format, as
+the speed track does.
+With elevation along the path, changing the duration no longer moves
+it, so the code that stretches the elevation track when the duration
+changes (`model.js`, after a duration change) goes away.
+
+**W11. Files and links saved with elevation in time.** They must keep
+opening (AGENTS.md). (a) Convert on opening: read the old track at
+closely spaced points along the path, using the path's timing as saved,
+and store those as fractions. (b) Keep both kinds in the code for good.
+*Recommended:* (a). Elevation that is linear in time between two
+breakpoints is not linear along the path where the speed changes
+between them, so the conversion cannot be exact with the same
+breakpoints. Reading the old track at about 200 points along the path
+[estimate] should keep it within a fraction of a degree; the build
+measures the largest difference on the starting drawing and on a path
+with an uneven speed track, and lists it in `CHANGELOG.md`.
+
+**W12. What the elevation track shows.** (a) The same horizontal axis
+as the speed track, distance along the path, with the playhead running
+along both. (b) Keep showing time, mapped from the path.
+*Recommended:* (a), which is what Cho chose for #152: one axis for both
+tracks, so the point under the pointer stays put while either is drawn.
+
 ## Order of work
 
 1. `tools/make_hrirs.py`: MIT KEMAR SOFA to
