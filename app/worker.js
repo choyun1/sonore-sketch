@@ -198,7 +198,7 @@ function convert(result) {
       voice: readList(result, "voice"),
       roomStft: readPicture(result, "room_stft", spectrogramPicture),
       measured: readList(result, "measured"),
-      modulationFrames: readPicture(result, "modulation_frames", modulationSpectrogramPicture),
+      modulationWindows: readPicture(result, "modulation_windows", modulationSpectrogramPicture),
       modulationPooled: readPicture(result, "modulation_pooled", modulationSpectrogramPicture),
     };
   } finally {
@@ -210,7 +210,7 @@ function convert(result) {
 function transfers(result) {
   const transfer = [result.samples.buffer, result.spectrogram.data.buffer];
   if (result.right) transfer.push(result.right.buffer);
-  for (const picture of [result.modulation, result.sourceModulation, result.sourceStft, result.resultStft, result.modulationFrames, result.modulationPooled, result.roomStft]) if (picture) transfer.push(picture.data.buffer);
+  for (const picture of [result.modulation, result.sourceModulation, result.sourceStft, result.resultStft, result.modulationWindows, result.modulationPooled, result.roomStft]) if (picture) transfer.push(picture.data.buffer);
   return transfer;
 }
 

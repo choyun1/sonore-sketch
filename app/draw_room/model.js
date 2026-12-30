@@ -9,6 +9,7 @@
 //
 // No DOM here, so this file runs under `node --test`.
 
+import { round } from "../draw_speech/model.js";
 import { LABELS as QUILT_LABELS } from "../quilt_sound/model.js";
 
 export const FORMAT = 1;
@@ -22,7 +23,6 @@ export const START_RT60 = 1; // s, the room the tab opens on (R4)
 export const LABELS = { clap: "A clap", ...QUILT_LABELS };
 export const SOURCES = Object.keys(LABELS);
 
-const round = (value, digits) => Number(value.toFixed(digits));
 const clampRt60 = (value) => round(Math.min(RT60_RANGE[1], Math.max(RT60_RANGE[0], value)), 3);
 
 // The curve's frequencies, as sonore_sketch.draw_room.points() makes them.

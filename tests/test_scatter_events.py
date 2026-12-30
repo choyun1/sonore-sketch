@@ -96,11 +96,11 @@ def test_the_modulation_spectrogram_shows_a_regular_rate():
 
 def test_the_modulation_pictures_have_their_stated_shapes():
     modulation = scatter_events.modulation(scatter_events.synthesize(state()))
-    frames, pooled = modulation["frames"], modulation["pooled"]
-    assert len(frames["data"]) == frames["n_windows"] * frames["n_bands"] * frames["n_rates"]
+    windows, pooled = modulation["windows"], modulation["pooled"]
+    assert len(windows["data"]) == windows["n_windows"] * windows["n_bands"] * windows["n_rates"]
     assert len(pooled["data"]) == pooled["n_windows"] * pooled["n_rates"]
-    assert len(frames["bands"]) == frames["n_bands"] == 16 and max(frames["bands"]) < 7200
-    assert 60 <= frames["rates"][-1] <= 64
+    assert len(windows["bands"]) == windows["n_bands"] == 16 and max(windows["bands"]) < 7200
+    assert 60 <= windows["rates"][-1] <= 64
 
 
 @pytest.mark.parametrize(("duration", "slowest"), [(0.6, 10.0), (3.0, 2.0), (6.0, 2.0)])
@@ -122,15 +122,15 @@ def test_the_modulation_pictures_gray_edges_are_the_same_at_every_rate():
 
 def test_every_measured_moment_is_measured_in_every_band_and_rate():
     # the band x rate picture has no gray cells: no rate is faster than a band is wide
-    frames = scatter_events.modulation(scatter_events.synthesize(state(duration=3.0)))["frames"]
-    levels = np.frombuffer(frames["data"], dtype=np.uint8).reshape(frames["n_windows"], -1)
+    windows = scatter_events.modulation(scatter_events.synthesize(state(duration=3.0)))["windows"]
+    levels = np.frombuffer(windows["data"], dtype=np.uint8).reshape(windows["n_windows"], -1)
     measured = levels.any(axis=1)
     assert measured.sum() > 0 and np.all(levels[measured] > 0)
 
 
 def test_handle_returns_the_modulation_spectrogram():
     result = handle({"tab": "scatter_events", "state": state()})
-    assert {"modulation_frames", "modulation_pooled"} <= set(result)
+    assert {"modulation_windows", "modulation_pooled"} <= set(result)
     assert np.frombuffer(result["samples"], dtype="<f4").size == 32000
 
 

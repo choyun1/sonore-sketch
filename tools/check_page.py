@@ -497,7 +497,7 @@ def main() -> None:
             expect(page.locator("#tab-scatter_events .knob[data-knob=harmonics]")).to_be_visible()
             assert page_document_in(page)["scatter_events"]["tone"] == "harmonic"
             expect(status).to_contain_text("Made", timeout=120_000)
-            assert page.evaluate("[...document.querySelector('#tab-scatter_events canvas.mod-frame').getContext('2d').getImageData(80, 60, 1, 1).data].some((v) => v > 0)")
+            assert page.evaluate("[...document.querySelector('#tab-scatter_events canvas.mod-moment').getContext('2d').getImageData(80, 60, 1, 1).data].some((v) => v > 0)")
             page.select_option("#tab-scatter_events select.event", "impact")
             assert page.locator("#tab-scatter_events .knob[data-knob=cutoff]").is_visible()
             assert not page.locator("#tab-scatter_events .knob[data-knob=length]").is_visible()

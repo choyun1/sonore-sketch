@@ -236,7 +236,7 @@ def handle_steps(request: Mapping[str, Any]) -> Iterator[shared.Step | shared.So
         result["modulation"] = erase_modulation.plane_picture(erase_modulation.analyze(sound, request["state"]))
         result["clipped"] = clipped
     if tab == "scatter_events":  # the result's modulation spectrogram (scatter_events.md, E7)
-        result["modulation_frames"], result["modulation_pooled"] = modulation["frames"], modulation["pooled"]
+        result["modulation_windows"], result["modulation_pooled"] = modulation["windows"], modulation["pooled"]
     if tab == "quilt_sound":  # the source, to compare the quilt with, and the segments the quilt is made of
         result["source_stft"], result["segments"] = spectrogram(original), segments
         result["segment_s"] = round(float(request["state"]["segment"]) * sound.fs) / sound.fs

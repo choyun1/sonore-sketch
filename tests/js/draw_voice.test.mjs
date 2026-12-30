@@ -53,7 +53,7 @@ test("a track keeps its ends when a stroke is drawn in its middle", () => {
   assert.deepEqual(withTrack(defaultSection(), "f0", [[0, 30], [1, 900], [1.5, 0]]).f0, [[0, 1, 1.5], [50, 500, 0]]);
 });
 
-test("moments are added with the curve heard there, moved between their neighbours and removed down to one", () => {
+test("moments are added with the curve heard there, moved between their neighbors and removed down to one", () => {
   const section = defaultSection();
   const { section: added, index } = addMoment(section, 0.6);
   assert.equal(index, 1);

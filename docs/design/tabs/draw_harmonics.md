@@ -272,7 +272,7 @@ browser at 30 s), as on every tab.
 
 *Decided (2026-12-22):* as recommended.
 
-**H9. Where it goes.** (a) After Draw a voice, its neighbour in subject;
+**H9. Where it goes.** (a) After Draw a voice, its neighbor in subject;
 (b) first, as the simplest tab; (c) last.
 *Recommended:* (a). Tab id `draw_harmonics` (H1). Its sound is offered as a source on Quilt a
 sound and Match a texture only if Cho wants it (a steady tone is a dull

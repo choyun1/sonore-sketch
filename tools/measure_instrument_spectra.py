@@ -57,9 +57,9 @@ def fetch(relative: str, cache: Path) -> Path:
 def notes(samples: np.ndarray, fs: float) -> list[tuple[int, int]]:
     """Runs of at least 0.5 s within 30 dB of the loudest 20 ms."""
     hop = round(0.02 * fs)
-    frames = len(samples) // hop
+    n_windows = len(samples) // hop
     level = 10 * np.log10(
-        np.mean(samples[: frames * hop].reshape(frames, hop) ** 2, axis=1) + 1e-20
+        np.mean(samples[: n_windows * hop].reshape(n_windows, hop) ** 2, axis=1) + 1e-20
     )
     loud = level > level.max() - 30
     runs, start = [], None
@@ -94,8 +94,8 @@ def harmonic_levels(sound: so.Sound) -> tuple[float, np.ndarray]:
             np.abs(np.fft.rfft(samples[start : start + length] * window, n_fft)) ** 2
         )
         for index in range(HARMONICS):
-            centre = (index + 1) * f0
-            near = np.abs(freqs - centre) <= f0 / 4
+            center = (index + 1) * f0
+            near = np.abs(freqs - center) <= f0 / 4
             power[index] += spectrum[near].max() if near.any() else 0.0
     levels = 10 * np.log10(power / power.max() + 1e-30)
     return float(np.median(f0s)), levels

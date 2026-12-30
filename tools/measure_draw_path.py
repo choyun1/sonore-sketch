@@ -3,7 +3,7 @@
 This script runs sonore to measure it; it is not an independent check. A
 drawn stroke is modelled as a hand moving along minimum-jerk segments
 between waypoints on a top view of the listener, 8 m across. The page sees
-it as pointer events, one per screen frame (60 per second), at whole
+it as pointer events, one per video frame (60 per second), at whole
 pixels of a 600-pixel canvas, stamped with the frame's time while the hand
 was really there at a time that varies by a couple of milliseconds
 (standard deviation 2 ms, an estimate of event delivery jitter).
@@ -64,13 +64,13 @@ def minimum_jerk(waypoints, durations, t):
 
 
 def as_events(waypoints, durations):
-    """What the page sees: frame times and whole-pixel positions [m]."""
+    """What the page sees: pointer-event times and whole-pixel positions [m]."""
     _, total = minimum_jerk(waypoints, durations, np.array([0.0]))
-    frames = np.arange(0, total, 1 / EVENT_RATE)
-    true_times = np.clip(frames + RNG.normal(0, JITTER, len(frames)), 0, total)
+    event_times = np.arange(0, total, 1 / EVENT_RATE)
+    true_times = np.clip(event_times + RNG.normal(0, JITTER, len(event_times)), 0, total)
     positions, _ = minimum_jerk(waypoints, durations, true_times)
     meters_per_px = CANVAS_M / CANVAS_PX
-    return frames, np.round(positions / meters_per_px) * meters_per_px
+    return event_times, np.round(positions / meters_per_px) * meters_per_px
 
 
 def smoothed(times, points, sd):

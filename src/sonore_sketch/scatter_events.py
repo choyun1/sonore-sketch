@@ -286,7 +286,7 @@ def _levels(db: np.ndarray) -> tuple[np.ndarray, float]:
 
 def modulation(sound: so.Sound) -> dict[str, Any]:
     """``sound``'s modulation spectrogram as pictures for the page: the band
-    x rate depth at each time window (``frames``, window by window, each
+    x rate depth at each time window (``windows``, window by window, each
     band by band, each band's rates in order) and the depth pooled over the
     bands, rate by time (``pooled``, rate by rate), both in dB over their top
     ``MOD_RANGE_DB``, with the bands' and rates' centers and the windows'
@@ -298,7 +298,7 @@ def modulation(sound: so.Sound) -> dict[str, Any]:
     with np.errstate(divide="ignore", invalid="ignore"):
         depth = np.where(spectrogram.valid, 20 * np.log10(spectrogram.depth[0]), np.nan)  # (band, rate, window)
         pooled = 20 * np.log10(spectrogram.pooled_depth()[0])  # (rate, window)
-    frames, top = _levels(depth)
+    windows, top = _levels(depth)
     pooled_levels, pooled_top = _levels(pooled)
     times = spectrogram.t
     common = {
@@ -308,8 +308,8 @@ def modulation(sound: so.Sound) -> dict[str, Any]:
         "range_db": MOD_RANGE_DB,
     }
     return {
-        "frames": {
-            "data": np.ascontiguousarray(frames.transpose(2, 0, 1)).tobytes(),
+        "windows": {
+            "data": np.ascontiguousarray(windows.transpose(2, 0, 1)).tobytes(),
             "n_bands": int(spectrogram.f.size), "bands": [float(f) for f in spectrogram.f], "top_db": top, **common,
         },
         "pooled": {"data": np.ascontiguousarray(pooled_levels).tobytes(), "top_db": pooled_top, **common},

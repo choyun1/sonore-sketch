@@ -112,7 +112,8 @@ export function withFrication(drawing) {
   return parallelOn ? drawing : { ...drawing, params: { ...FRICATION_SETTINGS, ...drawing.params } };
 }
 
-const round = (number, digits) => Number(number.toFixed(digits));
+// `number` rounded to `digits` decimals, as the page saves its values.
+export const round = (number, digits) => Number(number.toFixed(digits));
 
 // A track's breakpoints as [[t, value], ...]; a number is a flat line.
 export function points(drawing, name) {
