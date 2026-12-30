@@ -26,7 +26,7 @@ bands, so that a drawing can say both how the envelopes move and where in
 frequency they do it.
 
 What was built: up to five bands, each a center-frequency track, a width
-in octaves and a level in dB, drawn on the spectrogram panel under the
+in octaves, and a level in dB, drawn on the spectrogram panel under the
 plane. The sound is made as before and then passed through the bands as a
 time-varying filter on a 20 ms STFT (`band_limit` in
 `src/sonore_sketch/draw_modulation.py`). With bands, the measured plane is
@@ -34,16 +34,16 @@ analyzed within the bands, and the Iterations setting goes back and forth
 between the blobs and the bands. With no bands the tab sounds as it did.
 (2026-12-30: an adversarial review found that with iterations the bands'
 gain is applied twice, #129; see "Adversarial review" below.)
-What came of it (2026-12-30): the search step no longer gives the gain
+*What came of it (2026-12-30):* the search step no longer gives the gain
 back, so `band_limit` applies it once after each step (#129). With a 0 dB
-and a −20 dB band, the two differ by 19.5 dB at 0 iterations, 20.6 dB at 1
+and a −20 dB band, the two differ by 19.5 dB at 0 iterations, 20.6 dB at 1,
 and 21.0 dB at 5 on tones (before: 19.5, 40.6, 41.0);
 `docs/design/reviews/2026-12-30/bands/level_iter.py` measures it.
 
 ## Terms
 
 - **Band**: a region of the spectrogram the sound is confined to: a
-  center frequency that can move over time (Hz), a width (octaves) and a
+  center frequency that can move over time (Hz), a width (octaves), and a
   level (dB).
 - **Gain**: the factor a band multiplies the sound's amplitude by at each
   time and frequency; 1 is unchanged, and the **floor** is the gain
@@ -78,9 +78,9 @@ A modulation spectrum says how the envelopes move, not where in frequency
 they are. Real sounds put their modulation in places: a vowel's syllable
 rhythm rides on its formants, a bird's trill sits in one octave. With
 bands, a drawing can say both: "4 Hz flutter, but only around 500 Hz and
-2 kHz, and the upper band rising". It also makes the lessons sharper: a
-blob at 1 cyc/oct heard in a 2-octave band is two ripples sweeping
-through a window, not a sheet across the whole range.
+2 kHz, and the upper band rising". In a 2-octave band, a blob at
+1 cyc/oct puts two ripples inside the band, which sweep through it, where
+without bands the ripples cover the whole range [untested: not listened to].
 
 ## How the claims are verified
 
@@ -106,7 +106,7 @@ of its own outside the repository; see the next section.)
 
 A **band** is a center-frequency track (breakpoints in time, as on the
 Speech tab, interpolated in log frequency and held past the ends), a
-width in octaves and a level in dB. Its gain is 1 (times its level)
+width in octaves, and a level in dB. Its gain is 1 (times its level)
 within half the width of the center, falls along a raised-cosine skirt of
 1/6 octave on each side, and reaches a floor of −60 dB. Several bands
 combine by taking the largest gain at each time and frequency. With no
@@ -148,7 +148,7 @@ the multiplying [read: `sonore/views/mask.py`].
 
 ## Measurements
 
-**K-M1. All three routes reject about the same: 45–58 dB.** [measure]
+**K-M1. Rejection of a static band by each route.** [measure]
 Long-term level inside a static band at 1 kHz over the level half an
 octave or more outside it, 3 s:
 
@@ -171,14 +171,13 @@ not about 2 dB. The spread comes from the script's measure, a cosine
 filterbank's long-term level over the whole 3 s. With a windowed spectrum
 (Welch) instead, the review's own script measured the built stft route at
 the floor on every carrier at 0 iterations: tones 59.1 / 59.9 / 60.2 dB,
-harmonic 64.5 / 63.5 / 64.3 dB, noise 59.1 / 60.0 / 60.1 dB for 2, 1 and
+harmonic 64.5 / 63.5 / 64.3 dB, noise 59.1 / 60.0 / 60.1 dB for 2, 1, and
 1/3 octave; `tools/measure_loop.py`'s own 32 ms STFT measure gives 67.7
 dB. So this table measures the measuring filterbank more than the
 routes. The script imports nothing of the tab here, but its gain is a
 copy by the same author.)
 
-**K-M2. Static bands keep the blobs; a moving band adds modulation of its
-own.** [measure] The B-M4 contrast of `draw_modulation.md` (measured power where
+**K-M2. The blobs' contrast with static and moving bands.** [measure] The B-M4 contrast of `draw_modulation.md` (measured power where
 the drawing is within 6 dB of its peak over where it is 30 dB or more
 below), leaving out |rate| < 1 Hz, where a band's own spectral shape
 lands; tones, 3 s. "Band only" analyzes just the band's own range.
@@ -197,15 +196,15 @@ the density axis is resolved more coarsely (a band *w* octaves wide
 resolves density in steps of about 1/*w* cyc/oct [estimate: the width of
 the analysis window in octaves]). A glide is a sweep, and a sweep is
 modulation at low rate and some density, so the measured plane shows the
-glide as well as the blobs. That is what the drawing asks for, not a
-fault, but the hint under the plane should say so (K7).
+glide as well as the blobs. The drawing asks for that sweep, so the hint
+under the plane says so (K7).
 
 (2026-12-30: re-run on sonore 0.11.0 by the review, "no band" is 28.7 dB
 rather than 26.1 dB; the other rows match within 0.2 dB. This table has
 no stft row: the script measures only the envelopes and subbands routes
 here, so it does not show that the route chosen in K1 keeps the blobs.)
 
-**K-M3. The STFT route is nearly free.** [measure] Tones, one 1-octave
+**K-M3. The time each route takes.** [measure] Tones, one 1-octave
 band, warm median of three:
 
 | | 3 s | 10 s |
@@ -217,11 +216,10 @@ band, warm median of three:
 
 (2026-12-30: timings depend on the machine. The review's re-run at 3 s on
 a 4-core Linux container with sonore 0.11.0 gave plain synthesis 0.77 s,
-the envelopes route 0.40 s and the stft route 0.05 s, so the envelopes
+the envelopes route 0.40 s, and the stft route 0.05 s, so the envelopes
 route was not slower than plain synthesis there.)
 
-**K-M4. Measured within the bands, a moving band no longer hides the
-blobs.** [measure] The same contrast on the result's measured plane, tones,
+**K-M4. The contrast measured within the bands.** [measure] The same contrast on the result's measured plane, tones,
 3 s, analyzed over the whole range or within the bands
 (`sonore_sketch.draw_modulation.measured`: each band's envelope divided by the gain
 the bands gave it, relative to its mean, weighted by that gain):
@@ -343,7 +341,7 @@ out of date. On sonore 0.11.0 K-M1's measure puts the stft route up to
 route at the floor, so the table does not separate the routes; K-M2
 never measured the stft route; and the envelopes option is stronger than
 stated, since `_toward_blobs` already does it through sonore's public API
-(see the dated notes under K-M1, K-M2 and "Three ways"). What still
+(see the dated notes under K-M1, K-M2, and "Three ways"). What still
 favors (a) is that it works on any carrier and would carry over to
 recordings. The bins also matter more than stated: a 1/3-octave flat top
 at 300 Hz is 69 Hz, 1.4 bins. Below about 200 Hz a narrow band can fall
@@ -352,7 +350,7 @@ Hz bin grid is −60 dB, every bin sits at the floor, and after
 normalizing to RMS 1 only 9.1% of the output power lies within the band
 and its skirts (the review's script, using the tab's `band_gain` and
 `synthesize`). `check()` accepts such bands (issue #140).
-What came of it (2026-12-30, later): fixed in #140. On the STFT the
+*What came of it (2026-12-30, later):* fixed in #140. On the STFT the
 gain is applied on, a band's flat top now reaches at least half a bin
 (25 Hz) either side of its center; the 1/6-octave band at 125 Hz keeps
 73.9% of the power in the band and its skirts, where it kept 9.1%
@@ -474,7 +472,7 @@ the page (`test_without_bands_iterations_are_refused_on_the_harmonic_carrier`).
 so with iterations a band's level and skirts are squared (#129; see K2
 and K4).
 
-**K-M5. The loop gets back most of what the bands cost.** [measure]
+**K-M5. The contrast within the bands after 10 iterations of each loop.** [measure]
 `tools/measure_loop.py`: the B-M4 contrast within the bands, 3 s, the
 starting drawing, at 0 and 10 iterations. "now" is iterations on the whole
 range, then the bands; "naive" alternates without dividing out the gain;
@@ -511,7 +509,7 @@ on sonore 0.11.0: noise at 0 iterations, 1 oct at 1 kHz is 14.8 dB (not
 13.7) and the gliding band 15.7 dB (not 14.9); tones "within" at 10 for 1
 oct at 1 kHz is 29.8 dB (not 30.4). The re-measure waits on #129.)
 
-**K-M5a. It levels off, at a ceiling set by the bands' width.** [measure]
+**K-M5a. The contrast over 50 rounds of the loop.** [measure]
 The same contrast run to 50 rounds (the loop of `blobs._toward_blobs`;
 columns are rounds 0, 10, 20, 50):
 
@@ -557,8 +555,7 @@ numbers exactly on sonore 0.11.0. The test
 `test_with_bands_iterations_work_on_the_harmonic_carrier_too` asks for a
 gain of 2 dB at 5 iterations.)
 
-**K-M6. Which dominates the whole sound: the blobs, unless the bands move
-fast or the blobs are shallow.** [measure] `tools/measure_dominance.py`:
+**K-M6. The blobs' share of the result's modulation power.** [measure] `tools/measure_dominance.py`:
 the blobs' share of the result's modulation power over the whole range,
 |rate| 1–64 Hz, tones, 3 s (the bands-alone power over the result's,
 taken as the bands' share; a fit of blobs alone plus bands alone agrees
@@ -588,7 +585,7 @@ bands. The fit therefore supports the shares only weakly there.)
    unchanged).
 2. The page: bands on the spectrogram panel, gestures, side panel, the
    page's own gain for the strips, the page check adding a band and
-   hearing it. The Edit modulation work in the Handoff doc thread touches
+   hearing it. The Edit modulation work then under way touches
    `app/draw_modulation/`; this step goes after it lands, or is rebased onto it.
 
 (2026-12-30: both steps are built. In step 2 the page draws no gain of
@@ -597,7 +594,7 @@ its own: the strips are flat, ±width/2 (see "Interface").)
 ## Adversarial review (2026-12-30)
 
 A fresh Claude agent reviewed this document against its code, its
-sources and sonore 0.11.0, given only the document and what it cites.
+sources, and sonore 0.11.0, given only the document and what it cites.
 This is still Claude checking Claude and does not replace review by Cho.
 
 Fixed in this document:
@@ -612,7 +609,7 @@ Fixed in this document:
   under K-M5a.
 - Stale names (`blobs.py`, `blobs.synthesize`, `blobs._toward_blobs`) and
   the claim that the page draws the strips from the same formula: dated
-  notes under "Python side", K-M5a, "Interface" and "Order of work".
+  notes under "Python side", K-M5a, "Interface", and "Order of work".
 - K-M6's fit leaves 62–75% residual for static bands and the slow glide:
   dated note under K-M6.
 - K5's reason holds only where flat tops overlap (−6 dB where skirts
@@ -620,7 +617,7 @@ Fixed in this document:
 
 Filed as issues:
 - With iterations the bands' gain is applied twice, squaring level,
-  skirts and floor: #129.
+  skirts, and floor: #129.
 - A narrow band below about 200 Hz falls between the STFT's 50 Hz bins
   and the sound fills the whole range: #140 (K1's 2026-12-30 line).
 - K-M5a, K-M5b, and K-M5's "now" column have no script in `tools/` that
@@ -628,9 +625,9 @@ Filed as issues:
   carrier, and its "after" now runs "within"): #145; the
   numbers are marked [no script] here.
 
-Not taken up: none.
+The headings of K-M1
 
-## References
+to K-M6 (all but K-M5b) were reworded on 2026-12-30 to say what each measures. They read "All three routes reject about the same: 45–58 dB", "Static bands keep the blobs; a moving band adds modulation of its own", "The STFT route is nearly free", "Measured within the bands, a moving band no longer hides the blobs", "The loop gets back most of what the bands cost", "It levels off, at a ceiling set by the bands' width", and "Which dominates the whole sound: the blobs, unless the bands move fast or the blobs are shallow". Not taken up: none. ## References
 
 - `draw_modulation.md` (the Modulation tab, B-M4, B7), `erase_spectrogram.md` (Filter recording,
   parked).
