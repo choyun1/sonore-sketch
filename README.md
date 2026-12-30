@@ -2,34 +2,32 @@
 
 [![tests](https://github.com/choyun1/sonore-sketch/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/choyun1/sonore-sketch/actions/workflows/test.yml) [![pages](https://github.com/choyun1/sonore-sketch/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/choyun1/sonore-sketch/actions/workflows/pages.yml) [![sonore 0.11](https://img.shields.io/badge/sonore-0.11-blue)](https://pypi.org/project/sonore/) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE.txt)
 
-**A visual front end for sonore's sound synthesis.**
+sonore-sketch is a web page for drawing pictures of sound and hearing the
+result. Each of its tabs gives one of [sonore](https://github.com/choyun1/sonore)'s
+ways of making sound a surface to draw on. You can draw speech as formant
+and pitch tracks, draw a voice as its source and its filter separately, or
+paint a spectrogram or a modulation spectrum and hear what sonore makes of
+it. You can also open a recording and erase parts of its spectrogram or of
+its modulation spectrum, copy one short event at a rate you draw until the
+events pile up into a texture, or cut a sound into short segments and hear
+them in a new order, as a sound quilt. sonore makes every sound, in your
+browser (Python under Pyodide), and this project is only the interface.
 
-sonore-sketch gives each of [sonore](https://github.com/choyun1/sonore)'s
-routes back to sound a point-and-click surface: draw speech as formant and
-pitch tracks, or a voice as its source and its filter apart, draw a spectrogram with a brush or a modulation spectrum with blobs, and hear
-what sonore makes of it; or open a recording and erase parts of its
-spectrogram or its modulation spectrum; or copy one short event at a drawn
-rate and hear separate events pile up into a texture; or cut a sound into
-short segments and hear them put back in a new order, as a sound quilt. sonore does the synthesis, in your
-browser (Python under Pyodide); this project is only the interface.
-
-**[▶ Try it in your browser](https://choyun1.github.io/sonore-sketch/)**: twelve tabs, each a different
-route to sound, with nothing to install.
-
-**[▶ Listen to sonore's gallery](https://choyun1.github.io/sonore/gallery/)**: what sonore, the library
-that makes every sound here, can do, each sound playable next to its plots.
-
-**[▶ sonore, live](https://choyun1.github.io/sonore/live/)**: sonore's streaming analyses run on
-your microphone in the browser, one block of sound at a time.
+The page itself, with its twelve tabs, runs [in your browser](https://choyun1.github.io/sonore-sketch/)
+with nothing to install. [sonore's gallery](https://choyun1.github.io/sonore/gallery/)
+shows what the library can do, with each sound playable next to its plots,
+and [sonore live](https://choyun1.github.io/sonore/live/) runs sonore's
+streaming analyses on your microphone in the browser, one block of sound at
+a time.
 
 <table><tr>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-speech"><img alt="The Draw speech tab: formant tracks over the spectrogram of sonore saying its name, with the F0 and voicing tracks below" src="docs/screenshots/draw-speech.png"></a><br><sub><b>Draw speech</b>: formant, F0, voicing and noise tracks, spoken by Klatt's synthesizer</sub></td>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-spectrogram"><img alt="The Draw spectrogram tab: &quot;sonore&quot; written by hand on a spectrogram, and the waveform of the sound it makes" src="docs/screenshots/draw-spectrogram.png"></a><br><sub><b>Draw spectrogram</b>: a sound whose spectrogram is the painting</sub></td>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-path"><img alt="The Draw path tab: a path drawn round the listener, seen from above, from front left to front right, with its speed and elevation tracks below" src="docs/screenshots/draw-path.png"></a><br><sub><b>Draw path</b>: a sound moving round your head, for headphones</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-speech"><img alt="The Draw speech tab: formant tracks over the spectrogram of sonore saying its name, with the F0 and voicing tracks below" src="docs/screenshots/draw-speech.png"></a><br><sub>On <b>Draw speech</b>, Klatt's synthesizer speaks the formant, F0, voicing and noise tracks you draw.</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-spectrogram"><img alt="The Draw spectrogram tab: &quot;sonore&quot; written by hand on a spectrogram, and the waveform of the sound it makes" src="docs/screenshots/draw-spectrogram.png"></a><br><sub>On <b>Draw spectrogram</b>, you hear a sound whose spectrogram is the painting.</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-path"><img alt="The Draw path tab: a path drawn round the listener, seen from above, from front left to front right, with its speed and elevation tracks below" src="docs/screenshots/draw-path.png"></a><br><sub>On <b>Draw path</b>, a sound moves round your head along the path you draw (use headphones).</sub></td>
 </tr><tr>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-a-voice"><img alt="The Draw a voice tab: a pitch line and a breathiness track over time, the filter's curve at one of three moments, and the voice's spectrogram" src="docs/screenshots/draw-a-voice.png"></a><br><sub><b>Draw a voice</b>: a voice's source and filter, drawn apart</sub></td>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-a-room"><img alt="The Draw a room tab: a real room's RT60 across frequency with the RT60 measured back as dots, the room's impulse response, and a syllable train heard in it" src="docs/screenshots/draw-a-room.png"></a><br><sub><b>Draw a room</b>: how long a room rings at each frequency</sub></td>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=match-a-texture"><img alt="The Match a texture tab: rain and noise made to have its texture statistics, one above the other as spectrograms, with the result's waveform" src="docs/screenshots/match-a-texture.png"></a><br><sub><b>Match a texture</b>: noise with a sound's statistics and nothing else</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-a-voice"><img alt="The Draw a voice tab: a pitch line and a breathiness track over time, the filter's curve at one of three moments, and the voice's spectrogram" src="docs/screenshots/draw-a-voice.png"></a><br><sub>On <b>Draw a voice</b>, you draw a voice's source and its filter separately.</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-a-room"><img alt="The Draw a room tab: a real room's RT60 across frequency with the RT60 measured back as dots, the room's impulse response, and a syllable train heard in it" src="docs/screenshots/draw-a-room.png"></a><br><sub>On <b>Draw a room</b>, you draw how long a room rings at each frequency.</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=match-a-texture"><img alt="The Match a texture tab: rain and noise made to have its texture statistics, one above the other as spectrograms, with the result's waveform" src="docs/screenshots/match-a-texture.png"></a><br><sub>On <b>Match a texture</b>, noise is given a sound's statistics and nothing else.</sub></td>
 </tr></table>
 
 sonore-sketch is under active development, and so is sonore. A saved
@@ -71,7 +69,7 @@ different sound from it.
 | **[Draw a room](https://choyun1.github.io/sonore-sketch/#tab=draw-a-room)** | a room's RT60 (how long it rings) across frequency, from a real room, a flat one or an inverted one, and how loud the direct sound is | a sound in that room, its tail in each ear on its own, and the RT60 measured back from the room made (sonore's `synth_ir`; Traer & McDermott, 2016) | built |
 | **[Scatter events](https://choyun1.github.io/sonore-sketch/#tab=scatter-events)** | the rate of one short event over time (a chirp, a tone pip, a noise burst or an impact), with sliders for the timing's regularity and the spread of levels and pitches | the copies, from single events to a texture (sonore's `event_train`), and their modulation spectrogram, which follows the sound as it plays (sonore's `ModulationSpectrogram`; Atlas & Shamma, 2003) | built |
 | **[Quilt a sound](https://choyun1.github.io/sonore-sketch/#tab=quilt-a-sound)** | nothing: a sound (a syllable train, rain, a recording, or the sound of the Draw speech, Draw spectrogram, Draw modulation or Scatter events tab), the segment length and a seed | the sound's segments in a new order, each join chosen to change the sound as the sound itself changed (sonore's `quilt`; Overath et al., 2015) | built |
-| **[Match a texture](https://choyun1.github.io/sonore-sketch/#tab=match-a-texture)** | nothing: a sound (as on Quilt a sound), which groups of its texture statistics to keep, the iterations and a seed | noise made to have those statistics of the sound and nothing else (sonore's texture synthesis; McDermott & Simoncelli, 2011), and how well each class matches | built |
+| **[Match a texture](https://choyun1.github.io/sonore-sketch/#tab=match-a-texture)** | nothing: a sound (as on Quilt a sound), which classes of its texture statistics to keep, the iterations and a seed | noise made to have those statistics of the sound and nothing else (sonore's texture synthesis; McDermott & Simoncelli, 2011), and how well each class matches | built |
 
 ## Using the page
 
@@ -82,7 +80,7 @@ them cached (about 3 s of it is `import sonore`); the first visit also
 downloads them. You can draw while they load. After that, a sound is made
 each time you finish a change.
 
-**On every tab**
+These controls work the same way on every tab.
 
 - **Play** (or Space) plays the sound. Tick **Auto-play** to hear each
   change as soon as it is drawn (for sounds up to 3 s).
@@ -98,7 +96,9 @@ each time you finish a change.
   after either.
 - **Save** writes the drawing as JSON, **Open** reads it back, **Link**
   copies an address that opens it, and **WAV** saves the sound. A saved
-  file or a link opens on the tab it was made on.
+  file or a link opens on the tab it was made on. A link holds only the
+  tab it was made on and any tab whose sound that tab uses; the other tabs
+  open at their starting drawings.
 - Every sound is played and saved at the same peak level (−1 dBFS), so a
   change that only turns the whole sound down is not heard; erasing a
   loud part makes the rest louder.
@@ -187,7 +187,10 @@ come back). The **Result** panel shows the spectrogram of what came out, in the 
 window and on the same scale, with what you erased outlined, and its
 waveform. When the duration changes, erasures on a recording or the
 syllable train stay at their seconds (those sounds are not stretched),
-while on the Draw speech sound they stretch with it.
+while on the Draw speech sound they stretch with it. The **Window** list
+sets the spectrogram the erasing is done on: 32 ms, the default, keeps a
+cut in frequency such as a harmonic as painted, and 5 ms keeps a cut in
+time shorter than about 30 ms, such as a click.
 
 **Draw modulation.** It starts with one blob and one band, two octaves
 wide round 500 Hz. The **Design** panels are what you draw: click the plane to
@@ -284,16 +287,18 @@ nothing to blank here.
 on rain made here (drops at random times over a soft bed of noise). Its texture
 statistics are measured over the whole sound, and the result starts as
 noise and is pushed, one **iteration** at a time, until it has the
-statistics you **keep**: the spectrum always, and any of the envelope
-marginals (each band's envelope mean, variance, skew and kurtosis), the
-modulation power (how much each band's envelope moves at each rate), and the
-correlations (between bands' envelopes, and between modulation bands). A
+statistics you **keep**. The spectrum is always kept, and you can add any of
+the paper's five classes: the envelope marginals (each band's envelope mean,
+variance, skew and kurtosis), the modulation power (how much each band's
+envelope moves at each rate), the correlation between bands' envelopes, and
+C1 and C2, two kinds of correlation between modulation bands. A
 texture such as rain or applause comes back from its statistics; speech
 does not. The **seed** draws the starting noise, and **New draw** draws a
 random one and hears it. The **Result** panel shows the result's
 spectrogram and, for each class of statistics, how well it matches the
 source's (sonore's SNR in dB): solid bars were imposed, outlined ones were
-not, and the dashed line is the paper's 20 dB mark of a good match. Each
+not. The dashed line is at 20 dB, which the paper uses on the average over
+the classes as a sign that synthesis has converged. Each
 iteration analyzes and resynthesizes the whole sound, so the tab is slow:
 an estimated 10 to 15 s for 10 iterations of a 2 s sound. Clear has nothing to
 blank here.

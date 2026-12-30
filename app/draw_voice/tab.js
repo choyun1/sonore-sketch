@@ -113,7 +113,7 @@ export function createDrawVoiceTab(root, { commit, openRecording, hasRecording, 
           <button type="button" class="copy" title="Make the chosen moment's curve the source's filter at that time">Copy the filter here</button>
           <p class="hint measure-note"></p>
         </fieldset>
-        <p class="hint">The source: drag on the pitch track to draw the pitch, or with Unvoice to take it out, and on the breathiness track to set how much of the voice is noise. The filter: each mark under the tracks is a moment with its own curve, and between moments the curve blends from one to the next. Choose a mark and draw its curve below; drag a mark to move it; double-click the strip to add one. Change the pitch and the vowel stays; change the curve and the pitch stays. Space plays.</p>
+        <p class="hint">For the source, drag on the pitch track to draw the pitch, or with Unvoice to take it out, and on the breathiness track to set how much of the voice is noise. For the filter, each mark under the tracks is a moment with its own curve, and between moments the curve blends from one to the next. Choose a mark and draw its curve below; drag a mark to move it; double-click the strip to add one. Change the pitch and the vowel stays; change the curve and the pitch stays. Space plays.</p>
       </aside>
     </div>`;
   const query = (selector) => root.querySelector(selector);

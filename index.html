@@ -18,10 +18,10 @@
         data-caption="Draw formant, pitch, voicing and noise tracks over time, and hear Klatt's synthesizer speak them (after TrackDraw; Assmann et al., 1994)."
         title="Formant, F0 and amplitude tracks, synthesized by Klatt's synthesizer">Draw speech</button>
       <button role="tab" id="tab-button-draw_voice" aria-selected="false" aria-controls="tab-draw_voice" tabindex="-1" data-tab="draw_voice"
-        data-caption="Draw a voice's source (its pitch and how breathy it is) and its filter (the vowel, as a curve of level over frequency) separately, and hear them put together: change one and the other stays (after Fant, 1960)."
+        data-caption="Draw a voice's source (its pitch and how breathy it is) and its filter (the vowel, as a curve of level over frequency) separately, and hear them put together. Changing one leaves the other as it was (after Fant, 1960)."
         title="A pitch line, a breathiness line and spectral-envelope curves, heard through sonore's source_filter_synthesize">Draw a voice</button>
       <button role="tab" id="tab-button-draw_harmonics" aria-selected="false" aria-controls="tab-draw_harmonics" tabindex="-1" data-tab="draw_harmonics"
-        data-caption="Draw the level of each harmonic of a steady tone, as on a graphic equalizer, and hear its timbre change: start from a schwa, a flute, a clarinet, a trumpet, a violin or an organ pipe."
+        data-caption="Draw the level of each harmonic of a steady tone, as on a graphic equalizer, and hear its timbre change. It can start from a schwa, a flute, a clarinet, a trumpet, a violin or an organ pipe."
         title="One level per harmonic, heard through sonore's harmonic_complex">Draw harmonics</button>
       <button role="tab" id="tab-button-draw_spectrogram" aria-selected="false" aria-controls="tab-draw_spectrogram" tabindex="-1" data-tab="draw_spectrogram"
         data-caption="Draw loudness over time and frequency with a brush, and hear a sound whose spectrogram is your drawing."
@@ -33,22 +33,22 @@
         data-caption="Place blobs on a modulation spectrum (how fast loudness changes in time and across frequency) and hear a sound with that rhythm and texture."
         title="Gaussian blobs on rate × density, heard through sonore's ModulationSpectrum.from_blobs">Draw modulation</button>
       <button role="tab" id="tab-button-erase_modulation" aria-selected="false" aria-controls="tab-erase_modulation" tabindex="-1" data-tab="erase_modulation"
-        data-caption="Take a sound and erase parts of its modulation spectrum: remove every rate above 4 Hz from speech and it blurs into a murmur that keeps its rhythm."
+        data-caption="Take a sound and erase parts of its modulation spectrum. With every rate above 4 Hz removed, speech blurs into a murmur that keeps its rhythm."
         title="Parts of a sound's modulation spectrum painted out, heard through sonore's ModulationSpectrum.with_gain and to_sound">Erase modulation</button>
       <button role="tab" id="tab-button-draw_path" aria-selected="false" aria-controls="tab-draw_path" tabindex="-1" data-tab="draw_path"
         data-caption="Draw where a sound goes around you, seen from above, and how high it is over time, and hear it move. Use headphones."
         title="A path around the listener, heard through sonore's move_sound and the MIT KEMAR head-related impulse responses (Gardner &amp; Martin, 1995)">Draw path</button>
       <button role="tab" id="tab-button-draw_room" aria-selected="false" aria-controls="tab-draw_room" tabindex="-1" data-tab="draw_room"
-        data-caption="Draw how long a room rings at each frequency and hear a sound in it: real rooms ring longest in the middle, and a room drawn otherwise soon sounds unreal (after Traer &amp; McDermott, 2016). Use headphones."
+        data-caption="Draw how long a room rings at each frequency and hear a sound in it. Real rooms ring longest in the middle frequencies, and a room drawn otherwise soon stops sounding like a real one (after Traer &amp; McDermott, 2016). Use headphones."
         title="A room's reverberation time across frequency, heard through sonore's synth_ir">Draw a room</button>
       <button role="tab" id="tab-button-scatter_events" aria-selected="false" aria-controls="tab-scatter_events" tabindex="-1" data-tab="scatter_events"
         data-caption="Copy one short event at random times, draw how many come each second, and hear single events pile up into a texture."
         title="One event copied at random times, levels and pitches, heard through sonore's event_train and measured with its texture statistics">Scatter events</button>
       <button role="tab" id="tab-button-quilt_sound" aria-selected="false" aria-controls="tab-quilt_sound" tabindex="-1" data-tab="quilt_sound"
-        data-caption="Take a sound (a syllable train, a recording, or what you drew on another tab), cut it into short segments and hear them in a new order: short segments keep its texture and lose its words (after Overath et al., 2015)."
+        data-caption="Take a sound (a syllable train, a recording, or what you drew on another tab), cut it into short segments and hear them in a new order. With short segments the texture of a sound is kept and the words of speech are lost (after Overath et al., 2015)."
         title="A sound's segments reordered so that each join changes the sound as the sound itself changed, heard through sonore's quilt">Quilt a sound</button>
       <button role="tab" id="tab-button-match_texture" aria-selected="false" aria-controls="tab-match_texture" tabindex="-1" data-tab="match_texture"
-        data-caption="Measure a sound's texture statistics, choose which to keep, and hear noise made to match them: rain comes back from its statistics, speech does not (after McDermott &amp; Simoncelli, 2011)."
+        data-caption="Measure a sound's texture statistics, choose which to keep, and hear noise made to match them. Rain can be made again from its statistics, but speech cannot (after McDermott &amp; Simoncelli, 2011)."
         title="Noise pushed until its texture statistics match the source's, heard through sonore's texture synthesis">Match a texture</button>
     </nav>
     <div class="controls">
