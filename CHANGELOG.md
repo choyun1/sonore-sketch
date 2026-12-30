@@ -16,6 +16,15 @@ fixture's history and the pull requests named.
 The page has no releases; entries are dated by the day the change was
 merged.
 
+## 2026-12-30: Take the source gives back the breathiness (#124)
+
+- **Draw a voice**, Take the source: the breathiness line it draws was
+  near 0 whatever the source (a vowel drawn at 0.25 came back at 0.0012).
+  It now comes back at 0.40 for 0.25 and 0.050 for 0.05
+  (`tools/measure_breathiness_round_trip.py`), so a voice taken from a
+  breathy source is heard noisier than before. A drawn voice, and a file
+  saved before, play as they did: the fingerprints did not move.
+
 ## 2026-12-30: bands' gain applied once with iterations (#129)
 
 - **Draw modulation** with bands and iterations on: the bands' gain was

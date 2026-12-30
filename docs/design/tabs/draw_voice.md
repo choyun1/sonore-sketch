@@ -13,7 +13,7 @@ Status: built, starting from a sound (S6) included (see "As built" at the end). 
 this tab on 2026-10-28, from the list of ideas for new tabs offered with
 Match a texture, and accepted every recommendation (S1-S11) the same day.
 
-Open issues: #123, #124, #125.
+Open issues: #123, #125. (#124 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_draw_voice.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -30,8 +30,8 @@ What was built: a tab where the reader draws a pitch line, a breathiness
 line and a filter curve (48 points over 50 Hz to 8 kHz) at a few moments,
 and sonore's `source_filter_synthesize` makes the voice. The reader can
 also take the pitch and breathiness from another sound, or copy its
-filter at one moment. Taking the source gives back the pitch, but as built
-it gives back almost no breathiness (#124).
+filter at one moment. Taking the source gives back the pitch and, since
+2026-12-30, the breathiness (#124); D4C reads shares above about 0.1 high.
 
 ## Terms
 
@@ -358,6 +358,15 @@ by a power-weighted average. The test only asks for a median under 0.3, so
 it passes. Tracked in #124. The "25 to 30 s" above rests on V4's sonore
 0.8.0 timing; on 0.11.0 the native estimate is about 8 to 10 s for 30 s
 (see V4), and the browser time is still not measured (#123).
+
+*What came of it (2026-12-30, later):* fixed in #124. The share is now
+D4C's averaged over the bands it measures (3 kHz to Nyquist), unweighted.
+Over six drawn vowels (F0 100, 150 and 220 Hz, two seeds;
+`tools/measure_breathiness_round_trip.py`), shares drawn at 0.01, 0.05 and
+0.25 come back at medians of 0.010, 0.050 and 0.40 (0.31 to 0.52); the old
+reading gave 0.0001, 0.0002 and 0.0012. A share of 0.5 comes back as 1,
+and the F0 track finds only 38% of its windows voiced. D4C reading high
+shares high is sonore's, not changed here.
 
 **S7. The buzz.** sonore starts every harmonic in cosine phase, so each
 period is a single sharp pulse, buzzier than a voice. (a) Accept it, as
