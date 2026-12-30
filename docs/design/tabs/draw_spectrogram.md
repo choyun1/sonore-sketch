@@ -502,9 +502,14 @@ Filed as issues:
 - The docstring of `tools/measure_paint_grid.py` says the grid is 256 × 60;
   it is 72 × 256. Corrected in the same pull request as this section.
 
-The headings of P-M1,
+The headings of P-M1, P-M2, and P-M3 were reworded on 2026-12-30 to say
+what each measures; they read "Speed is fine behind Play, and fast enough
+to play after each stroke up to a few seconds", "What you paint is what
+you get, in level", and "A painting fits in a link, but not a short one".
 
-P-M2, and P-M3 were reworded on 2026-12-30 to say what each measures; they read "Speed is fine behind Play, and fast enough to play after each stroke up to a few seconds", "What you paint is what you get, in level", and "A painting fits in a link, but not a short one". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - sonore: `src/sonore/sources/ripples.py` (`ripple_sound`, `render`).
 - `../app.md` (D7, D8, D10; "Duration"; "Drawing primitives"; M2).

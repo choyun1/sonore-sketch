@@ -538,9 +538,14 @@ Filed as issues:
   (2026-12-30, later: fixed in #139; the picture's peak is taken over
   rates of 1 Hz and up, the ones the plane shows.)
 
-The headings of B-M1,
+The headings of B-M1, B-M2, and B-M3 were reworded on 2026-12-30 to say
+what each measures; they read "Speed: fine behind Play without iterations;
+iterations are slow", "The energy lands where the blob is, at the grid's
+resolution", and "Depth: the default fits; much deeper does not".
 
-B-M2, and B-M3 were reworded on 2026-12-30 to say what each measures; they read "Speed: fine behind Play without iterations; iterations are slow", "The energy lands where the blob is, at the grid's resolution", and "Depth: the default fits; much deeper does not". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - sonore: `src/sonore/views/modulation.py` (`ModulationBlob`,
   `ModulationSpectrum.from_blobs`, `to_sound`, `octave`), and its design

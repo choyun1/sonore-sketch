@@ -506,9 +506,15 @@ Filed as issues:
 - The clipping note reports the first synthesis only, while iterations
   clip more (14% shown, 22% after 5 iterations): #132 (note under E9).
 
-The headings of E-M1,
+The headings of E-M1, E-M2, E-M3, and E-M5 were reworded on 2026-12-30 to
+say what each measures; they read "Speed: the sound's own fine structure
+is slower than tones, and iterations multiply it", "Doing nothing gives
+the sound back, closely", "On the source, an edit needs iterations to be
+heard fully", and "Boosting barely works; cutting does".
 
-E-M2, E-M3, and E-M5 were reworded on 2026-12-30 to say what each measures; they read "Speed: the sound's own fine structure is slower than tones, and iterations multiply it", "Doing nothing gives the sound back, closely", "On the source, an edit needs iterations to be heard fully", and "Boosting barely works; cutting does". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - sonore: `src/sonore/views/modulation.py` (`octave`, `with_gain`,
   `to_sound`), and its design note

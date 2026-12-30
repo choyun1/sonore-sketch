@@ -540,9 +540,12 @@ Filed as issues:
   do nothing, and a noise band wholly above 7.2 kHz is silent: #126, with
   E2's second line and a note at the noise burst's default.
 
-The heading of V1
+The heading of V1 was reworded on 2026-12-30 to say what it measures; it
+read "Every setting renders fast enough to follow the sliders".
 
-was reworded on 2026-12-30 to say what it measures; it read "Every setting renders fast enough to follow the sliders". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - Ding, N., Patel, A. D., Chen, L., Butler, H., Luo, C., & Poeppel, D.
   (2017). Temporal modulations in speech and music. *Neuroscience &

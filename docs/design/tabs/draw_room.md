@@ -515,9 +515,13 @@ Filed as issues:
   `synth_ir` (part of the review's finding 4): corrected in the same pull request
   as this section.
 
-The headings of V1
+The headings of V1 and V2 were reworded on 2026-12-30 to say what each
+measures; they read "Making the IR is fast" and "Applying it is faster
+still".
 
-and V2 were reworded on 2026-12-30 to say what each measures; they read "Making the IR is fast" and "Applying it is faster still". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - Traer, J., & McDermott, J. H. (2016). Statistics of natural
   reverberation enable perceptual separation of sound and space.

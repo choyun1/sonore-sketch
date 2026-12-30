@@ -553,9 +553,13 @@ Filed as issues:
   25 cm is about three head radii, not "a little more", is answered in
   the note under "Python side".
 
-The headings of
+The headings of W-M3 and W-M5 were reworded on 2026-12-30 to say what
+each measures; they read "Faster than sound does not come up on an 8 m
+canvas" and "Speed is fine at 32 kHz".
 
-W-M3 and W-M5 were reworded on 2026-12-30 to say what each measures; they read "Faster than sound does not come up on an 8 m canvas" and "Speed is fine at 32 kHz". Not taken up: - None. The review's suggestion to decode a recording at 32 kHz for this
+Not taken up:
+
+- None. The review's suggestion to decode a recording at 32 kHz for this
   tab, and the alternatives it raises for W7, are recorded under W5 and
   W7 for Cho rather than decided here.
 

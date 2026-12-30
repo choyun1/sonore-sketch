@@ -504,9 +504,10 @@ Fixed in this document:
 - The diapason row could not be checked against the paper. The dated note
   under Q6 says so.
 
-Fixed in the
+Fixed in the code rather than filed (the heading said "Filed as issues"
+until 2026-12-30, though nothing was filed):
 
-code rather than filed (the heading said "Filed as issues" until 2026-12-30, though nothing was filed): - `tools/measure_draw_harmonics.py`'s docstring names
+- `tools/measure_draw_harmonics.py`'s docstring names
   `tools/measure_harmonic_eq.py`, which does not exist, and says harmonics 1
   to 48 where Q7 and the tab use 40 (the script itself prints 1-48): the script's
   name is corrected in the same pull request as this section; the script

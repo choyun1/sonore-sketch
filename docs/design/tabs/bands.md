@@ -509,6 +509,35 @@ on sonore 0.11.0: noise at 0 iterations, 1 oct at 1 kHz is 14.8 dB (not
 13.7) and the gliding band 15.7 dB (not 14.9); tones "within" at 10 for 1
 oct at 1 kHz is 29.8 dB (not 30.4). The re-measure waits on #129.)
 
+*What came of it (2026-12-30, later):* remeasured after #129 was fixed,
+with `python tools/measure_loop.py` on sonore 0.11.0 (3 s, the starting
+drawing, one run on the cloud container). The contrast at 0 and 10
+iterations, with the "after" rows equal to "within" as before:
+
+| Band | carrier | 0 | naive 10 | within 10 |
+|---|---|---|---|---|
+| none | tones | 28.7 | | 34.7 |
+| 1 oct at 1 kHz | tones | 25.0 | 31.0 | 31.0 |
+| 1 oct gliding 500→4000 Hz | tones | 22.6 | 27.4 | 29.6 |
+| 2 oct gliding 300→2400 Hz | tones | 20.9 | 23.3 | 27.2 |
+| 1/2 oct at 500 Hz and 2 kHz | tones | 20.7 | 25.4 | 25.4 |
+| none | noise | 14.8 | | 23.5 |
+| 1 oct at 1 kHz | noise | 14.8 | 29.5 | 29.5 |
+| 1 oct gliding 500→4000 Hz | noise | 15.7 | 24.2 | 27.3 |
+| 2 oct gliding 300→2400 Hz | noise | 13.5 | 21.3 | 25.0 |
+| 1/2 oct at 500 Hz and 2 kHz | noise | 11.9 | 23.7 | 23.7 |
+
+With the gain applied once, the static bands give the same numbers for
+"naive" and "within" at every iteration count in this run, and "within"
+is ahead only for the gliding bands, by 2.2 to 3.9 dB at 10 iterations.
+Why the two loops agree on static bands has not been checked. After 10
+iterations the static 1-octave band rejects 43.6 dB in all three
+methods, so the 74.2 dB and 67.7 dB above came from the squared gain,
+and the naive loop does not leak more than the others. An iteration
+takes 1.12 s ("within") against 1.18 s ("after") at 3 s, warm, median of
+3. The "none" row at 0 iterations (28.7 dB for tones) differs from the
+26.1 dB above; the cause was not looked into.
+
 **K-M5a. The contrast over 50 rounds of the loop.** [measure]
 The same contrast run to 50 rounds (the loop of `blobs._toward_blobs`;
 columns are rounds 0, 10, 20, 50):
@@ -625,9 +654,18 @@ Filed as issues:
   carrier, and its "after" now runs "within"): #145; the
   numbers are marked [no script] here.
 
-The headings of K-M1
+The headings of K-M1 to K-M6 (all but K-M5b) were reworded on 2026-12-30
+to say what each measures. They read "All three routes reject about the
+same: 45–58 dB", "Static bands keep the blobs; a moving band adds
+modulation of its own", "The STFT route is nearly free", "Measured within
+the bands, a moving band no longer hides the blobs", "The loop gets back
+most of what the bands cost", "It levels off, at a ceiling set by the
+bands' width", and "Which dominates the whole sound: the blobs, unless the
+bands move fast or the blobs are shallow".
 
-to K-M6 (all but K-M5b) were reworded on 2026-12-30 to say what each measures. They read "All three routes reject about the same: 45–58 dB", "Static bands keep the blobs; a moving band adds modulation of its own", "The STFT route is nearly free", "Measured within the bands, a moving band no longer hides the blobs", "The loop gets back most of what the bands cost", "It levels off, at a ceiling set by the bands' width", and "Which dominates the whole sound: the blobs, unless the bands move fast or the blobs are shallow". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - `draw_modulation.md` (the Modulation tab, B-M4, B7), `erase_spectrogram.md` (Filter recording,
   parked).

@@ -426,9 +426,14 @@ Filed as issues:
   that keep their seconds miss its harmonics: #135 (dated note under "The
   grid").
 
-The headings of F-M1,
+The headings of F-M1, F-M2, and F-M4 were reworded on 2026-12-30 to say
+what each measures; they read "Speed is no concern", "Only a long window
+lets a painted cut come out as painted", and "A mask fits easily in a
+link".
 
-F-M2, and F-M4 were reworded on 2026-12-30 to say what each measures; they read "Speed is no concern", "Only a long window lets a painted cut come out as painted", and "A mask fits easily in a link". Not taken up: none. ## References
+Not taken up: none.
+
+## References
 
 - sonore: `STFT` and `GaborFrame` (`src/sonore/frames/gabor.py`), `Mask`.
 - `draw_spectrogram.md` (the Paint primitive), `../app.md` (D7, D8, D10).
