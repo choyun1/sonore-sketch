@@ -1,7 +1,7 @@
 // The Scatter events tab's state (docs/design/tabs/scatter_events.md;
 // sonore_sketch.scatter_events is the Python half).
 //
-// One event (a chirp, a tone pip, a noise burst or an impact, with its own
+// One event (a chirp, a tone pip, a noise burst, or an impact, with its own
 // knobs) copied at random times: the rate is a track over the page's time
 // in events per second, a number while flat (scatter_events.md, E3); three sliders set how
 // regular the timing is and how much each copy's level and pitch vary (scatter_events.md, E4);

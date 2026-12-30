@@ -49,7 +49,7 @@ filter at one moment. Taking the source gives back the pitch and, since
   filter is blended between moments.
 - **F0 track, CheapTrick, D4C**: the three WORLD-style analyses sonore
   provides (`so.f0_track`, `so.pitch_adaptive_envelope`,
-  `so.band_aperiodicity`), which measure pitch, envelope and aperiodicity
+  `so.band_aperiodicity`), which measure pitch, envelope, and aperiodicity
   from a sound.
 - **Cents**: a hundredth of a semitone (1/1200 of an octave).
 
@@ -75,7 +75,7 @@ with WORLD" among its further ideas. S6 below covers that as a second step.
 
 Every number is tagged **[measure]** (printed by `tools/measure_draw_voice.py`,
 which runs sonore 0.8.0 natively on one core, as Pyodide has none to spare,
-on a 4-core Linux cloud container with Python 3.13, NumPy 2.5 and SciPy
+on a 4-core Linux cloud container with Python 3.13, NumPy 2.5, and SciPy
 1.18, one run each; it is not an independent check) or **[estimate]**. The
 drawn voice it measures is the starting drawing proposed in S5: F0 from 130
 down to 95 Hz with a rise in the middle, and the envelopes of /a/, /i/ and
@@ -191,7 +191,7 @@ and are few enough to see and drag on a phone.
 **V4. Measuring a sound is slower than making one.** [measure] For S6.
 On one core: the Draw speech tab's sound (0.6 s) takes 0.51 s for
 `f0_track`, 0.04 s for CheapTrick and 0.06 s for D4C; the syllable train
-(2 s) 1.17, 0.12 and 0.17 s. `f0_track` is most of it, about 0.6 s per
+(2 s) 1.17, 0.12, and 0.17 s. `f0_track` is most of it, about 0.6 s per
 second of sound, so 30 s would take about 18 s natively and 25 to 30 s in
 the browser [estimate: linear in duration, then M2's factor]. sonore's other
 aperiodicity, `harmonic_aperiodicity`, took 6.4 s for 2 s and is not
@@ -264,7 +264,7 @@ says how it differs from Draw speech.
 
 **S2. How the filter is drawn.** (a) Envelope curves (dB over frequency)
 at moments placed on the time axis, blended between moments; the page
-starts with three and the reader can add, move and remove them; (b) a
+starts with three and the reader can add, move, and remove them; (b) a
 smooth envelope painted on time × frequency, as on Draw spectrogram;
 (c) one curve for the whole sound.
 *Recommended:* (a). A curve per moment is the filter as the theory draws
@@ -346,11 +346,11 @@ stroke. (d) would need a second kind of filter on the page.
 *What came of it (2026-10-28):* built as (c): the Source list, Take the source and
 Copy the filter here, measuring once per request (see "As built").
 `test_a_drawn_voice_measured_gives_back_its_pitch_voicing_and_filter`
-checks the pitch, voicing and filter peak. Not timed in the browser.
+checks the pitch, voicing, and filter peak. Not timed in the browser.
 
 *What came of it (2026-12-30):* Take the source gives back almost no
 breathiness. A voice drawn at 130 Hz with a noise share of 0.05, 0.25 and
-0.5 comes back at a median of 0.0000, 0.0001 and 0.0002 (review script
+0.5 comes back at a median of 0.0000, 0.0001, and 0.0002 (review script
 `breathy.py`, through `draw_voice.synthesize` and `measure_steps`), and
 Draw speech's sound gives a median of 0 over 71 voiced windows. The cause
 is D4C's single 3 kHz band at 16 kHz (see "What sonore provides"), read
@@ -361,10 +361,10 @@ it passes. Tracked in #124. The "25 to 30 s" above rests on V4's sonore
 
 *What came of it (2026-12-30, later):* fixed in #124. The share is now
 D4C's averaged over the bands it measures (3 kHz to Nyquist), unweighted.
-Over six drawn vowels (F0 100, 150 and 220 Hz, two seeds;
+Over six drawn vowels (F0 100, 150, and 220 Hz, two seeds;
 `tools/measure_breathiness_round_trip.py`), shares drawn at 0.01, 0.05 and
-0.25 come back at medians of 0.010, 0.050 and 0.40 (0.31 to 0.52); the old
-reading gave 0.0001, 0.0002 and 0.0012. A share of 0.5 comes back as 1,
+0.25 come back at medians of 0.010, 0.050, and 0.40 (0.31 to 0.52); the old
+reading gave 0.0001, 0.0002, and 0.0012. A share of 0.5 comes back as 1,
 and the F0 track finds only 38% of its windows voiced. D4C reading high
 shares high is sonore's, not changed here.
 
@@ -436,8 +436,8 @@ section (`app/document.js`).)
 2. The drawn tab (done): `src/sonore_sketch/draw_voice.py`, `app/draw_voice/`,
    tests (unvoiced gaps are noise; the result's spectrum follows a steady
    drawn curve, as V2), an output fingerprint, the worker's file list,
-   the README's tabs table, a screenshot and an example drawing.
-3. S6 (c) (done): the Source list, Take the source and Copy the filter
+   the README's tabs table, a screenshot, and an example drawing.
+3. S6 (c) (done): the Source list, Take the source, and Copy the filter
    here.
 4. Time it in the browser (Cho, locally), to replace the [estimate]s in V1
    and V4. (2026-12-30: not done yet; #123.)
@@ -469,7 +469,7 @@ section (`app/document.js`).)
   does not make the voice again. Take and Copy send the page's usual
   request with `"measure": true` and the source's own drawing or recording
   (`measureState`); `draw_voice.measure_steps` makes the source as Quilt a
-  sound does and gives back its pitch, noise share and filter every 5 ms.
+  sound does and gives back its pitch, noise share, and filter every 5 ms.
   The page keeps the last measurement while the source's sound stays the
   same, so Copy after Take does not measure again.
 - Taking the source: each voiced run of the pitch is simplified in Hz to
@@ -508,8 +508,8 @@ Fixed in this document:
   the 2026-12-30 note in "How the claims are verified".
 - V1's browser factor uses app.md's weaker figure: V1's 2026-12-30 note
   cites the headless-Chromium table too.
-- V4, V5 and S6's timing were measured on sonore 0.8.0: dated notes under
-  "How the claims are verified", V4, V5 and S6 give the 0.11.0 numbers;
+- V4, V5, and S6's timing were measured on sonore 0.8.0: dated notes under
+  "How the claims are verified", V4, V5, and S6 give the 0.11.0 numbers;
   the browser timing itself is #123.
 
 Filed as issues:

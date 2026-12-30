@@ -117,7 +117,7 @@ code and compared it with the tab's `band_gain`: over 300 random cases
 the largest difference was 5e-12 dB, and the skirt is −6.0 dB at its
 middle and −60 dB 1/6 octave past the flat top. This holds for the sound
 at 0 iterations. With iterations the gain is applied twice, so a band's
-level, skirt and floor are squared in the result; see K2 and #129.)
+level, skirt, and floor are squared in the result; see K2 and #129.)
 (2026-12-30, later: fixed in #129; with iterations the gain is now applied
 once, as above.)
 
@@ -237,7 +237,7 @@ drops out, leaving the blobs blurred by the band's extent.
 
 (2026-12-30: this section of `tools/measure_bands.py` imports the tab's
 `measured` and `synthesize`, so it measures the built tab. The review
-reproduced it on sonore 0.11.0: 25.0 / 25.0, 10.5 / 22.6 and 14.0 / 20.9
+reproduced it on sonore 0.11.0: 25.0 / 25.0, 10.5 / 22.6, and 14.0 / 20.9
 dB.)
 
 ## Proposed design
@@ -274,7 +274,7 @@ flat strip of ±width/2 around the center, with a dashed edge; it draws
 no skirt and no gain. The page also has Line and Freehand tools that lay
 a stroke onto a band's track, or draw a new band outside every band.
 `tools/check_page.py` adds a band, bends it, adds and removes a
-breakpoint, draws a freehand band and removes them.)
+breakpoint, draws a freehand band, and removes them.)
 
 ### Data model
 
@@ -531,7 +531,7 @@ Without bands the search keeps climbing slowly.
 
 (2026-12-30: the function is now `sonore_sketch.draw_modulation._toward_blobs`;
 there is no `blobs.py`. No script in `tools/` prints rounds 20 or 50:
-`tools/measure_loop.py` runs 0, 1, 2, 5 and 10 iterations, so this table
+`tools/measure_loop.py` runs 0, 1, 2, 5, and 10 iterations, so this table
 has no script to reproduce it from [no script]. The review's own driver
 of the tab's code reproduced the tones, 1 oct gliding row: 22.6, 27.0,
 27.6, 28.0 dB. The summary range is also wrong: taken as the share of the
@@ -542,7 +542,7 @@ the squared gain of #129.)
 
 **K-M5b. On the harmonic carrier, iterations help only with bands.**
 [measure] The same contrast, harmonic carrier on 100 Hz, B9's blobs, 3 s,
-at 0, 1, 2, 5 and 10 iterations: with no bands (`to_sound`'s step on the
+at 0, 1, 2, 5, and 10 iterations: with no bands (`to_sound`'s step on the
 harmonic fine structure) 23.0, 15.9, 17.1, 19.6, 21.9 dB, worse than none;
 with a 1-octave band gliding 500→4000 Hz (the loop) 18.8, 22.7, 23.9,
 26.0, 26.8 dB. Several harmonics share each carrier band and beat at F0,
@@ -603,7 +603,7 @@ This is still Claude checking Claude and does not replace review by Cho.
 Fixed in this document:
 - K-M1's rejection measures the filterbank, not the routes, and does not
   reproduce on 0.11; K1's "within about 2 dB" does not follow: dated notes
-  under K-M1, K-M2 and K1 give the 0.11 numbers and the windowed measure.
+  under K-M1, K-M2, and K1 give the 0.11 numbers and the windowed measure.
 - Option (c), envelopes, was rejected in a weaker form than the built
   code shows: dated note under "Three ways" and K1's 2026-12-30 line.
 - Numbers that moved on sonore 0.11 (K-M2 "no band", K-M3 timings, K-M5
@@ -623,7 +623,7 @@ Filed as issues:
   skirts and floor: #129.
 - A narrow band below about 200 Hz falls between the STFT's 50 Hz bins
   and the sound fills the whole range: #140 (K1's 2026-12-30 line).
-- K-M5a, K-M5b and K-M5's "now" column have no script in `tools/` that
+- K-M5a, K-M5b, and K-M5's "now" column have no script in `tools/` that
   produces them (`measure_loop.py` has no 20 or 50 rounds, no harmonic
   carrier, and its "after" now runs "within"): #145; the
   numbers are marked [no script] here.

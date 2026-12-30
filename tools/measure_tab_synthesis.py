@@ -2,7 +2,7 @@
 
 This script runs sonore to measure it; it is not an independent check. It
 times the synthesis behind three of the tabs proposed in
-docs/design/app.md, at 16 kHz, for 1 s, 3 s and 10 s of sound: the first call
+docs/design/app.md, at 16 kHz, for 1 s, 3 s, and 10 s of sound: the first call
 (cold) and the median of the next three (warm).
 
 - Modulation blobs: ``so.ModulationSpectrum.from_blobs`` then

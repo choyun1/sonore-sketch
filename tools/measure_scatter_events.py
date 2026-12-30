@@ -1,9 +1,9 @@
 """Measure so.event_train as the Scatter events tab would use it (docs/design/tabs/scatter_events.md).
 
 This script runs sonore to measure it; it is not an independent check. Each
-render is 5 s at 16 kHz: one event (a chirp, a tone pip, a noise burst or a
+render is 5 s at 16 kHz: one event (a chirp, a tone pip, a noise burst, or a
 lowpass-filtered impact, each made with sonore's own functions) copied at
-gamma-distributed intervals, with a level spread, a pitch spread and a drawn
+gamma-distributed intervals, with a level spread, a pitch spread, and a drawn
 rate track. The script prints:
 
 1. Speed: the render and the texture statistics the tab plots, for each

@@ -5,7 +5,7 @@
 // (rate steps of 1/duration), computed here with sonore's formula so it
 // follows a drag at once; each blob's outline (one standard deviation), its
 // center and, for the selected blob, its two width handles go on top. An
-// edit is one gesture: adding, moving or resizing a blob is committed when
+// edit is one gesture: adding, moving, or resizing a blob is committed when
 // the pointer comes up.
 //
 // The design panels come first: the plane, then the result's spectrogram

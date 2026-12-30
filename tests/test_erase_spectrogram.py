@@ -120,8 +120,8 @@ def test_erasures_on_a_recording_keep_their_seconds_with_span():
 
 
 def test_the_syllable_trains_pitch_keeps_its_seconds_whatever_the_duration():
-    # issue #135: the glide stretched with the duration (108, 119 and 125 Hz at
-    # 0.55 s for 1, 2 and 4 s), so an erased harmonic missed after a change
+    # issue #135: the glide stretched with the duration (108, 119, and 125 Hz at
+    # 0.55 s for 1, 2, and 4 s), so an erased harmonic missed after a change
     heard = []
     for duration in (1.0, 2.0, 4.0):
         times, f0 = sources._syllable_f0(duration)

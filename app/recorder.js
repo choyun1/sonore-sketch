@@ -13,7 +13,7 @@ const BLOCK_S = 0.05;
 // samples at the rate `fs` it was recorded at.
 export async function recordMicrophone({ fs: wanted, maxSeconds, onBlock, onEnd }) {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error("this browser cannot record");
-  // the raw sound: no echo cancellation, noise suppression or level control
+  // the raw sound: no echo cancellation, noise suppression, or level control
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   let context, source;
   try {

@@ -163,7 +163,7 @@ def analyze(sound: so.Sound, state: Mapping[str, Any]) -> so.ModulationSpectrum:
 def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
     """``synthesize`` one step at a time: yields the fraction done (with
     what comes next, ``shared.Step``) before the source and after the
-    source, its analysis, the first synthesis and each iteration, and returns
+    source, its analysis, the first synthesis, and each iteration, and returns
     ``(sound, the source's modulation spectrum, the fraction of envelope
     values sonore clipped in the first synthesis)``. The iterations clip
     quietly (``iterate``), so the note names the first synthesis: at the

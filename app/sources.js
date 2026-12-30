@@ -39,7 +39,7 @@ export function pcm16Length(pcm16) {
 export function checkRecording(recording) {
   const { name, fs, pcm16 } = recording ?? {};
   if (typeof name !== "string" || !(fs > 0) || typeof pcm16 !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(pcm16)) {
-    throw new Error("a recording must have a name, a sampling rate and 16-bit samples in base64");
+    throw new Error("a recording must have a name, a sampling rate, and 16-bit samples in base64");
   }
   return recording;
 }

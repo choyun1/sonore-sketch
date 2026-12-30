@@ -14,7 +14,7 @@ The source is one of Quilt a sound's (T2), at the page's duration. ``keep``
 names the statistic classes imposed besides the spectrum (the subband
 variances), which ``synthesize`` always imposes: the paper's five classes,
 the envelope marginals (mean, variance, skew, kurtosis), modulation power,
-the correlation between bands' envelopes, C1 and C2 (Cho, 2026-12-30;
+the correlation between bands' envelopes, C1, and C2 (Cho, 2026-12-30;
 match_texture.md, T3; #137). Files saved before name a group
 ``"correlations"``, which stands for the last three. The model is sonore's
 default, the paper's, at 20 kHz (T6). ``synthesize`` runs one iteration per

@@ -97,7 +97,7 @@ def check(state: Mapping[str, Any]) -> None:
     _track(state, "breathiness", 0.0, 1.0)
     curves = state.get("filter")
     if not isinstance(curves, Mapping):
-        raise ValueError("'filter' must hold 'f', 'moments' and 'db'")
+        raise ValueError("'filter' must hold 'f', 'moments', and 'db'")
     f, moments, db = curves.get("f"), curves.get("moments"), curves.get("db")
     if not (isinstance(f, (list, tuple)) and 2 <= len(f) <= 512 and all(map(number, f)) and f[0] > 0 and all(a < b for a, b in pairwise(f))):
         raise ValueError("the filter's 'f' must be 2 to 512 increasing frequencies above 0 Hz")

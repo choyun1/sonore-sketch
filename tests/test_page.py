@@ -59,7 +59,7 @@ def test_the_browser_worker_loads_every_module_of_the_package():
 
 
 def test_the_worker_loads_every_dependency_sonore_needs_to_run():
-    # The worker loads NumPy, SciPy and sonore's wheel itself, not sonore's
+    # The worker loads NumPy, SciPy, and sonore's wheel itself, not sonore's
     # dependency list: matplotlib and soundfile are left out because sonore
     # imports them only to plot and to read files. A new dependency of sonore
     # must be added to the worker's loadPackage call, and here.

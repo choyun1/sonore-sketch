@@ -57,13 +57,13 @@ RATE_RANGE = (1.0, 1000.0)  # events per second, the rate track's axis (scatter_
 REGULARITY_RANGE = (1.0, 64.0)  # the gamma shape (scatter_events.md, E4)
 LEVEL_SD_MAX = 12.0  # dB (scatter_events.md, E4)
 PITCH_SD_MAX = 1200.0  # cents (scatter_events.md, E4; widened from 300 to 600, then 1200, by Cho, 2026-10-14 and 10-15)
-LENGTH_RANGE = (0.01, 0.5)  # s, the chirp's, tone pip's and noise burst's length (scatter_events.md, E2; up to 0.5 by Cho, 2026-10-15)
+LENGTH_RANGE = (0.01, 0.5)  # s, the chirp's, tone pip's, and noise burst's length (scatter_events.md, E2; up to 0.5 by Cho, 2026-10-15)
 DECAY_RANGE = (0.002, 0.05)  # s, the impact's time constant (scatter_events.md, E2)
 CUTOFF_RANGE = (300.0, 8000.0)  # Hz, the impact's lowpass (scatter_events.md, E2)
 IMPACT_DECAYS = 8  # the impact lasts this many time constants,
 IMPACT_MIN_LENGTH = 0.05  # and at least this long, in seconds
-FREQUENCY_RANGE = (50.0, 7500.0)  # Hz, the chirp's, tone pip's and noise burst's, under the page's 8 kHz
-# Harmonics, the noise burst's band and the impact's lowpass stop at this share
+FREQUENCY_RANGE = (50.0, 7500.0)  # Hz, the chirp's, tone pip's, and noise burst's, under the page's 8 kHz
+# Harmonics, the noise burst's band, and the impact's lowpass stop at this share
 # of the sampling rate (7200 Hz at the page's 16 kHz), where sonore's filters
 # still hold their shape; a pure tone or chirp goes up to fs/2.
 CEILING = 0.45

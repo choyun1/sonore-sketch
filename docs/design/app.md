@@ -28,7 +28,7 @@ formant tracks) that each have a stated route back to sound, but each route
 is a function call with arrays. Setting those arrays by drawing is easier
 for someone who wants to hear an idea without writing code, and the
 drawing ideas that started this (TrackDraw's formant tracks and blobs on a
-modulation spectrum) need the same canvas, undo, playback and saving.
+modulation spectrum) need the same canvas, undo, playback, and saving.
 
 What was built is one static web page with tabs, one tab per route back to
 sound, where sonore runs under Pyodide in a background worker in the
@@ -64,7 +64,7 @@ plays while Python loads (D6).
 
 ## Why
 
-Cho, 2026-10-04: "just an easy, visual, point and click way to play around
+Cho, 2026-10-04: "just an easy, visual, point-and-click way to play around
 with different 'views' (in sonore sense) and hearing the results." sonore's
 views are what you see of a sound (a spectrogram, a modulation spectrum,
 formant tracks, an F0 contour). Several of them now have a stated route back
@@ -73,7 +73,7 @@ route back"), but each route is a function call with arrays. Drawing is the
 natural way to set those arrays. The two ideas that started this, TrackDraw
 and drawing modulation-spectrum blobs, share most of what makes an app
 hard: a canvas with axes, picking and dragging things on it, undo, play and
-stop, a picture of the result, saving and sharing. So they belong in one
+stop, a picture of the result, saving, and sharing. So they belong in one
 app, as tabs. sonore's own modulation-targets design already says so:
 "a GUI for drawing is left to TrackDraw, which would hand over the same
 blob list or grid" (`docs/design/views/modulation-targets.md`, D1, accepted
@@ -109,7 +109,7 @@ Every tab has the same parts:
 
 The shell around the tabs is shared: play and stop, a level meter, the
 waveform and spectrogram of the last result, A/B against a loaded
-recording, undo, save and open, export WAV, and a progress note while sonore
+recording, undo, save, and open, export WAV, and a progress note while sonore
 loads.
 
 ### Candidate tabs
@@ -247,17 +247,17 @@ recording's length, up to the same limit.
 Tabs are built from three primitives. They are the only drawing code, so
 each one is worth getting right once:
 
-- **Tracks**: a value over time, as breakpoints (point, line and freehand
+- **Tracks**: a value over time, as breakpoints (point, line, and freehand
   tools; `tabs/draw_speech.md`, D4 and D10).
 - **Blobs**: shapes on a plane, placed, dragged, resized by handles, deleted.
   Each blob is a `ModulationBlob` (rate, density, two widths, level).
 - **Paint**: a grid painted with a brush (size, softness, add or erase),
-  for the painted spectrogram, the spectrogram mask and the modulation gain
+  for the painted spectrogram, the spectrogram mask, and the modulation gain
   mask.
 
 ### Architecture
 
-- A static page (HTML, CSS and JavaScript) for drawing and playback, on SVG
+- A static page (HTML, CSS, and JavaScript) for drawing and playback, on SVG
   or canvas; Web Audio plays the samples. Hosted on GitHub Pages; works on
   a tablet with a pen. (2026-12-30: a design aim, not tested. The drawing
   surfaces take pointer events with `touch-action: none` in
@@ -303,13 +303,13 @@ searched.
 Assmann et al. (1994) in the README.
 
 **D2. The tab model.**
-(a) one app with tabs sharing a shell, state and recording, as above;
+(a) one app with tabs sharing a shell, state, and recording, as above;
 (b) separate small pages, one per idea, sharing a library.
 *Recommended:* (a). It is what Cho described. The shared parts (canvas,
 primitives, worker, playback, save) are most of the work, and one loaded
 recording can be heard through every view.
 *What came of it (2026-10-06):* built as (a): one page whose tabs share
-the shell, the page's duration and a loaded recording (`app/main.js`,
+the shell, the page's duration, and a loaded recording (`app/main.js`,
 `app/document.js`). It held five tabs on 2026-10-06 and holds 12 now
 (`TABS` in `app/document.js`). `python tools/check_page.py` drives every
 tab in headless Chromium in CI.
@@ -372,11 +372,11 @@ function needs them; a sonore PR, after profiling);
 not enough.
 *Since then (2026-10-13):* the profile (M1) shows matplotlib is not imported
 at all and the import is `scipy.signal`, so (b) has little to gain. The
-worker now loads only NumPy, SciPy and sonore's wheel (about 0.5 s less on
+worker now loads only NumPy, SciPy, and sonore's wheel (about 0.5 s less on
 every visit). What is left, about 5 s on a fast machine, is paid on every
 visit; only a Pyodide memory snapshot saved in the browser could skip it.
 *Tried (2026-10-13, `tools/try_snapshot.py` on a GitHub Actions runner,
-Pyodide 314.0.7):* a snapshot taken after loading NumPy, SciPy and sonore is
+Pyodide 314.0.7):* a snapshot taken after loading NumPy, SciPy, and sonore is
 refused by Pyodide itself ("Unexpected hiwire entry at index 6"), with or
 without a serializer, so the 1.3 s of packages and 3.7 s of imports cannot
 be skipped this way. A snapshot taken right after Pyodide starts works: 31.5
@@ -407,10 +407,10 @@ Tracks, then the two spectrogram tabs (Painted, Mask), then the two
 modulation tabs (Blobs, Edit). This also suits sonore's releases: Tracks,
 Painted and Mask need only 0.4.0, and by the time the modulation tabs are
 reached, 0.5.0 can be out (D5). Painted and Mask share the Paint
-primitive. Edit is last because it combines a recording, a view and a
+primitive. Edit is last because it combines a recording, a view, and a
 painted mask.
 *What came of it (2026-10-06):* built in this order, as Draw speech, Draw
-spectrogram, Erase spectrogram, Draw modulation and Erase modulation. The
+spectrogram, Erase spectrogram, Draw modulation, and Erase modulation. The
 tabs added since are listed under "Order of work".
 
 **D8. Sharing.**
@@ -540,7 +540,7 @@ After the decisions, each step a PR for Cho:
 1. Repository and name (D1): README with credits, license, a package
    pinning sonore (D5), `python -m pytest` running.
 2. The shell: tabs, the duration setting, the worker with Pyodide and
-   sonore, playback, the result picture, save and open, load progress
+   sonore, playback, the result picture, save, and open, load progress
    (D2–D4, D6, D10).
 3. The Tracks tab (`tabs/draw_speech.md`, its order of work).
 4. The Paint primitive, then the Painted and Mask tabs.
@@ -551,7 +551,7 @@ After the decisions, each step a PR for Cho:
 Blobs and Edit tabs as Draw modulation and Erase modulation. Seven tabs
 were added since, each from its own design document in `tabs/`: Draw path
 and Scatter events (2026-10-14), Quilt a sound (2026-10-17), Match a
-texture, Draw a voice and Draw a room (2026-10-28) and Draw harmonics
+texture, Draw a voice, and Draw a room (2026-10-28) and Draw harmonics
 (2026-12-22), dates from `git log`. Work not started is held in issues,
 not in this list: #112 (sine-wave speech), #113 (a recording as carrier
 on Draw modulation), #114 (loop playback), #115 (the synthesis server),

@@ -19,7 +19,7 @@ were drafted by Claude (Claude Code), for Cho to review.
 ## In short
 
 sonore can render a sound moving around a listener, with each ear's
-delay, level and measured head-related filtering, but only from a path
+delay, level, and measured head-related filtering, but only from a path
 written out as numbers. This tab lets a person draw the path instead: a
 stroke on a top view of the listener sets where the sound goes, a track
 below sets how high it is, and the result plays in headphones. The page
@@ -66,7 +66,7 @@ page is `app/draw_path/`.
 
 Every tab so far draws a picture of the sound itself. This one draws where
 the sound is. sonore can already render a source moving along any path
-through measured HRIRs, with Doppler, distance and a room
+through measured HRIRs, with Doppler, distance, and a room
 (`so.move_sound`, sonore's gallery page Moving sounds), but writing a path
 as a `(times, points)` array is the opposite of playing with it. Drawing a
 pass-by, a circle round the head or a source that comes close and leaves,
@@ -129,7 +129,7 @@ itself or fetch from somewhere that allows it.
 | Set | Directions | Distances | Elevation | Size | May sonore-sketch serve it? |
 |---|---|---|---|---|---|
 | MIT KEMAR, normal pinna (Gardner & Martin, 1995) | 710 | 1.4 m only | −40° to 90° | 1.17 MB SOFA [measure] | Yes: "provided without any usage restrictions", with a request to cite [read: sound.media.mit.edu/resources/KEMAR/hrtfdoc.txt] |
-| SADIE II, KEMAR or KU100 (Armstrong et al., 2018) | 8802 | one | yes | larger [estimate: 12× MIT's directions] | Yes, Apache 2.0, with the license file [read: york.ac.uk/sadie-project/database.html] |
+| SADIE II, KEMAR, or KU100 (Armstrong et al., 2018) | 8802 | one | yes | larger [estimate: 12× MIT's directions] | Yes, Apache 2.0, with the license file [read: york.ac.uk/sadie-project/database.html] |
 | PKU-IOA (Qu et al., 2009), sonore's default | 793 per distance | 0.2–1.6 m, 8 shells | −40° to 90° | about 13 MB per distance [read: earlier investigation] | No: its terms of use are not published, so sonore only downloads the copy sofacoustics serves |
 | A spherical head (ITD and ILD only) | any | any | none | none | Yes, but sonore has no such model; it would be new code, and it has no elevation |
 
@@ -263,7 +263,7 @@ and long durations were not measured under Pyodide.)
 ```
 
 - **Top view.** The listener at the center, nose up, 8 m across, rings at
-  0.5, 1, 2 and 4 m and a marked ring at 1.4 m, where the HRIRs were
+  0.5, 1, 2 and 4 m, and a marked ring at 1.4 m, where the HRIRs were
   measured. One stroke is one path; drawing again replaces it (a stroke
   is a performance, so editing points is not offered at first). A dot
   runs along the path while the sound plays.

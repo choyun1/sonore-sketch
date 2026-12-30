@@ -1,5 +1,5 @@
 // The page shell: tabs, duration, synthesis engine, playback, the result,
-// undo, reset, save, open, links and the log (docs/design/app.md, "One tab, one route back
+// undo, reset, save, open, links, and the log (docs/design/app.md, "One tab, one route back
 // to sound"). Tabs plug in through a small contract: a document to edit, a
 // `commit` callback when an edit ends, and a picture of the last result.
 
@@ -214,7 +214,7 @@ function switchTab(id, { synthesizes = true } = {}) {
   if (!tabs[id] || tabs[id] === tab) return;
   player.stop();
   tab.setPlayhead(null);
-  // Until something is drawn, set or opened, the page starts over at the new
+  // Until something is drawn, set, or opened, the page starts over at the new
   // tab's starting duration (0.6 s on Draw speech, 2 s elsewhere). Showing a
   // tab is not an edit, so this is not one either.
   if (isStartingPage(history.present, tab.id)) history.present = defaultPage(id);
@@ -226,7 +226,7 @@ function switchTab(id, { synthesizes = true } = {}) {
   if (synthesizes) synthesize({ play: false });
 }
 for (const button of tabButtons) button.addEventListener("click", () => switchTab(button.dataset.tab));
-// The arrow keys, Home and End move between the tabs, as in the WAI-ARIA
+// The arrow keys, Home, and End move between the tabs, as in the WAI-ARIA
 // tabs pattern: the tab focused is the tab shown.
 document.querySelector(".tabs").addEventListener("keydown", (event) => {
   const index = tabButtons.indexOf(event.target);
@@ -609,7 +609,7 @@ ui.logCopy.addEventListener("click", async () => {
 });
 
 document.addEventListener("keydown", (event) => {
-  // keys typed into a field, a list or a slider are theirs (radios and checkboxes leave Space to Play)
+  // keys typed into a field, a list, or a slider are theirs (radios and checkboxes leave Space to Play)
   if (event.target.closest?.("select, textarea, input:not([type=radio]):not([type=checkbox])")) return;
   const modifier = event.ctrlKey || event.metaKey;
   if (modifier && event.key.toLowerCase() === "z") {

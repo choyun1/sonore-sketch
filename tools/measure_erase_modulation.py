@@ -9,7 +9,7 @@ with the Draw speech tab's own Python (4.5 syllables per second, formants moving
 from syllable to syllable, F0 falling), which has speech-like modulation.
 
 1. Speed: analysis, and synthesis on the source's own fine structure with 0,
-   5 and 20 iterations, and on tones and noise, for 1, 3 and 10 s.
+   5 and 20 iterations, and on tones and noise, for 1, 3, and 10 s.
 2. Doing nothing: how close an unedited spectrum, synthesized on the
    source, comes back to the source.
 3. How much of an edit survives: remove every rate above 4 Hz and measure

@@ -13,7 +13,7 @@ function python(code) {
   return execFileSync("python", ["-c", `import sys; sys.path.insert(0, "src")\nimport numpy as np, sonore as so\nfrom sonore_sketch import draw_room\n${code}`], { encoding: "utf8" }).trim();
 }
 
-test("the points, ranges and sources are the Python half's", () => {
+test("the points, ranges, and sources are the Python half's", () => {
   const theirs = JSON.parse(python(
     "import json; print(json.dumps([draw_room.points().tolist(), draw_room.N_POINTS, list(draw_room.F_RANGE), list(draw_room.RT60_RANGE), list(draw_room.DRR_RANGE), list(draw_room.SOURCES)]))",
   ));

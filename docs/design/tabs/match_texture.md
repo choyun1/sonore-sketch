@@ -40,16 +40,16 @@ here. Its browser run time has not been measured.
 ## Terms
 
 - **Texture:** a sound made of many similar events whose character stays
-  the same over time, such as rain, applause or a stream.
+  the same over time, such as rain, applause, or a stream.
 - **Cochlear band (subband):** one of 30 band-pass filters, spaced as along
   the inner ear, that split the sound from 20 Hz to 10 kHz.
 - **Envelope:** how loud one band is over time, compressed and sampled at
   400 Hz.
 - **Statistic class:** one kind of statistic, measured for every band or
   pair of bands. There are nine: the subband variance (the spectrum),
-  envelope mean, variance, skew and kurtosis, envelope correlation between
+  envelope mean, variance, skew, and kurtosis, envelope correlation between
   bands, modulation power, and the modulation correlations C1 and C2.
-- **Marginals:** the envelope mean, variance, skew and kurtosis, which
+- **Marginals:** the envelope mean, variance, skew, and kurtosis, which
   describe how each band's envelope level is distributed, ignoring time.
 - **Modulation power:** how much of each envelope's fluctuation falls in
   each of 20 modulation bands (rates of change of the envelope, in Hz).
@@ -94,7 +94,7 @@ were measured, at 2 s and 16 kHz: "rain", a Scatter events impact train
 (300 impacts a second, 4 ms decay, 6 kHz cutoff, 8 dB level spread), and
 the Klatt syllable train the Erase tabs use.
 
-(2026-12-30: the code, tests and pin are now at sonore 0.11.0
+(2026-12-30: the code, tests, and pin are now at sonore 0.11.0
 (`pyproject.toml`: `sonore>=0.11,<0.12`). The adversarial review reran
 `tools/measure_texture_stats.py` under 0.11.0 and every SNR in V2 and V3
 came out the same. The "rain" here is the older Scatter events train, not
@@ -111,7 +111,7 @@ sonore release.
 - `so.texture.TextureStats.measure(sound)` measures the paper's 1515
   statistics with the paper's model: 30 cochlear bands from 20 Hz to
   10 kHz, compressed envelopes at 400 Hz, 20 modulation bands. They come in
-  eight classes: envelope mean, variance, skew and kurtosis (the
+  eight classes: envelope mean, variance, skew, and kurtosis (the
   *marginals*); envelope correlations between bands (`env_corr`);
   modulation power (`mod_power`); and two modulation correlations (`c1`,
   `c2`). A ninth, the subband variance, is the spectrum and is always
@@ -127,7 +127,7 @@ sonore release.
 
 **V1. One iteration costs about 0.4 s per second of sound.** [measure]
 Natively, on one core: 0.77 to 0.88 s per iteration for 2 s (median); 0.40,
-0.78 and 1.46 s for 1, 2 and 4 s with sonore's 20 kHz model; 0.46, 0.69 and
+0.78 and 1.46 s for 1, 2, and 4 s with sonore's 20 kHz model; 0.46, 0.69 and
 1.24 s with the model at the page's 16 kHz. Measuring the source takes 0.1
 to 0.3 s. In the browser this is about 1.0 to 1.5 s per iteration for 2 s
 [estimate: by the factor of 1.3 to 1.7 in `../app.md`, M2]. Ten iterations
@@ -135,7 +135,7 @@ of 2 s take about 10 to 15 s in the browser. Ten iterations of 30 s, the
 page's longest, take about 2 to 3 minutes, as long as Erase modulation at
 30 s.
 
-*What came of it (2026-12-30):* two corrections. First, the 1, 2 and 4 s
+*What came of it (2026-12-30):* two corrections. First, the 1, 2, and 4 s
 figures and the 16 kHz model figures are not printed by
 `tools/measure_texture_stats.py`, which runs only 2 s with the default
 model; their source is not recorded [estimate until rerun]. Second, the
@@ -149,7 +149,7 @@ one speech call and may not carry over [estimate], that is about 3.4 to 7.8
 minutes. Filed as #127, with timing in the browser as #123.
 
 **V2. Ten iterations get most of the way.** [measure] The average SNR over
-the eight classes, after 1, 2, 5, 10, 15, 20 and 30 iterations:
+the eight classes, after 1, 2, 5, 10, 15, 20, and 30 iterations:
 
 | source | 1 | 2 | 5 | 10 | 15 | 20 | 30 |
 |---|---|---|---|---|---|---|---|
@@ -248,7 +248,7 @@ the tab is about textures, which is also where it works.
 *Decided (2026-10-28):* as recommended.
 
 *What came of it (2026-10-28):* built as "Match a texture", with the id
-`match_texture` for its folder, module, tests and design document.
+`match_texture` for its folder, module, tests, and design document.
 
 **T2. The source.** (a) The same Source list as Quilt a sound: sounds
 made here first (the syllable train), then the other tabs' sounds in tab
@@ -290,7 +290,7 @@ is weaker than stated. One box per class is put back to Cho as #137.
 
 *What came of it (2026-12-30, later):* Cho chose five boxes, the paper's
 classes ("all as recommended", #137): Envelope marginals, Modulation
-power, Band correlation, C1 and C2, all on by default, with the spectrum
+power, Band correlation, C1, and C2, all on by default, with the spectrum
 always on. A file or link saved with the three groups opens with the
 last three boxes standing for its "correlations" and imposes the same
 classes (`OLD_GROUPS`, `withGroups`; `tests/test_match_texture.py` and

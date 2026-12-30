@@ -88,7 +88,7 @@ export function createDrawSpectrogramTab(root, { commit, log }) {
   async function commitBytes(next, changes = {}) {
     const before = state;
     const levels = await cache.encode(next);
-    // an undo, redo or opened file while encoding wins: the stroke was made on what it replaced
+    // an undo, redo, or opened file while encoding wins: the stroke was made on what it replaced
     if (state === before) commit({ ...state, ...changes, levels });
   }
 

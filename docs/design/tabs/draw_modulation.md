@@ -3,7 +3,7 @@
 The fourth tab of the app proposed in `../app.md` ("Modulation blobs" in its
 table; the page labels it **Modulation**): place Gaussian blobs on a
 modulation spectrum (temporal rate × spectral density) and hear a sound
-whose envelopes have that spectrum. The shapes, handles and dragging are the
+whose envelopes have that spectrum. The shapes, handles, and dragging are the
 **Blobs** primitive (`../app.md`, "Drawing primitives"); this document
 designs both. Its internal tab id was `blobs`, as the Spectrogram tab's was
 `painted` (both renamed on 2026-10-20: now `draw_modulation` and
@@ -37,7 +37,7 @@ What was built: a tab where the user places up to 8 Gaussian blobs on a
 signed, logarithmic rate axis (1 to 64 Hz each side) by density (0 to
 6 cyc/oct), and hears a sound made by sonore's
 `ModulationSpectrum.from_blobs(...).to_sound(...)` on a tones, harmonic or
-noise carrier, with fields for depth, iterations and seed. Under the plane
+noise carrier, with fields for depth, iterations, and seed. Under the plane
 the page shows the result's own measured modulation spectrum, so drawn and
 heard can be compared. Bands drawn on the spectrogram can confine the
 sound (`bands.md`).
@@ -88,7 +88,7 @@ check), **[read]** (read from sonore's source, file named) or
 (2026-12-30: the pin is now `sonore>=0.11,<0.12` in `pyproject.toml`, and
 the adversarial review below reran `tools/measure_draw_modulation.py` on
 sonore 0.11.0, numpy 2.5.3, on a shared 4-core container. B-M2's 0.6 s
-row, B-M2's 10 s row and B-M4's tones row moved; the 0.11.0 figures are
+row, B-M2's 10 s row, and B-M4's tones row moved; the 0.11.0 figures are
 noted next to them. The tables themselves are the 0.5.0 run.)
 
 ## What sonore provides
@@ -230,7 +230,7 @@ and 33.1 dB at 5; the noise row reproduces, 14.7 and 21.6 dB [measure].)
 
 ### The Blobs primitive
 
-- **Shapes on a plane.** Each shape is a center, two widths and a level;
+- **Shapes on a plane.** Each shape is a center, two widths, and a level;
   it is drawn as an ellipse in screen space, with a center point and two
   width handles. Picking prefers handles, then the nearest center within a
   few pixels, then the inside of the smallest ellipse, so overlapping blobs
@@ -304,7 +304,7 @@ blob, snapping to a grid.
 *What came of it (2026-10-13):* built as recommended: `NEW_BLOB` and
 `MAX_BLOBS = 8` in `model.js` and `MAX_BLOBS` in
 `src/sonore_sketch/draw_modulation.py`; `tools/check_page.py` adds,
-drags across the seam, resizes, deletes and undoes a blob.
+drags across the seam, resizes, deletes, and undoes a blob.
 
 **B3. Carriers offered.**
 *Recommended:* tones (default) and noise. A recording as carrier waits for
@@ -334,8 +334,8 @@ recording as carrier is not built (#113).
 *What came of it (2026-12-30):* the harmonic figures above leave out
 every cell with |rate| < 1 Hz (the cells the plane does not show), not
 rate 0 alone. With rate 0 alone left out, the same comparison gives 9.1,
-8.3 and 7.6 dB at F0 100, 150 and 200 Hz; with |rate| < 1 Hz left out it
-gives 23.0, 22.2 and 20.9 dB (sonore 0.11.0, B9's blobs, seed 1, review
+8.3 and 7.6 dB at F0 100, 150, and 200 Hz; with |rate| < 1 Hz left out it
+gives 23.0, 22.2, and 20.9 dB (sonore 0.11.0, B9's blobs, seed 1, review
 script `harm.py`). So the harmonic carrier puts strong modulation below
 1 Hz that is not in the drawing. On 0.11.0 the tones figure is 28.7 dB and
 noise 14.7 dB.
@@ -387,7 +387,7 @@ also stop a depth from fitting; the refusal then offers one again.
 and the page check sees a refusal offer the depth that fits. It also does
 part of (b), which this decision rejected: when sonore names a depth at
 least 90% of the one asked (`NEAR_MISS = 0.9` in `draw_modulation.py`),
-`steps` retries at that depth times 0.995, 0.98, 0.95 or 0.92 and plays
+`steps` retries at that depth times 0.995, 0.98, 0.95 or 0.92, and plays
 the sound without telling the page
 (`test_a_near_miss_is_heard_at_the_depth_that_fits`). The code's comment
 gives the reason: Cho hit a refusal at the default 0.2 that named "at most
@@ -504,7 +504,7 @@ and sonore 0.11.0, given only the document and what it cites, and reran
 `tools/measure_draw_modulation.py`. This is still Claude checking Claude
 and does not replace review by Cho. It also confirmed, among others,
 `from_blobs`'s symmetrization against model.js, the grid, B-M3's 0.342 and
-0.252, B8's note and the picking order; 45 Python and 11 JS tests pass.
+0.252, B8's note, and the picking order; 45 Python and 11 JS tests pass.
 
 Fixed in this document:
 
@@ -525,7 +525,7 @@ Fixed in this document:
   test.
 - Numbers that moved on 0.11.0 and the stale "sonore 0.5.0" label.
   Answered by the dated notes under "How the claims are verified", B-M1,
-  B-M2, B-M4, B3 and B4.
+  B-M2, B-M4, B3, and B4.
 - `to_sound`'s carrier argument, the data model's missing `f0` and
   `bands`, and the old `blobs.py` name. Answered by dated notes in "What
   sonore provides", "Data model" and "Order of work".

@@ -1,4 +1,4 @@
-// The Draw speech tab: draw F1-F5, FNZ, F0, AV, AF, AH and B1-B5 over time and hear the
+// The Draw speech tab: draw F1-F5, FNZ, F0, AV, AF, AH, and B1-B5 over time and hear the
 // Klatt speech they describe (docs/design/tabs/draw_speech.md).
 //
 // One panel per kind of track, all on the same time axis. The selected track
@@ -123,7 +123,7 @@ export function createDrawSpeechTab(root, { commit }) {
           <label class="choice"><input type="radio" name="draw-speech-f0-scale" value="log"> Log (octaves)</label>
           <label class="choice"><input type="radio" name="draw-speech-f0-scale" value="linear"> Linear</label>
         </fieldset>
-        <p class="hint">Space plays. 1–5 select F1–F5, 0 or \` selects F0. V, S, H and Z select AV, AF, AH and FNZ. Ctrl+Z undoes. AF and AH are the noises for consonants; FNZ, raised, makes /n/ or /m/.</p>
+        <p class="hint">Space plays. 1–5 select F1–F5, 0 or \` selects F0. V, S, H, and Z select AV, AF, AH, and FNZ. Ctrl+Z undoes. AF and AH are the noises for consonants; FNZ, raised, makes /n/ or /m/.</p>
       </aside>
     </div>`;
   const panelsNode = root.querySelector(".panels");

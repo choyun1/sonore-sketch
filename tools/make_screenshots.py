@@ -1,10 +1,10 @@
-"""Take the README's screenshots: Draw speech, Draw spectrogram and Draw path,
-then Draw a voice, Draw a room and Match a texture.
+"""Take the README's screenshots: Draw speech, Draw spectrogram, and Draw path,
+then Draw a voice, Draw a room, and Match a texture.
 
 Each tab is shown as it opens (its example), 1280 × 823, with the local
 engine, and saved to docs/screenshots/. The themes alternate along each row
 of the README's two (dark, light, dark, then light, dark, light), so it
-shows both. Retake them when the header, the toolbar or a tab's example changes.
+shows both. Retake them when the header, the toolbar, or a tab's example changes.
 
     pip install -e . playwright
     python tools/make_screenshots.py

@@ -8,7 +8,7 @@ local engine would get back to app/examples/<tab>.json, with the tab's state
 it was made from. The page plays these until Python is ready; any edit is
 made by Python as before.
 
-Run it again whenever a tab's starting drawing, the synthesis or the sonore
+Run it again whenever a tab's starting drawing, the synthesis, or the sonore
 version changes (tests/test_examples.py fails until then):
 
     pip install -e .

@@ -1,4 +1,4 @@
-// The synthesis worker: Pyodide, sonore and sonore_sketch, off the page's
+// The synthesis worker: Pyodide, sonore, and sonore_sketch, off the page's
 // thread so drawing never waits (docs/design/app.md, Architecture). A module
 // worker, which loads Pyodide's ES module (pyodide.mjs) from its CDN, or from
 // the folder named by ?pyodide=<URL> on the page (served locally only; engine.js).
@@ -109,7 +109,7 @@ async function load() {
   }
   const pyodide = await loadPyodide({ indexURL });
   phase("Pyodide");
-  progress(`Loading NumPy, SciPy and sonore ${SONORE_VERSION}… (${seconds()} s)`);
+  progress(`Loading NumPy, SciPy, and sonore ${SONORE_VERSION}… (${seconds()} s)`);
   // Only what the page imports, in one call so the downloads run side by side.
   // micropip would also install sonore's matplotlib and soundfile (and their
   // pillow, fonttools, cffi, ...), which sonore imports only for plotting and

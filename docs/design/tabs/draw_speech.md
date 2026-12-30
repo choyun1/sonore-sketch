@@ -1,9 +1,9 @@
 # The Tracks tab: drawing speech parameters (TrackDraw)
 
 The Klatt tab of the app proposed in `../app.md`: draw formant, F0 and
-amplitude tracks with a mouse, pen or finger, and hear the speech they
+amplitude tracks with a mouse, pen, or finger, and hear the speech they
 describe, as Track-Draw (Assmann et al., 1994) did. This document sets out
-the original, what sonore already provides and what is missing, the checks
+the original, what sonore already provides, and what is missing, the checks
 behind each number, a proposed interface and data model, and the decisions
 for this tab.
 
@@ -16,7 +16,7 @@ time stretch (the duration). Noise sources, value scaling, copy synthesis
 and sine-wave speech (the rest of step 3, steps 4 and 5) are not built. Written 2026-10-03 as the design for TrackDraw alone;
 on 2026-10-04 Cho broadened the project to a general drawing front end for
 sonore, so this became one tab of it. Platform, synthesis location,
-repository, generality and pinning (D2, D3, D7, D8, D9 below) now belong
+repository, generality, and pinning (D2, D3, D7, D8, D9 below) now belong
 to the whole app and are decided in `../app.md`.
 
 (2026-12-30: what is built now, on sonore 0.11.0. The project is now
@@ -44,12 +44,12 @@ synthesis. sonore now has a Klatt synthesizer that takes every parameter as
 a number or a list of breakpoints, so what is left is an interface where
 drawing a track is quick and the sound follows at once. This document
 compares the original with sonore, checks the differences, and proposes
-the interface, the data model and the decisions for the tab.
+the interface, the data model, and the decisions for the tab.
 
 What was built (by 2026-10-13, the earliest commit in this checkout; the
 F0 floor is dated 2026-10-05 in the code): the Draw speech tab of
-sonore-sketch. It draws F1–F5, FNZ, F0, AV, AF, AH and B1–B5 as breakpoint
-tracks on one shared time axis, with point, line and freehand tools, undo,
+sonore-sketch. It draws F1–F5, FNZ, F0, AV, AF, AH, and B1–B5 as breakpoint
+tracks on one shared time axis, with point, line, and freehand tools, undo,
 time stretch, save and open as JSON, WAV export, and a spectrogram of the
 synthesis behind the formants. One call of `so.klatt_synthesize` makes the
 sound, in the browser under Pyodide and in Python alike. Value scaling,
@@ -110,7 +110,7 @@ Every number below is tagged:
   the docstrings say so.
 - **[estimate]**: not measured; the basis is given.
 
-Numbers come from Python 3.11.15, NumPy 2.4.6, SciPy 1.17.1 and sonore
+Numbers come from Python 3.11.15, NumPy 2.4.6, SciPy 1.17.1, and sonore
 0.4.0 on a 4-core Linux cloud container. (2026-12-30: sonore is now pinned
 at `sonore>=0.11,<0.12` and files carry "0.11.0". The adversarial review
 below reran every [check] and [measure] number in C1–C3 and M1–M4 on sonore
@@ -123,12 +123,12 @@ says "M1-M5", but it holds only M1–M4; M5's script is
 Track-Draw was three MATLAB 4 programs sharing one synthesizer:
 
 - **SYNTH**: tracks drawn with the mouse on an empty time-frequency grid:
-  F1–F5 in the main window, and F0, AV and B1–B5 each in a window of its own.
+  F1–F5 in the main window, and F0, AV, and B1–B5 each in a window of its own.
   Two drawing modes: *point-draw* (left button) sets one time window;
   *line-draw* (right button held from one end to the other) sets every time window
   between two endpoints by linear interpolation; the middle button (or
   Escape) ends drawing. Time windows are 5 ms (`nmspf`, changeable). Buttons
-  for track selection, synthesize, play, restart and exit. Synthesis shows a
+  for track selection, synthesize, play, restart, and exit. Synthesis shows a
   "schematic spectrogram" as it runs, then the waveform. A command-line mode
   scales or shifts tracks (formants scaled, F0 up an octave) and changes the
   duration, which stretches the tracks by cubic spline. Tracks are saved as
@@ -157,7 +157,7 @@ matplotlib in a model/view/controller split, its own Klatt resonators, a
 temporary sine-wave synthesizer (`controller/synth/sine.py`), and 40 fixed
 points per track that are edited by clicking near a point and dragging. The
 nearest of five formants at the clicked time is the one that moves
-(`model.updateTrackClick`). Bandwidths, F0 and duration are sliders, not
+(`model.updateTrackClick`). Bandwidths, F0, and duration are sliders, not
 tracks. What it shows: a fixed grid of points makes every edit local but
 makes a smooth transition tedious, and choosing a track by proximity breaks
 down where formants come close (F2 and F3 in /r/, F1 and F2 in /a/).
@@ -293,7 +293,7 @@ each with its amplitude function evaluated per sample), not to the
 per-sample resonator loop: moving formants add only 0.02–0.10 s.
 
 At 10 s, the app's longest duration until 2026-10-14 (`../app.md`, D10), the same three
-cases take 0.94, 0.65 and 0.04 s (warm, sonore's main branch at 451f99a;
+cases take 0.94, 0.65, and 0.04 s (warm, sonore's main branch at 451f99a;
 `../app.md`, M2).
 
 (2026-12-30: M5's script is `tools/measure_pyodide_latency.py --native`.
@@ -366,7 +366,7 @@ drawn speech took 0.13–0.22 s and 3 s up to 0.48 s, from
 └──────────────────────────────────────────────────────────────┴──────────┘
 ```
 
-One page, with the time axis shared by every panel, so F0, AV and the
+One page, with the time axis shared by every panel, so F0, AV, and the
 bandwidths line up with the formants (the paper's separate windows did not).
 The formant panel is the large one; the others are strips. A spectrogram
 is drawn behind the formant panel: of the current synthesis in SYNTH mode
@@ -458,7 +458,7 @@ float64 synthesis to 1.2e-7, not exactly; the exact match is between
 
 ## Decisions
 
-Each has options, a recommendation and the reason. The recommendations from
+Each has options, a recommendation, and the reason. The recommendations from
 the sonore thread were starting points; where I change one, I say so.
 
 **D1. Scope of v1.**
@@ -479,8 +479,8 @@ nearly free, and /s/ or /h/ is the first thing users will try to draw.
 sine-wave speech are not (#112). The drawable set is wider than
 recommended: AF and AH are drawn in a "Noise (dB)" strip that is always
 shown, with no toggle, and FNZ is a drawn track in the formant panel, not a
-number. A1–A6, SS and RD cannot be edited on the page; drawing AF in a
-document with all of A1–A6 off sets A4–A6, F6 and B6 for it
+number. A1–A6, SS, and RD cannot be edited on the page; drawing AF in a
+document with all of A1–A6 off sets A4–A6, F6, and B6 for it
 (`withFrication` in `app/draw_speech/model.js`, tested in
 `tests/js/draw_speech.test.mjs`, "drawing frication turns the parallel
 formants on only when they are all off"). The date is the earliest commit
@@ -502,7 +502,7 @@ replace a span. sonore interpolates linearly while the paper splined
 time windows when stretching; with breakpoints there is nothing to spline. Gaps
 are explicit pairs of zeros (M4).
 
-*What came of it (2026-10-13):* built as (a). Point adds, moves or removes a
+*What came of it (2026-10-13):* built as (a). Point adds, moves, or removes a
 breakpoint, Line and Freehand replace a span, and stretching scales every
 breakpoint time exactly (`stretch` in `app/draw_speech/model.js`; tests
 "stretching scales breakpoint times exactly" and "a line replaces the
@@ -579,12 +579,12 @@ simplification tolerance (Hz) and the snapping tolerance (ms) are settings,
 with defaults chosen by trying them (an estimate until then).
 
 *What came of it (2026-10-13):* built as (c), with selection by a track's
-line, button or key. The tolerances are fixed, not settings: snapping is
+line, button, or key. The tolerances are fixed, not settings: snapping is
 9 px (`GRAB_PX` in `app/draw_speech/tab.js`), and simplification is a
 per-track constant in the track's unit (15 Hz on formants, 0.02 octave on
 log F0; `TRACKS` in `model.js`). Who chose these values, and whether by
 trying them, is not recorded. Tests in `tests/js/draw_speech.test.mjs`
-cover point edits, Line and Freehand.
+cover point edits, Line, and Freehand.
 
 ## Order of work
 
@@ -593,10 +593,10 @@ PR for Cho:
 
 1. The track model and `tracks.py` (D4, D5), with tests that a document
    synthesizes identically to a direct `so.klatt_synthesize` call.
-2. SYNTH: the formant, F0 and AV panels, the three tools, play, save and
+2. SYNTH: the formant, F0, and AV panels, the three tools, play, save and
    open (D10).
 3. Bandwidth strips, noise sources (D1), time stretch and value scaling.
-4. Copy synthesis: load a recording, spectrogram, F0 and AV seeds, play the
+4. Copy synthesis: load a recording, spectrogram, F0, and AV seeds, play the
    original.
 5. Sine-wave speech: the sonore PR (D6), then the mode switch.
 

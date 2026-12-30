@@ -32,7 +32,7 @@ reader draws, and so no way to find for oneself where a room stops
 following the pattern.
 
 What was built: a tab where the reader draws a room's RT60 curve at 64
-points from 50 Hz to 8 kHz, starting from a real room, a flat room or a
+points from 50 Hz to 8 kHz, starting from a real room, a flat room, or a
 real room inverted, and hears a source (a clap or one of Quilt a sound's
 sources) played in that room, in two channels with its whole tail. sonore
 0.9.0 gained the one change this needed (`synth_ir` takes a drawn curve,
@@ -399,12 +399,12 @@ rooms) instead of implying every wiggle is heard.
 the dots and the note counting bands within 20%.
 `test_the_measured_rt60_follows_the_drawing` and
 `test_the_page_returns_the_room_and_its_measured_rt60` check them. On the
-review's real, flat, boomy, bright, notch and 10 s curves, 24 to 30 of 30
+review's real, flat, boomy, bright, notch, and 10 s curves, 24 to 30 of 30
 bands came within 20%, with median errors of 3 to 9%
 (`docs/design/reviews/2026-12-30/draw_room/asbuilt.py`).
 
 **R10. New draw.** The IR's noise is seeded; "New draw" picks a random
-seed (`app/seed.js`), as Scatter events, Quilt a sound and Match a
+seed (`app/seed.js`), as Scatter events, Quilt a sound, and Match a
 texture do. Different seeds give different rooms with the same curve,
 which sound the same [untested].
 *Recommended:* as stated.
@@ -427,7 +427,7 @@ saved.
 
 *What came of it (2026-10-28):* built as recommended; `check` in
 `src/sonore_sketch/draw_room.py`, mirrored in `app/draw_room/model.js`,
-refuses a wrong length, out-of-range values, a bad DRR, source or seed
+refuses a wrong length, out-of-range values, a bad DRR, source, or seed
 (`test_check_refuses_what_it_cannot_use`, and "bad sections say what is
 wrong" in `tests/js/draw_room.test.mjs`). (2026-12-30: files are now saved
 with `"sonore": "0.11.0"`.)
@@ -449,7 +449,7 @@ with `"sonore": "0.11.0"`.)
   (2026-12-30, later: #128. The page keeps inverting over its own 64
   points, which is the curve it shows, and now says so in the Start from
   list ("inverted (over 50 Hz to 8 kHz)") and in `model.js`;
-  `tests/js/draw_room.test.mjs` checks the inversion at 1, 3 and 10 s.)
+  `tests/js/draw_room.test.mjs` checks the inversion at 1, 3, and 10 s.)
 - The RT60 box is the median of the 64 points drawn (R4). Clear makes the
   curve flat at that median.
 - The clap (R5) is one click 50 ms in, so the result is the room's impulse
@@ -495,7 +495,7 @@ Fixed in this document:
   2026-12-30 line.
 - Claims about what listeners hear go past the paper and name no
   listener. Answered by the dated note in the opening paragraph, the
-  [untested] marks in R6, R7 and R10, and R7's 2026-12-30 line.
+  [untested] marks in R6, R7, and R10, and R7's 2026-12-30 line.
 - The description of sonore no longer matches 0.11.0 (versions, onset
   levels, R2's median). Answered by the notes in "How the claims are
   verified" and "What sonore provides", R2's 2026-12-30 line and the

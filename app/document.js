@@ -20,7 +20,7 @@
 //    "recording": {"name": "talk.wav", "fs": 16000, "pcm16": "..."}}
 //
 // A recording opened on the Erase modulation, Erase spectrogram, Quilt a
-// sound, Match a texture or Draw a room tab belongs to the page, so any of them can use it; it is kept in saved files but never
+// sound, Match a texture, or Draw a room tab belongs to the page, so any of them can use it; it is kept in saved files but never
 // in links (docs/design/tabs/erase_modulation.md, E1), which would be far too long.
 //
 // A tab works on its own state, the shape its Python function takes
@@ -297,7 +297,7 @@ export function stretchPage(page, duration) {
 }
 
 // Reset: `tab` goes back to what it held in `start`, the page as it opened
-// (from a link, a file or the defaults), with its duration and sampling
+// (from a link, a file, or the defaults), with its duration and sampling
 // rate; the other tabs keep their drawings, stretched to that duration.
 export function resetTab(page, tab, start = defaultPage()) {
   const stretched = stretchPage(page, start.duration);

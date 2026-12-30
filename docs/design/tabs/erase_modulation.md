@@ -28,7 +28,7 @@ spectrum, and lets a person erase parts of it to hear what the sound
 depends on, for example every rate above 4 Hz, or the downward sweeps.
 
 What was built (PR #33, 2026-10-06): the source's modulation spectrum on
-the Draw modulation tab's plane, a cut-only brush and three presets that
+the Draw modulation tab's plane, a cut-only brush, and three presets that
 paint a gain from 0 to −60 dB on a 193 × 48 grid, and synthesis with
 sonore's `ModulationSpectrum.with_gain` and `to_sound` on the source's own
 fine structure (or on tones or noise), with 0 to 20 iterations (default 5).
@@ -76,7 +76,7 @@ keeps its syllable rhythm. Remove the downward sweeps and the formant
 transitions change. It is the most direct way to hear which parts of a
 modulation spectrum a sound depends on.
 
-(2026-12-30: the murmur, the syllable rhythm and the change in formant
+(2026-12-30: the murmur, the syllable rhythm, and the change in formant
 transitions above are [untested]: no listen is recorded. The syllable
 rhythm is measurably kept only on the source carrier. On tones, as the tab
 makes them, "keep below 4 Hz" leaves a broadband envelope that correlates
@@ -185,7 +185,7 @@ iterations still matches.)
 (2026-12-30: the gains measured in E-M3 and E-M4 are idealized: the script
 cuts with `abs(r) <= 4` and `r * d <= 0`, while the tab reads its byte mask
 bilinearly in dB, so at exactly 4 Hz the tab's gain is 0.032, not 1
-(gains 1.0, 0.0316 and 0.0 at 3.667, 4.0 and 4.333 Hz, from
+(gains 1.0, 0.0316, and 0.0 at 3.667, 4.0 and 4.333 Hz, from
 the 2026-12-30 review's scratch script `checks.py`, in `docs/design/reviews/2026-12-30/erase_modulation/`). With the tab's own mask the
 first synthesis clips 14.0% of envelope values, against 15.8% for the hard
 gain. Reads beyond 64 Hz hold the edge column (the `gain` docstring: "the
@@ -211,7 +211,7 @@ edit above was clipped by sonore by 15–31%. Its warning is worth showing.
 ```
  Speech │ Spectrogram │ Filter recording │ Modulation │ Edit modulation   ▶ ■ ⤓ ⟲
  (2026-12-30: the tabs are now labeled Draw speech, Draw spectrogram,
-  Erase spectrogram, Draw modulation and Erase modulation, among others)
+  Erase spectrogram, Draw modulation, and Erase modulation, among others)
  Paint out parts of a sound's modulation spectrum and hear what is left.
 ┌───────────────────────────────────────────────────────┬────────────────┐
 │ 6 ┤ source's modulation spectrum, magma              │ Source         │
@@ -339,7 +339,7 @@ Spectrogram tab's grid is (P1, P6). A painted mask does not depend on the
 source or the duration, so it can be kept while the source changes.
 
 *What came of it (2026-10-06):* built as recommended: 193 × 48 one-byte
-cells, deflated and in base64 in the `levels` field, separate from
+cells, deflated, and in base64 in the `levels` field, separate from
 `source`. `test_the_grid_is_the_designs` and
 `test_the_gain_reads_the_mask_with_its_mirror_image` check it; the
 "keep below 4 Hz" mask is 88 characters (`EXAMPLE_LEVELS`, confirmed in
@@ -416,7 +416,7 @@ each sound is made. Seeing that an edit came out weaker than painted is
 the lesson of E-M3.
 
 *What came of it (2026-10-06):* built as recommended: the result's
-measured modulation spectrum, its spectrogram and its waveform are drawn
+measured modulation spectrum, its spectrogram, and its waveform are drawn
 below the plane. `test_the_page_result_holds_the_source_and_result_spectra_and_the_clipping`
 checks the result, and `tools/check_page.py` checks that both planes are
 drawn (more than 100 colors each).
@@ -464,7 +464,7 @@ the note would have shown clipping where nothing was erased.
 After the decisions, each a PR for Cho:
 
 1. Sources in the shell: the syllable train, the Speech tab's sound, and
-   opening an audio file (decoded by the browser, kept in memory and in
+   opening an audio file (decoded by the browser, kept in memory, and in
    saved files). The Filter recording tab will use these too.
 2. The Edit modulation tab: the plane with the source's spectrum, the Paint
    mask, presets, `edit.py` and its tests, playback, and the page check.

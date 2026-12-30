@@ -40,7 +40,7 @@ import {
   withSpeed,
 } from "./model.js";
 
-const TOP_MARGIN = 22; // px around the top view, for the words front, back, left and right
+const TOP_MARGIN = 22; // px around the top view, for the words front, back, left, and right
 const TRACK_MARGIN = { left: 52, right: 10, top: 8, bottom: 22 };
 const RINGS = [0.5, 1, 2, 3, 4]; // m
 const LABEL_ANGLE = Math.PI / 6; // where the rings are labeled, below the horizontal
@@ -79,8 +79,8 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
           <button type="button" class="as-drawn" title="Move as fast as you drew each part">Speed as drawn</button>
           <button type="button" class="level" title="Put the whole path back at ear height">Elevation back to 0°</button>
         </fieldset>
-        <p class="hint">Use headphones. Drag on the top view to draw where the sound goes: the speed you draw is the speed it moves, stretched to the duration. Drag on the speed track below to change how fast it goes along the path; the duration sets the average. Drag on the elevation track to raise or lower it. Space plays.</p>
-        <p class="hint">The head is MIT's KEMAR mannequin, measured at 1.4 m (the dashed ring); nearer and farther, only level and delay change. Expect height to come through weakly: it is heard through the shape of your own ears, and these are the mannequin's.</p>
+        <p class="hint">Use headphones. Drag on the top view to draw where the sound goes. It moves at the speed you draw, stretched to the duration. Drag on the speed track below to change how fast it goes along the path; the duration sets the average. Drag on the elevation track to raise or lower it. Space plays.</p>
+        <p class="hint">The head is MIT's KEMAR mannequin, measured at 1.4 m (the dashed ring); nearer and farther, only level and delay change. Height may come through only weakly, because it is heard through the shape of your own ears and these are the mannequin's.</p>
       </aside>
     </div>`;
   const query = (selector) => root.querySelector(selector);
@@ -185,7 +185,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
       context.beginPath();
       context.arc(cx, cy, radius * plot.scale, 0, 2 * Math.PI);
       context.stroke();
-      // labeled below and to the right, out of the way of the words front, back, left and right
+      // labeled below and to the right, out of the way of the words front, back, left, and right
       context.fillStyle = muted;
       context.textAlign = "left";
       context.textBaseline = "top";

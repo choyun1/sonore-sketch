@@ -129,7 +129,7 @@ export function niceStep(duration, width) {
   return 5;
 }
 
-// --- a plot's border, ticks and labels ------------------------------------------------
+// --- a plot's border, ticks, and labels ------------------------------------------------
 
 // A frequency as a tick label: 500, 2k.
 export const frequencyLabel = (f) => (f >= 1000 ? `${f / 1000}k` : `${f}`);
