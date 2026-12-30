@@ -11,7 +11,7 @@
 // the Draw path tab, when samples is the left), synthesisSeconds, spectrogram: {...}}, on the
 // Draw modulation tab modulation: {...}, and on the Erase modulation tab
 // modulation, sourceModulation: {...} (modulationPicture) and clipped (a
-// fraction), on the Scatter events tab modulationFrames, modulationPooled: {...}
+// fraction), on the Scatter events tab modulationWindows, modulationPooled: {...}
 // (modulationSpectrogramPicture),
 // on the Erase spectrogram tab sourceStft, resultStft: {...}
 // (spectrogramPicture; both in pictures.js), and on the Quilt a sound tab
@@ -222,7 +222,7 @@ export function readResult(body) {
     playbackRmsDb: body.playback_rms_db ?? null, // Draw harmonics: the RMS to play at, in place of the usual peak
     roomStft: body.room_stft && readPicture(body.room_stft, spectrogramPicture),
     measured: body.measured ?? null,
-    modulationFrames: body.modulation_frames && readPicture(body.modulation_frames, modulationSpectrogramPicture),
+    modulationWindows: body.modulation_windows && readPicture(body.modulation_windows, modulationSpectrogramPicture),
     modulationPooled: body.modulation_pooled && readPicture(body.modulation_pooled, modulationSpectrogramPicture),
   };
 }

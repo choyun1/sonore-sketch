@@ -188,8 +188,8 @@ def schwa():
     widths = [60, 90, 150, 200, 250]
     f = 100.0 * np.arange(1, 49)
     level = -6 * np.log2(np.maximum(f, 200) / 200)
-    for centre, width in zip(formants, widths, strict=True):
-        sigma, omega, w = np.pi * width, 2 * np.pi * centre, 2 * np.pi * f
+    for center, width in zip(formants, widths, strict=True):
+        sigma, omega, w = np.pi * width, 2 * np.pi * center, 2 * np.pi * f
         level += 20 * np.log10(
             (sigma**2 + omega**2)
             / np.hypot(sigma, w - omega)

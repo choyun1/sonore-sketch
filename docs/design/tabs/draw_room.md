@@ -112,7 +112,7 @@ by band, over three seeds:
 | dead, 0.15 s | 11 % | 72 % |
 
 The worst bands are below about 300 Hz, where the bands are wide enough
-that a slow band rings into a fast neighbour (the bright room's 195 Hz band
+that a slow band rings into a fast neighbor (the bright room's 195 Hz band
 measures 33 % long), and in very short rooms, where a 20 dB fall lasts only
 a few hundredths of a second and the fit has little to go on. On the real-room
 curve the prototype is sonore's own `synth_ir` (V4), and it misses by as
@@ -183,7 +183,7 @@ request is a separate piece of work.
 **R3. How the curve is drawn.** (a) Freehand, as a track is drawn on Draw
 speech: drag across, and each column takes the value under the pointer,
 on a log-frequency axis from 50 Hz to 8 kHz and a log RT60 axis from
-0.1 to 10 s; (b) eight points at the octave centres (63 Hz to 8 kHz)
+0.1 to 10 s; (b) eight points at the octave centers (63 Hz to 8 kHz)
 dragged up and down, like an equalizer.
 *Recommended:* (a). It is the page's way of drawing and makes notches and
 bumps easy. Eight octave points would hide the fact that the curve can be

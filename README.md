@@ -337,7 +337,7 @@ synthesizer, given as breakpoints and interpolated in time
    (`docs/design/tabs/draw_voice.md`, V2). They start in cosine phase, so
    each period is a sharp pulse, a little buzzier than a voice. The result
    is brought to one RMS.
-4. Taking from a sound measures it as sonore analyses a voice: its pitch
+4. Taking from a sound measures it as sonore analyzes a voice: its pitch
    with `so.f0_track`, its filter with `so.pitch_adaptive_envelope`
    (CheapTrick) and its noise share with `so.band_aperiodicity` (D4C)
    averaged over frequency, weighted by the envelope's power. The pitch

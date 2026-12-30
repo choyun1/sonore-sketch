@@ -9,6 +9,9 @@
 //
 // No DOM here, so this file runs under `node --test`.
 
+import { round } from "../draw_speech/model.js";
+import { vowelLevel } from "../draw_voice/model.js";
+
 export const FORMAT = 1;
 export const MAX_HARMONICS = 64; // few enough to draw across on a phone (H3)
 export const F0_RANGE = [50, 2000]; // Hz (H3)
@@ -25,27 +28,16 @@ export const PHASES = {
   "schroeder-": "Schroeder −",
 };
 
-const round = (value, digits) => Number(value.toFixed(digits));
 const clampLevel = (value) => round(Math.min(0, Math.max(FLOOR_DB, value)), 1);
 
 // The schwa (Q7): Draw speech's neutral vowel (F1-F5 at 500 to 4500 Hz with
 // its default bandwidths, the resonances of a uniform tube) made as Draw a
-// voice makes its vowel curves (draw_voice/model.js, vowelCurve: resonances
+// voice makes its vowel curves (draw_voice/model.js, vowelLevel: resonances
 // in cascade and a -6 dB per octave slope above 200 Hz), read at the
 // harmonics of `f0`, its strongest harmonic at 0 dB, held at FLOOR_DB.
 const SCHWA = { formants: [500, 1500, 2500, 3500, 4500], widths: [60, 90, 150, 200, 250] };
 export function schwaLevels(f0 = 100, count = 40) {
-  const db = Array.from({ length: count }, (_, k) => {
-    const frequency = (k + 1) * f0;
-    let level = -6 * Math.log2(Math.max(frequency, 200) / 200);
-    SCHWA.formants.forEach((centre, j) => {
-      const sigma = Math.PI * SCHWA.widths[j];
-      const omega = 2 * Math.PI * centre;
-      const w = 2 * Math.PI * frequency;
-      level += 20 * Math.log10((sigma ** 2 + omega ** 2) / Math.hypot(sigma, w - omega) / Math.hypot(sigma, w + omega));
-    });
-    return level;
-  });
+  const db = Array.from({ length: count }, (_, k) => vowelLevel((k + 1) * f0, SCHWA.formants, SCHWA.widths));
   const peak = Math.max(...db);
   return db.map((level) => clampLevel(level - peak));
 }

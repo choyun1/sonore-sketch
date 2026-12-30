@@ -47,7 +47,16 @@ SOURCES = quilt_sound.SOURCES  # S6: the sounds a voice can be taken from, as on
 
 
 def erb_number(f: Any) -> np.ndarray:
-    """Glasberg & Moore's ERB-number of ``f`` Hz."""
+    """Glasberg & Moore's ERB-number of ``f`` Hz, in the paper's printed form
+    ``21.4 log10(1 + 0.00437 f)``.
+
+    sonore's ``so.freq_to_erb`` uses the exact integral instead, about 0.3%
+    lower (15.57 rather than 15.62 Cams at 1 kHz). This tab keeps the printed
+    form because its filter points (``points``) are spaced on it: switching
+    would move every point a little, so new files and the starting voice
+    would no longer match the old ones (each saved file keeps its own
+    points, so old files would still open). app/draw_voice/model.js has the
+    same formula, since the page makes the points without calling Python."""
     return 21.4 * np.log10(1 + 0.00437 * np.asarray(f, dtype=float))
 
 

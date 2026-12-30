@@ -18,15 +18,14 @@ amplitude, and the result is ``so.ripple_sound``'s, normalized to RMS 1.
 
 from __future__ import annotations
 
-import base64
-import binascii
 import math
-import zlib
 from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
 import sonore as so
+
+from . import shared
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
@@ -71,23 +70,14 @@ def check(state: Mapping[str, Any]) -> None:
 def levels(state: Mapping[str, Any]) -> np.ndarray:
     """The painting as levels in dB, shape (rows, columns), rows from ``f_lo``
     up; silent cells are ``-inf``."""
-    try:
-        # at most one cell too many, so a small text cannot inflate to fill the memory
-        raw = zlib.decompressobj().decompress(base64.b64decode(state.get("levels", ""), validate=True), rows(state) * state["columns"] + 1)
-    except (binascii.Error, zlib.error, TypeError) as error:
-        raise ValueError(f"'levels' is not base64 of zlib-deflated bytes ({error})") from None
-    shape = (rows(state), state["columns"])
-    if len(raw) != shape[0] * shape[1]:
-        raise ValueError(f"'levels' holds {len(raw)} cells, not {shape[0]} rows x {shape[1]} columns")
-    below = np.frombuffer(raw, dtype=np.uint8).reshape(shape).astype(float)
+    below = shared.cuts(state, rows(state), state["columns"], state["floor_db"])  # whole dB below 0 dB
     return np.where(below >= -state["floor_db"], -np.inf, -below)
 
 
 def encode_levels(levels_db: np.ndarray, floor_db: float = -60) -> str:
     """``levels`` for a grid of dB (rows from ``f_lo`` up): whole dB below
     0 dB, the floor and below as silence."""
-    below = np.clip(np.round(-np.asarray(levels_db, dtype=float)), 0, -floor_db)
-    return base64.b64encode(zlib.compress(below.astype(np.uint8).tobytes(), 9)).decode()
+    return shared.encode_cuts(-np.asarray(levels_db, dtype=float), floor_db)
 
 
 def pattern(state: Mapping[str, Any]):

@@ -1,5 +1,5 @@
 // A box beside a slider for typing its value. The box shows the slider's
-// value in the box's own units (`toBox`, for example metres as centimetres)
+// value in the box's own units (`toBox`, for example meters as centimeters)
 // and a value typed in it moves the slider (`fromBox`), kept to the slider's
 // range, then fires the slider's input and change events, as a drag would.
 // `show()` puts the slider's value back in the box, for code that sets the

@@ -1,5 +1,5 @@
 // Pictures of a result (a spectrogram image and a waveform) on canvases, and
-// the pieces of a plot the tabs share: frames, ticks, labels, the playhead
+// the pieces of a plot the tabs share: borders, ticks, labels, the playhead
 // and the brush. A plot is a box on its canvas, in CSS pixels, from x0 to x1
 // across and from y0 (top) to y1 (bottom).
 

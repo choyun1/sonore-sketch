@@ -9,7 +9,7 @@
 //
 // No DOM here, so this file runs under `node --test`.
 
-import { simplify, valueAt } from "../draw_speech/model.js";
+import { round, simplify, valueAt } from "../draw_speech/model.js";
 import { SOURCES } from "../quilt_sound/model.js";
 
 export const FORMAT = 1;
@@ -27,9 +27,11 @@ const TAKEN_PITCH_TOLERANCE = 1 / 48; // octaves (a quarter of a semitone) a tak
 const TAKEN_SHARE_TOLERANCE = 0.02;
 const UNVOICE_MARGIN = 0.001; // s: an unvoiced stretch keeps the line's pitch up to this close to its ends
 
+// Glasberg & Moore's ERB-number in the paper's printed form, as
+// sonore_sketch.draw_voice.erb_number (whose docstring says why it is not
+// sonore's freq_to_erb): the filter's points are spaced on it.
 export const erbNumber = (f) => 21.4 * Math.log10(1 + 0.00437 * f);
 export const erbFrequency = (e) => (10 ** (e / 21.4) - 1) / 0.00437;
-const round = (value, digits) => Number(value.toFixed(digits));
 
 // The filter's frequencies, as sonore_sketch.draw_voice.points() makes them.
 export function points() {
@@ -47,23 +49,29 @@ export const VOWELS = [
   ["u", "oo (who'd)", [300, 870, 2240, 3400], [60, 90, 150, 250]],
 ];
 
-// A vowel's curve at the filter's frequencies: second-order resonances in
-// cascade and, above 200 Hz, a -6 dB per octave slope (source and
-// radiation), its peak at 0 dB and held at the axis's floor, to 0.1 dB.
+// A vowel-like spectrum's level in dB at `frequency` Hz: second-order
+// resonances in cascade at `formants` Hz with bandwidths `widths` Hz, and,
+// above 200 Hz, a -6 dB per octave slope (source and radiation). Draw a
+// voice's vowel curves and Draw harmonics' schwa both use it, so the two
+// tabs make one vowel the same way.
+export function vowelLevel(frequency, formants, widths) {
+  let level = -6 * Math.log2(Math.max(frequency, 200) / 200);
+  formants.forEach((center, k) => {
+    const sigma = Math.PI * widths[k];
+    const omega = 2 * Math.PI * center;
+    const angular = 2 * Math.PI * frequency;
+    // |p p*| / |(j angular - p)(j angular - p*)| for the pole p = -sigma + j omega
+    const gain = (sigma ** 2 + omega ** 2) / Math.hypot(sigma, angular - omega) / Math.hypot(sigma, angular + omega);
+    level += 20 * Math.log10(gain);
+  });
+  return level;
+}
+
+// A vowel's curve at the filter's frequencies (vowelLevel), its peak at 0 dB
+// and held at the axis's floor, to 0.1 dB.
 export function vowelCurve(id, f = points()) {
   const [, , formants, widths] = VOWELS.find(([name]) => name === id);
-  const db = f.map((frequency) => {
-    let level = -6 * Math.log2(Math.max(frequency, 200) / 200);
-    formants.forEach((centre, k) => {
-      const sigma = Math.PI * widths[k];
-      const omega = 2 * Math.PI * centre;
-      const w = 2 * Math.PI * frequency;
-      // |p p*| / |(jw - p)(jw - p*)| for the pole p = -sigma + j omega
-      const gain = (sigma ** 2 + omega ** 2) / Math.hypot(sigma, w - omega) / Math.hypot(sigma, w + omega);
-      level += 20 * Math.log10(gain);
-    });
-    return level;
-  });
+  const db = f.map((frequency) => vowelLevel(frequency, formants, widths));
   const peak = Math.max(...db);
   return db.map((level) => round(Math.max(DB_RANGE[0], level - peak), 1));
 }
@@ -193,7 +201,7 @@ export function removeMoment(section, i) {
   return { ...section, filter: { ...filter, moments: filter.moments.filter((_, k) => k !== i), db: filter.db.filter((_, k) => k !== i) } };
 }
 
-// Moment i moved to t, kept MIN_GAP from its neighbours and within [0, duration].
+// Moment i moved to t, kept MIN_GAP from its neighbors and within [0, duration].
 export function moveMoment(section, i, t, duration) {
   const { moments } = section.filter;
   const low = i ? moments[i - 1] + MIN_GAP : 0;

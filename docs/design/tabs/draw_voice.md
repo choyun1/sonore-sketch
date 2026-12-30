@@ -252,7 +252,7 @@ the browser at 30 s), without a slow note.
 
 *Decided (2026-10-28):* as recommended.
 
-**S9. Where it goes.** (a) Right after Draw speech, its neighbour in
+**S9. Where it goes.** (a) Right after Draw speech, its neighbor in
 subject; (b) last, after Match a texture.
 *Recommended:* (a). Tab id `draw_voice`, link `#tab=draw-a-voice`. Its
 sound is not offered as a source to other tabs in this step.
@@ -321,7 +321,7 @@ later change to S3 still opens old files.
   within a quarter of a semitone at the run's lowest pitch, and each
   unvoiced run becomes 0 at its first and last window. A line that would
   pass 2000 breakpoints is simplified more loosely, then its shortest
-  voiced or unvoiced runs merged into their neighbours. The breathiness is
+  voiced or unvoiced runs merged into their neighbors. The breathiness is
   taken from the voiced windows only (unvoiced ones are all noise when
   heard), within 0.02.
 - Copying the filter takes the measured window nearest the moment, read

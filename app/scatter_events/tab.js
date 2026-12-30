@@ -76,7 +76,7 @@ export function createScatterEventsTab(root, { commit }) {
         <canvas class="rate" aria-label="Events per second over time, from 1 to 1000 on a log axis; draw to change it"></canvas>
         <canvas class="stft" aria-label="The result's spectrogram"></canvas>
         <canvas class="mod-pooled" aria-label="The modulation spectrogram: modulation depth by rate over time, pooled over frequency bands; click to choose a moment"></canvas>
-        <canvas class="mod-frame" aria-label="Modulation depth by frequency band and rate at one moment"></canvas>
+        <canvas class="mod-moment" aria-label="Modulation depth by frequency band and rate at one moment"></canvas>
         <p class="hint">The modulation spectrogram (sonore's ModulationSpectrogram): how deeply the sound's envelope rises and falls at each rate, up to 64 times a second, over time. Every rate is measured over the same window, a third of the sound long and at most 1 s; the slowest rate shown holds two cycles in it (2 Hz from a 3 s sound on). Under the spectrogram, on the same time axis: pooled over frequency bands. Beside them: each band at one moment, which follows the sound as it plays; click the spectrogram or the pooled picture to choose the moment. Brighter is deeper, over the top 30 dB. The gray ends of the pooled picture cannot be measured: there the window runs off the sound, so near the ends the band picture shows the nearest moment that was. The dashed line is the rate you drew. Events that stand apart modulate deeply at many rates; regular ones (Regularity toward 64) put a peak on the dashed line, and fainter ones at its multiples; random ones (Regularity 1) put none there, since random timing spreads its modulation over every rate; many overlapping ones leave the shallow, even modulation of noise. It leaves out the fine structure, and rates above 64 Hz.</p>
       </div>
       <aside class="side">
@@ -99,7 +99,7 @@ export function createScatterEventsTab(root, { commit }) {
   const track = query("canvas.rate");
   const stft = query("canvas.stft");
   const pooled = query("canvas.mod-pooled");
-  const frame = query("canvas.mod-frame");
+  const momentCanvas = query("canvas.mod-moment");
   const ui = { event: query(".event"), tone: query(".tone"), toneField: query(".tone-field"), draw: query(".draw"), flat: query(".flat") };
   const fields = [...root.querySelectorAll(".knob")];
 
@@ -339,8 +339,8 @@ export function createScatterEventsTab(root, { commit }) {
 
   // The band x rate picture's axes run from its outer cells' edges to the other's.
   function framePlot(picture) {
-    const width = frame.clientWidth || 300;
-    const height = frame.clientHeight || 190;
+    const width = momentCanvas.clientWidth || 300;
+    const height = momentCanvas.clientHeight || 190;
     const [x0, x1, y0, y1] = [FRAME_MARGIN.left, width - FRAME_MARGIN.right, FRAME_MARGIN.top, height - FRAME_MARGIN.bottom];
     const [low, high] = outerEdges(picture?.rates ?? DEFAULT_RATES);
     const [fLow, fTop] = picture ? outerEdges(picture.bands) : [F_LOW, 7000];
@@ -364,8 +364,8 @@ export function createScatterEventsTab(root, { commit }) {
   }
 
   function renderFrame() {
-    const context = fitCanvasInCssPixels(frame);
-    const picture = sound?.modulationFrames;
+    const context = fitCanvasInCssPixels(momentCanvas);
+    const picture = sound?.modulationWindows;
     const plot = framePlot(picture);
     context.clearRect(0, 0, plot.width, plot.height);
     let at = shownTime();
@@ -379,7 +379,7 @@ export function createScatterEventsTab(root, { commit }) {
       const rowEdge = logEdges(centers, plot.fLow, plot.fTop);
       paintCells(context, plot, nRates, nBands, (column, row) => data[offset + row * nRates + column], [logEdges(rateCenters, plot.low, plot.high), rowEdge]);
     }
-    drawBorder(context, frame, plot);
+    drawBorder(context, momentCanvas, plot);
     drawValueTicks(context, plot, FREQUENCY_TICKS.filter((f) => f >= plot.fLow && f <= plot.fTop), plot.y, frequencyLabel, { gridColor: "rgba(255, 255, 255, 0.12)" });
     drawAxisName(context, plot, "Hz");
     context.textAlign = "center";
@@ -429,7 +429,7 @@ export function createScatterEventsTab(root, { commit }) {
     renderPooled();
     renderFrame();
   }
-  for (const canvas of [track, stft, pooled, frame]) new ResizeObserver(render).observe(canvas);
+  for (const canvas of [track, stft, pooled, momentCanvas]) new ResizeObserver(render).observe(canvas);
 
   return {
     id: "scatter_events",

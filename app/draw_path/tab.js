@@ -88,7 +88,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
   const track = query("canvas.elevation");
   const speedTrack = query("canvas.speed");
   const ui = { source: query(".source"), room: query(".room"), level: query(".level"), even: query(".even"), asDrawn: query(".as-drawn"), smoothing: query(".smoothing") };
-  // typed in centimetres
+  // typed in centimeters
   const smoothingBox = numberBox(ui.smoothing, { toBox: (width) => width * 100, fromBox: (cm) => cm / 100, digits: 0 });
   ui.smoothing.previousElementSibling.before(smoothingBox.box);
 

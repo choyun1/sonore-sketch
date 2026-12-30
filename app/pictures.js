@@ -30,7 +30,7 @@ function list(value) {
 }
 
 // The Scatter events tab's modulation spectrogram (sonore_sketch.scatter_events.modulation):
-// `frames`, the band x rate depth at each time window (window by window, band
+// `windows`, the band x rate depth at each time window (window by window, band
 // by band, rate by rate), or `pooled`, rate by time window (rate by rate),
 // 8-bit levels over the top rangeDb dB, 0 where a cell is not valid.
 export function modulationSpectrogramPicture(read, data) {

@@ -57,9 +57,9 @@ def resonances_db(f, formants, bandwidths, tilt_db_per_octave=-6.0, floor_db=-60
     would hold a drawn curve."""
     f = np.maximum(np.asarray(f, dtype=float), 1.0)
     db = tilt_db_per_octave * np.log2(f / 100.0)
-    for centre, width in zip(formants, bandwidths, strict=True):
+    for center, width in zip(formants, bandwidths, strict=True):
         s = 2j * np.pi * f
-        pole = -np.pi * width + 2j * np.pi * centre
+        pole = -np.pi * width + 2j * np.pi * center
         h = (pole * np.conj(pole)) / ((s - pole) * (s - np.conj(pole)))
         db += 20 * np.log10(np.abs(h))
     return np.maximum(db, db.max() + floor_db)
@@ -111,7 +111,7 @@ def draw_speech_sound():
     return draw_speech.synthesize(state)
 
 
-def analyse(sound, f_hi=500.0):
+def analyze(sound, f_hi=500.0):
     track = so.f0_track(sound, f_hi=f_hi)
     contour = (track.t, track.f0[0] if np.ndim(track.f0) > 1 else track.f0)
     env = so.pitch_adaptive_envelope(sound, contour)
@@ -196,7 +196,7 @@ def part_3():
 def part_4():
     print("\n== 4. points per drawn curve: kept envelope against the full one (dB, 100 Hz-7 kHz, voiced)")
     sound = sources.syllables(2.0, FS)
-    contour, env = analyse(sound)
+    contour, env = analyze(sound)
     voiced = contour[1] > 0
     keep = (env.f >= BAND[0]) & (env.f <= BAND[1])
     full = 10 * np.log10(np.maximum(env.data[0], 1e-30))[keep][:, voiced]
@@ -212,7 +212,7 @@ def part_4():
 def part_5():
     print("\n== 5. copy synthesis of the syllable train: F0 of the rebuilt sound")
     sound = sources.syllables(2.0, FS)
-    contour, env = analyse(sound)
+    contour, env = analyze(sound)
     ap = so.band_aperiodicity(sound, contour)
     rebuilt = so.source_filter_synthesize(contour, env, ap, duration=sound.duration, rng=1)
     again = so.f0_track(rebuilt)
