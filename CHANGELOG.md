@@ -16,6 +16,31 @@ fixture's history and the pull requests named.
 The page has no releases; entries are dated by the day the change was
 merged.
 
+## 2026-12-30: Draw path keeps recordings' high frequencies and lays elevation along the path
+
+- **Recordings opened from a file** that have sound above 8 kHz are now
+  kept at 32 kHz, so Draw path's height cues reach them (#151). A file
+  with nothing above 8 kHz (a share of its power below −60 dB) is decoded
+  at 16 kHz as before and every tab plays it as it did. For a file kept
+  at 32 kHz, the other tabs now hear a 16 kHz copy that Python makes with
+  `scipy.signal.resample_poly`, where they heard the browser's own 16 kHz
+  decode: in Chromium 159, on white noise at 44.1 kHz, it is +0.13 dB or
+  less below 4 kHz, +0.9 dB at 5 to 6 kHz, +3.0 dB at 6 to 7 kHz, and
+  +5.3 dB at 7 to 8 kHz, where Chromium's decode rolls off
+  (`tools/measure_recording_rate.py`). Saved files hold such a recording
+  at 32 kHz, about twice the size [estimate]. Microphone takes are
+  unchanged (#156).
+- **Draw path's elevation track** is laid along the path, as the speed
+  track is, so changing the speed no longer moves where on the path the
+  elevation changes, and changing the duration no longer stretches it
+  (#152). It is saved as `"elevation_along"`. A file or link saved with
+  `"elevation"` over time opens with the track converted: at every point
+  of the path the sound uses, within 1.5° of the old elevation plus 0.01°
+  of rounding (1.21° and 1.35° on the two paths tested). A rise drawn
+  during a pause in a path drawn without a speed track becomes a step,
+  and a path of no length keeps the track's first value. The
+  fingerprints did not move: their states hold an elevation of 0.
+
 ## 2026-12-30: Cho's answers to the design reviews' questions
 
 - **Erase modulation**, tones carrier: the tones now keep the source's

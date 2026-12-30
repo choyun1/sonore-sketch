@@ -11,7 +11,7 @@ request as this document. A speed track was proposed afterwards
 (2026-10-14, "A speed track" below); Cho chose W7 (a), along the path,
 and W8 stands at its recommendation. Built the same day.
 
-Open issues: #151 (W5) and #152 (W7). (#130 and #131 were fixed 2026-12-30.)
+Open issues: #156 (W9b). (#130 and #131 were fixed 2026-12-30; #151 and #152 were built 2026-12-30, W9 to W12.)
 
 This project is AI-assisted: the document and `tools/measure_draw_path.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -417,7 +417,8 @@ have energy above 8 kHz, but not for the syllable train (−140.9 dB re
 total above 8 kHz) or for a recording, which is decoded at the page's
 rate first (W-M4, note of this date). For those two sources 32 kHz adds
 render time and no elevation cue. Whether to decode a recording at 32 kHz
-for this tab is left for Cho (#151).
+for this tab is left for Cho (#151). (2026-12-30, later: answered under
+W9 and W9b.)
 
 **W6. Timing.** The stroke's own timing stretched to the page's duration,
 or a constant speed along the drawn shape. *Recommended:* the stroke's own
@@ -475,7 +476,8 @@ pass with elevation stepping to 60° at 0.5 s, the rise comes at azimuth
 the elevation track the sliding that counted against (b). Two options
 not weighed here: put elevation on the path's fraction too, or keep (b)
 but freeze the time-to-place mapping during a drag and recompute it on
-release. Not taken up; for Cho (#152).
+release. Not taken up; for Cho (#152). (2026-12-30, later: Cho chose to put
+elevation on the path's fraction too; built under W10 to W12.)
 
 **W8. The slowest speed.** With (a), a speed of zero would take forever,
 so the track has a floor, 1/20 of its top [estimate: slow enough to
@@ -542,6 +544,28 @@ taking the browser's 16 kHz decode, so their sound from a newly opened
 high-rate recording may differ slightly from today's; the build measures
 that difference and lists it in `CHANGELOG.md`. A file saved before
 keeps its 16 kHz recording and plays as it did.
+*Decided (2026-12-30):* (b), as recommended (Cho, "yes all as
+recommended").
+*What came of it (2026-12-30):* built in `decodeRecording` in
+`app/sources.js`. A browser does not say a file's own rate, so the page
+decodes the file at 32 kHz, measures the share of its power above the
+page's Nyquist frequency (`shareAbove`, a Kaiser-windowed sinc lowpass
+set 300 Hz above it), and keeps the 32 kHz decode only if that share is
+above −60 dB (`HIGH_SHARE_FLOOR`); otherwise it decodes the file at the
+page's rate, as before. So a file at 22.05 or 44.1 kHz is kept at 32 kHz,
+not at its own rate. `tools/measure_recording_rate.py`, in headless
+Chromium 159 (one run, 3 s files), found −67.6 dB above 8 kHz for white
+noise at 16 kHz and −68.3 dB for noise up to 7.8 kHz at 16 kHz, both kept
+at 16 kHz, and −4.1 dB for white noise at 44.1 and 48 kHz, kept at 32 kHz.
+Deciding took 0.43 s for 30 s at 44.1 kHz. The other tabs' copy of a file
+kept at 32 kHz, which Python now resamples to 16 kHz, differs from the
+browser's 16 kHz decode they took before by +0.13 dB or less below 4 kHz,
++0.9 dB at 5 to 6 kHz, +3.0 dB at 6 to 7 kHz, and +5.3 dB at 7 to 8 kHz
+(white noise at 44.1 kHz): Chromium's own 16 kHz decode rolls off above
+about 5 kHz, and `resample_poly` does not. This is more than the
+"slightly" estimated above; it is in `CHANGELOG.md`. Another browser
+resamples differently and was not measured. The size of a saved file
+was not measured; the estimate above stands.
 
 **W9b. A take from the microphone.** The recorder asks the browser to run
 the microphone at the page's rate (`new AudioContext({ sampleRate })` in
@@ -555,6 +579,9 @@ for speed, and the live pitch already falls behind above 16 kHz
 (streaming.md, L7), so it may not keep up [untested].
 *Recommended:* (a) now, with (b) as a ticket. (b) changes the live
 recording path that streaming.md measured, for one tab's cue.
+*Decided (2026-12-30):* (a), as recommended.
+*What came of it (2026-12-30):* microphone takes are unchanged; (b) is
+#156, and the README says that a take has no sound above 8 kHz.
 
 **W10. How the elevation track is stored.** Today it is `"elevation"`,
 a number of degrees or `[times, degrees]` over the page's time. A saved
@@ -576,6 +603,14 @@ version.
 With elevation along the path, changing the duration no longer moves
 it, so the code that stretches the elevation track when the duration
 changes (`stretchSection` in `app/draw_path/model.js`) goes away.
+*Decided (2026-12-30):* (b), as recommended.
+*What came of it (2026-12-30):* built as `"elevation_along"` in
+`src/sonore_sketch/draw_path.py` and `app/draw_path/model.js`; the page
+converts an old section in `upgrade` (`app/document.js`) and Python in
+`draw_path.upgrade`, which `trajectory` calls, so an old state is heard
+the same either way. `stretchSection` is gone, checked by "the elevation
+track stays where it is along the path when the duration changes" in
+`tests/js/draw_path.test.mjs`.
 
 **W11. Files and links saved with elevation in time.** They must keep
 opening (AGENTS.md). A number of degrees needs no conversion. For a
@@ -599,6 +634,20 @@ sound now jumps where it rose. A stroke of one point has a path of
 length 0, so its track becomes one number: the elevation at the start.
 The build counts how often this occurs in the examples and tests; it
 cannot know about files people saved.
+*Decided (2026-12-30):* (a), with the simplification, as recommended.
+*What came of it (2026-12-30):* built in `draw_path.upgrade` and the
+page's `upgradeSection`, which give the same track to 1e-4 of the path and
+0.01° (`test_the_page_converts_an_old_track_as_python_does`). On a 6 m
+pass with an old track over 2 s, with and without an uneven speed track,
+the converted track has 5 and 6 breakpoints and stays within 1.21° and
+1.35° of the old elevation at every point of the path; the test
+(`test_an_old_elevation_track_is_laid_along_the_path_and_heard_within_the_tolerance`)
+checks the bound, the 1.5° tolerance plus the rounding to 0.01°. A rise during
+a pause becomes one step at most 2e-4 of the path wide
+(`test_an_elevation_changed_during_a_pause_becomes_a_step`), and a path of
+length 0 takes the first value. None of the app's examples or fixtures
+holds an elevation track: they hold 0, which stays 0, and the
+fingerprints did not move.
 
 **W12. What the elevation track shows.** (a) The same horizontal axis
 as the speed track, distance along the path, with the playhead running
@@ -608,6 +657,13 @@ tracks, so the point under the pointer stays put while either is drawn.
 It follows that the elevation cannot change while the sound stands
 still (W11), which with the speed track's floor (W8) happens only with
 `"speed": null` and a pause in the drawing.
+*Decided (2026-12-30):* (a), as recommended.
+*What came of it (2026-12-30):* built in `app/draw_path/tab.js`: the
+elevation track is labeled in meters along the path, like the speed
+track, and the playhead runs on both at the same place;
+`test_the_elevation_stays_on_its_place_on_the_path_when_the_speed_changes`
+checks issue #152's case, where the rise stayed halfway along with and
+without the speed track that moved it to an azimuth of 53° before.
 
 **Adversarial review of W9 to W12 (2026-12-30).** A fresh Claude agent
 reviewed this section against the code it names, with only the

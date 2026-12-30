@@ -17,7 +17,7 @@ from sonore_sketch.page import handle
 
 def state(stroke, **changes):
     return {"draw_path": 1, "sonore": "0.11.0", "duration": 1.0, "fs": 16000, "source": "noise", "room": "dry",
-            "stroke": stroke, "elevation": 0, **changes}
+            "stroke": stroke, "elevation_along": 0, **changes}
 
 
 def straight(x0, y0, x1, y1, seconds=1.0, n=61):
@@ -113,15 +113,28 @@ def test_the_shape_smoothing_takes_out_the_hands_wobble_and_keeps_straight_ends(
 
 
 def test_the_elevation_track_lifts_the_path_on_its_sphere():
-    times, points = draw_path.trajectory(state([[0, 0.0, 2.0]], elevation=[[0, 1], [0, 90]]))
+    # a circle of 2 m around the head, rising from ear height to straight up along it
+    circle = [[i / 60, 2 * np.sin(np.pi * i / 60), 2 * np.cos(np.pi * i / 60)] for i in range(61)]
+    times, points = draw_path.trajectory(state(circle, smoothing=0, elevation_along=[[0, 1], [0, 90]]))
     distance = np.linalg.norm(points, axis=1)
-    assert np.allclose(distance, 2.0)
+    assert np.allclose(distance, 2.0, atol=0.01)
     assert points[0, 2] == pytest.approx(0, abs=1e-9)
-    assert points[-1, 2] == pytest.approx(2.0, abs=1e-6)  # straight up at the end
+    assert points[-1, 2] == pytest.approx(2.0, abs=0.01)  # straight up at the end
+
+
+def test_the_elevation_stays_on_its_place_on_the_path_when_the_speed_changes():
+    # issue #152: on a straight 6 m pass with the elevation stepping to 60 degrees
+    # halfway along, the rise stays halfway along whatever the speed track says
+    pass_ = state(straight(-3, 1, 3, 1), elevation_along=[[0, 0.5, 0.51, 1], [0, 0, 60, 60]])
+    for speed in (None, [[0, 0.5, 0.5, 1], [4, 4, 0.5, 0.5]]):
+        _, points = draw_path.trajectory({**pass_, "speed": speed})
+        _, elevation, _ = so.rect_to_hcc(*points.T)
+        rise = points[np.argmax(elevation > 30), 0]
+        assert abs(rise) < 0.1, rise  # x near 0 m, halfway along the 6 m
 
 
 def test_the_path_keeps_out_of_the_head_and_within_the_measured_elevations():
-    times, points = draw_path.trajectory(state([[0, 0.0, 0.01]], elevation=-80))
+    times, points = draw_path.trajectory(state([[0, 0.0, 0.01]], elevation_along=-80))
     _, elevation, _ = so.rect_to_hcc(*points.T)
     assert np.all(np.linalg.norm(points, axis=1) >= draw_path.MIN_DISTANCE - 1e-9)
     assert np.all(elevation >= -40 - 1e-9)
@@ -141,6 +154,8 @@ def test_handle_returns_both_ears():
     ({"source": "drums"}, "'source'"),
     ({"room": "hall"}, "'room'"),
     ({"elevation": [[0], [1, 2]]}, "'elevation'"),
+    ({"elevation_along": [[0], [1, 2]]}, "'elevation_along'"),
+    ({"elevation_along": [[0, 2], [1, 2]]}, "'elevation_along'"),
     ({"speed": [[0, 1], [1, 0]]}, "'speed'"),
     ({"speed": [[0, 2], [1, 1]]}, "'speed'"),
     ({"speed": 1}, "'speed'"),
@@ -157,7 +172,7 @@ def test_bad_states_are_refused(changes, message):
 def test_the_page_puts_the_path_in_time_as_python_does():
     # the dot and the marker follow app/draw_path/model.js's timeline, which must
     # match the path the sound takes
-    section = {"source": "noise", "room": "dry", "elevation": 0, "smoothing": 0.3,
+    section = {"source": "noise", "room": "dry", "elevation_along": 0, "smoothing": 0.3,
                "stroke": [[0.0, -2.0, 1.0], [0.8, -1.0, 1.5], [1.0, 2.0, 1.0]]}
     script = (
         'import { timeline, withSpeed } from "./app/draw_path/model.js";'
@@ -179,3 +194,74 @@ def test_the_lowest_elevation_renders_at_every_azimuth(x, y):
     # -40, and at these four azimuths sonore refused a gap in the directions
     sound = draw_path.synthesize(state([[0, x, y], [1.0, x, y]], elevation=-40))
     assert sound.n_channels == 2 and sound.rms > 0
+
+
+# --- states saved before 2026-12-30, with the elevation over the page's time (draw_path.md, W11)
+
+
+def old_elevation_at_the_path(old_state):
+    """The elevation the sound took at each of the path's points before
+    2026-12-30: the old track read at the points' page times."""
+    times, _ = draw_path.path_in_time({**old_state, "elevation_along": 0})
+    return draw_path.elevation_at(old_state["elevation"], times)
+
+
+def heard_elevation(any_state):
+    _, points = draw_path.trajectory(any_state)
+    return so.rect_to_hcc(*points.T)[1]
+
+
+UNEVEN = [[0, 0.3, 0.31, 1], [0.5, 0.5, 4, 4]]
+OLD_TRACK = [[0, 0.4, 1.1, 2], [0, 70, -20, 30]]
+
+
+@pytest.mark.parametrize("speed", [None, UNEVEN])
+def test_an_old_elevation_track_is_laid_along_the_path_and_heard_within_the_tolerance(speed):
+    old = {**state(straight(-3, 1, 3, 1.5, seconds=1.5), duration=2.0, speed=speed), "elevation": OLD_TRACK}
+    old.pop("elevation_along")
+    upgraded = draw_path.upgrade(old)
+    assert "elevation" not in upgraded and isinstance(upgraded["elevation_along"], list)
+    assert all(0 <= fraction <= 1 for fraction in upgraded["elevation_along"][0])
+    # the simplification lets it stray by 1.5 degrees, and rounding adds 0.005
+    assert np.max(np.abs(heard_elevation(upgraded) - old_elevation_at_the_path(old))) <= draw_path.ELEVATION_TOLERANCE + 0.01
+    assert np.allclose(heard_elevation(old), heard_elevation(upgraded))  # an old state is converted when heard
+
+
+def test_an_old_elevation_that_is_a_number_stays_a_number():
+    old = {**state(straight(-1, 1, 1, 1)), "elevation": 20}
+    old.pop("elevation_along")
+    assert draw_path.upgrade(old)["elevation_along"] == 20
+
+
+def test_an_elevation_changed_during_a_pause_becomes_a_step():
+    # held still at x = 0 from 0.5 to 1.5 s of drawing, rising from 0 to 60 degrees meanwhile
+    stroke = [[0.5 * i / 30, -1 + i / 30, 1] for i in range(31)] + [[1.5, 0, 1]] + [[1.5 + 0.5 * i / 30, i / 30, 1] for i in range(1, 31)]
+    old = {**state(stroke, duration=2.0, smoothing=0), "elevation": [[0, 0.7, 1.3, 2], [0, 0, 60, 60]]}
+    old.pop("elevation_along")
+    fractions, degrees = draw_path.upgrade(old)["elevation_along"]
+    rising = [index for index in range(1, len(degrees)) if degrees[index] - degrees[index - 1] > 30]
+    assert len(rising) == 1
+    width = fractions[rising[0]] - fractions[rising[0] - 1]
+    assert width <= 2 * draw_path.STEP_WIDTH and abs(fractions[rising[0]] - 0.5) < 0.02
+
+
+def test_an_old_track_on_a_path_of_no_length_becomes_its_first_value():
+    old = {**state([[0, 1.0, 1.0]]), "elevation": [[0, 1], [25, 60]]}
+    old.pop("elevation_along")
+    assert draw_path.upgrade(old)["elevation_along"] == 25
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node to run the page's model")
+@pytest.mark.parametrize("speed", [None, UNEVEN])
+def test_the_page_converts_an_old_track_as_python_does(speed):
+    section = {"source": "noise", "room": "dry", "smoothing": 0.15, "speed": speed, "elevation": OLD_TRACK,
+               "stroke": straight(-3, 1, 3, 1.5, seconds=1.5)}
+    script = (
+        'import { upgradeSection } from "./app/draw_path/model.js";'
+        f"console.log(JSON.stringify(upgradeSection({json.dumps(section)}, 2)));"
+    )
+    root = Path(__file__).resolve().parent.parent
+    page = json.loads(subprocess.run(["node", "--input-type=module", "-e", script], cwd=root, check=True, capture_output=True, text=True).stdout)
+    python = draw_path.upgrade({**state(section["stroke"], duration=2.0), **section})
+    assert np.allclose(page["elevation_along"][0], python["elevation_along"][0], atol=1e-4)
+    assert np.allclose(page["elevation_along"][1], python["elevation_along"][1], atol=0.011)

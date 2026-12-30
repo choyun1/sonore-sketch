@@ -417,7 +417,7 @@ def main() -> None:
             page.mouse.down()
             page.mouse.move(lift["x"] + lift["width"] / 2, lift["y"] + 12, steps=10)
             page.mouse.up()
-            elevation = page_document_in(page)["draw_path"]["elevation"]
+            elevation = page_document_in(page)["draw_path"]["elevation_along"]
             assert isinstance(elevation, list) and max(elevation[1]) > 45, elevation
             expect(status).to_contain_text("Made", timeout=120_000)
             # the speed track: a stroke across its second half makes that half fast

@@ -1,11 +1,11 @@
 """The Draw path tab's state, and the sound it describes.
 
 A path is a stroke drawn on a top view of the listener, and an elevation
-track over the same time (docs/design/tabs/draw_path.md)::
+track along the same path (docs/design/tabs/draw_path.md)::
 
     {"draw_path": 1, "sonore": "0.11.0", "duration": 3.0, "fs": 16000,
      "source": "noise", "room": "dry",
-     "stroke": [[t, x, y], ...], "elevation": 0 or [times, degrees],
+     "stroke": [[t, x, y], ...], "elevation_along": 0 or [fractions, degrees],
      "speed": null or [fractions, speeds], "smoothing": 0.15}
 
 ``stroke`` holds the pointer's positions as drawn: ``t`` in seconds from
@@ -20,7 +20,12 @@ path's length from its start (W7), scaled so the trip takes the duration,
 none slower than 1/20 of the fastest (W8). The top view gives each
 point its direction around the listener and its distance; the elevation
 track lifts it on the sphere of that distance, from -40 to 90 degrees, the
-measured range.
+measured range. The elevation track is laid out along the path, at
+fractions of its length as the speed track is, so that editing the speed
+does not move where on the path the elevation changes (issue #152;
+draw_path.md, W10 to W12). States saved before 2026-12-30 hold
+``"elevation"`` over the page's time instead, which :func:`upgrade`
+converts.
 
 The sound is rendered at 32 kHz whatever the page's rate (W5), since the
 cues that change most with elevation lie above the 8 kHz the page's 16 kHz
@@ -58,6 +63,9 @@ SMOOTHING = 0.03  # s, the Gaussian's standard deviation (draw_path.md, W3)
 SHAPE_SMOOTHING = 0.15  # m, the default width of a second Gaussian along the path, for the hand's wobble
 MAX_SHAPE_SMOOTHING = 0.5  # m, the widest the page offers
 SHAPE_STEP = 0.01  # m, the spacing the path is put on for it
+ELEVATION_TOLERANCE = 1.5  # degrees, how far a simplified elevation track may stray (the page's, app/draw_path/tab.js)
+FRACTION_DIGITS = 4  # decimals a fraction of the path is saved with, as the page saves breakpoint times
+STEP_WIDTH = 1e-4  # of the path: how wide a step is where an old track changed during a pause
 HRIR_FILE = Path(__file__).resolve().parent / "data" / "mit_kemar.npz"
 
 
@@ -92,15 +100,20 @@ def check(state: Mapping[str, Any]) -> None:
         )
         if not valid:
             raise ValueError("'speed' must be null or [fractions, speeds]: fractions of the path from 0 to 1, speeds above 0")
-    elevation = state.get("elevation", 0)
-    if number(elevation):
-        return
-    valid = (
-        isinstance(elevation, list) and len(elevation) == 2 and all(isinstance(part, list) for part in elevation)
-        and len(elevation[0]) == len(elevation[1]) > 0 and all(number(value) for part in elevation for value in part)
+    if "elevation" in state:  # saved before 2026-12-30, over the page's time
+        if not (number(state["elevation"]) or _is_track(state["elevation"])):
+            raise ValueError("'elevation' must be a number of degrees or [times, degrees]")
+    along = state.get("elevation_along", 0)
+    if not (number(along) or (_is_track(along) and all(0 <= fraction <= 1 for fraction in along[0]))):
+        raise ValueError("'elevation_along' must be a number of degrees or [fractions, degrees]: fractions of the path from 0 to 1")
+
+
+def _is_track(value: Any) -> bool:
+    """Whether ``value`` is ``[xs, values]``: two lists of numbers of one length, not empty."""
+    return (
+        isinstance(value, list) and len(value) == 2 and all(isinstance(part, list) for part in value)
+        and len(value[0]) == len(value[1]) > 0 and all(number(item) for part in value for item in part)
     )
-    if not valid:
-        raise ValueError("'elevation' must be a number of degrees or [times, degrees]")
 
 
 def smoothed(stroke: list[list[float]], shape: float = SHAPE_SMOOTHING) -> tuple[np.ndarray, np.ndarray]:
@@ -158,22 +171,115 @@ def speed_times(state: Mapping[str, Any], points: np.ndarray) -> np.ndarray | No
     return times / times[-1]
 
 
-def elevation_at(state: Mapping[str, Any], times: np.ndarray) -> np.ndarray:
-    """The elevation track at ``times`` (page time), linear between
-    breakpoints and held beyond them, kept within the measured range."""
-    elevation = state.get("elevation", 0)
-    if number(elevation):
-        values = np.full(len(times), float(elevation))
+def elevation_at(track: Any, x: np.ndarray) -> np.ndarray:
+    """An elevation ``track`` (a number of degrees, or ``[xs, degrees]``) at
+    ``x``, linear between breakpoints and held beyond them, kept within the
+    measured range. ``x`` is fractions of the path for ``"elevation_along"``,
+    and page times for the old ``"elevation"``."""
+    if number(track):
+        values = np.full(len(x), float(track))
     else:
-        values = np.interp(times, np.asarray(elevation[0], dtype=float), np.asarray(elevation[1], dtype=float))
+        values = np.interp(x, np.asarray(track[0], dtype=float), np.asarray(track[1], dtype=float))
     return np.clip(values, *ELEVATION_RANGE)
 
 
-def trajectory(state: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
-    """``(times, points)`` for ``so.move_sound``: the smoothed stroke stretched
-    to the page's duration, each point at its drawn direction and distance
-    (at least ``MIN_DISTANCE``), lifted to the elevation track's angle;
-    Cartesian, meters, x right, y ahead, z up."""
+def fractions_along(flat: np.ndarray) -> np.ndarray | None:
+    """Each point's distance along the path ``flat`` from its start, as a
+    fraction of the path's length; None for a path of length 0 (one point,
+    or points all at one place)."""
+    steps = np.hypot(*np.diff(flat, axis=0).T) if len(flat) > 1 else np.zeros(0)
+    if not steps.sum() > 0:
+        return None
+    return np.concatenate([[0.0], np.cumsum(steps)]) / steps.sum()
+
+
+def simplify(points: list[list[float]], tolerance: float) -> list[list[float]]:
+    """Ramer-Douglas-Peucker on ``[[x, value], ...]`` sorted by x: every
+    point more than ``tolerance`` from the chord between the kept points on
+    either side is kept. It does what the page's ``simplify``
+    (app/draw_speech/model.js) does, so that a track converted here and on
+    the page comes out the same."""
+    if len(points) <= 2:
+        return list(points)
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        first, last = stack.pop()
+        (first_x, first_value), (last_x, last_value) = points[first], points[last]
+        worst, deviation = -1, tolerance
+        for index in range(first + 1, last):
+            x, value = points[index]
+            chord = first_value if last_x == first_x else first_value + (last_value - first_value) * (x - first_x) / (last_x - first_x)
+            if abs(value - chord) > deviation:
+                worst, deviation = index, abs(value - chord)
+        if worst >= 0:
+            keep[worst] = True
+            stack += [(first, worst), (worst, last)]
+    return [point for point, kept in zip(points, keep, strict=True) if kept]
+
+
+def upgrade(state: Mapping[str, Any]) -> dict[str, Any]:
+    """``state`` with an elevation track over the page's time, as saved
+    before 2026-12-30, laid along the path instead (draw_path.md, W11).
+
+    The sound reads the elevation only at the smoothed path's points, so the
+    old track is read at each of them and put at that point's fraction of
+    the path, then simplified as a drawn elevation stroke is, to within
+    ``ELEVATION_TOLERANCE``. Two cases cannot be kept. Where the drawing
+    pauses (``"speed": null``), the sound stands still while time passes,
+    and an elevation that changed during the pause becomes a step
+    ``STEP_WIDTH`` of the path wide. A path of length 0 takes the old
+    track's first value. The page's ``upgradeSection``
+    (app/draw_path/model.js) does the same."""
+    if "elevation" not in state:
+        return dict(state)
+    upgraded = {key: value for key, value in state.items() if key != "elevation"}
+    old = state["elevation"]
+    if number(old):
+        upgraded["elevation_along"] = old
+        return upgraded
+    first = round(float(elevation_at(old, np.zeros(1))[0]), 2)
+    if not state.get("stroke"):
+        upgraded["elevation_along"] = first
+        return upgraded
+    times, flat = path_in_time(upgraded)
+    along = fractions_along(flat)
+    if along is None:
+        upgraded["elevation_along"] = first
+        return upgraded
+    values = elevation_at(old, times).tolist()
+    points: list[list[float]] = []
+    index = 0
+    while index < len(values):
+        # a run of points at one place: the value on reaching it, and after it
+        end = index
+        while end + 1 < len(values) and along[end + 1] == along[index]:
+            end += 1
+        fraction = float(along[index])
+        if not points or fraction > points[-1][0]:
+            points.append([fraction, values[index]])
+            if values[end] != values[index]:
+                points.append([fraction + STEP_WIDTH, values[end]])
+        index = end + 1
+    track = simplify([[min(1.0, fraction), value] for fraction, value in points], ELEVATION_TOLERANCE)
+    tidy: list[list[float]] = []
+    for fraction, value in track:
+        rounded = [round(fraction, FRACTION_DIGITS), round(value, 2)]
+        if tidy and tidy[-1][0] == rounded[0]:
+            tidy[-1] = rounded
+        else:
+            tidy.append(rounded)
+    if all(value == tidy[0][1] for _, value in tidy):
+        upgraded["elevation_along"] = tidy[0][1]
+    else:
+        upgraded["elevation_along"] = [[fraction for fraction, _ in tidy], [value for _, value in tidy]]
+    return upgraded
+
+
+def path_in_time(state: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
+    """``(times, flat)``: the smoothed stroke's points on the top view, in
+    meters, and the page times at which the sound passes them."""
     duration = float(state["duration"])
     stroke_times, flat = smoothed(state["stroke"], float(state.get("smoothing", SHAPE_SMOOTHING)))
     along = speed_times(state, flat)
@@ -187,9 +293,21 @@ def trajectory(state: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
         times = np.array([0.0, duration])
     if len(flat) < len(times):
         flat = np.repeat(flat, len(times), axis=0)
+    return times, flat
+
+
+def trajectory(state: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
+    """``(times, points)`` for ``so.move_sound``: the smoothed stroke stretched
+    to the page's duration, each point at its drawn direction and distance
+    (at least ``MIN_DISTANCE``), lifted to the elevation track's angle at its
+    fraction of the path; Cartesian, meters, x right, y ahead, z up."""
+    state = upgrade(state)
+    times, flat = path_in_time(state)
+    along = fractions_along(flat)
+    elevation = elevation_at(state.get("elevation_along", 0), np.zeros(len(flat)) if along is None else along)
     distance = np.maximum(np.hypot(flat[:, 0], flat[:, 1]), MIN_DISTANCE)
     azimuth = np.degrees(np.arctan2(flat[:, 0], flat[:, 1]))
-    points = np.column_stack(so.hcc_to_rect(100 * distance, elevation_at(state, times), azimuth))
+    points = np.column_stack(so.hcc_to_rect(100 * distance, elevation, azimuth))
     return times, points
 
 

@@ -7,8 +7,12 @@
 // duration (draw_path.md, W6), unless a speed track is drawn: `speed` is null (the
 // drawing's timing) or [fractions, speeds], relative speeds at fractions of
 // the path's length from its start (draw_path.md, W7), 1 being the average, which the
-// duration sets. The elevation is a track over the page's time, a number of
-// degrees or [times, degrees], from -40 to 90 (the measured range).
+// duration sets. The elevation is a track along the path too,
+// `elevation_along`: a number of degrees or [fractions, degrees], from -40 to
+// 90 (the measured range), so editing the speed does not move where on the
+// path the elevation changes (issue #152; draw_path.md, W10 to W12). Sections
+// saved before 2026-12-30 hold `elevation` over the page's time instead,
+// which upgradeSection converts.
 //
 // No DOM here, so this file runs under `node --test`.
 
@@ -35,6 +39,9 @@ export const SHAPE_SMOOTHING = 0.15; // m, the default (sonore_sketch.draw_path.
 export const MAX_SHAPE_SMOOTHING = 0.5; // m (sonore_sketch.draw_path.MAX_SHAPE_SMOOTHING)
 const SHAPE_STEP = 0.01; // m (sonore_sketch.draw_path.SHAPE_STEP)
 const SPEED_TOLERANCE = 0.08; // octaves, how far a simplified speed curve may stray
+export const ELEVATION_TOLERANCE = 1.5; // degrees, how far a simplified elevation track may stray (sonore_sketch.draw_path.ELEVATION_TOLERANCE)
+const FRACTION_DIGITS = 4; // decimals a fraction of the path is saved with (sonore_sketch.draw_path.FRACTION_DIGITS)
+const STEP_WIDTH = 1e-4; // of the path: a step where an old track changed during a pause (sonore_sketch.draw_path.STEP_WIDTH)
 
 // The starting path: a source passing in front from left to right, 1.2 m
 // ahead at its nearest, at an even pace over 2 s of drawing.
@@ -50,7 +57,7 @@ function startingStroke() {
 }
 
 export function defaultSection() {
-  return { source: "noise", room: "dry", stroke: startingStroke(), elevation: 0, speed: null, smoothing: SHAPE_SMOOTHING };
+  return { source: "noise", room: "dry", stroke: startingStroke(), elevation_along: 0, speed: null, smoothing: SHAPE_SMOOTHING };
 }
 
 // A point on the top view as kept in a stroke: time to the millisecond,
@@ -59,22 +66,81 @@ export function strokePoint(t, x, y) {
   return [Number(t.toFixed(3)), Number(x.toFixed(2)), Number(y.toFixed(2))];
 }
 
-// The elevation track's breakpoints, [[t, degrees], ...] over [0, duration].
-export function elevationPoints(section, duration) {
-  const { elevation = 0 } = section;
-  if (typeof elevation === "number") return [[0, elevation], [duration, elevation]];
-  return elevation[0].map((t, i) => [t, elevation[1][i]]);
+// The elevation track's breakpoints, [[fraction, degrees], ...] along the
+// path, from 0 to 1.
+export function elevationPoints(section) {
+  const { elevation_along: elevation = 0 } = section;
+  if (typeof elevation === "number") return [[0, elevation], [1, elevation]];
+  return elevation[0].map((fraction, i) => [fraction, elevation[1][i]]);
 }
+
+const clampElevation = (degrees) => Math.min(ELEVATION_RANGE[1], Math.max(ELEVATION_RANGE[0], degrees));
 
 export function withElevation(section, breakpoints) {
-  const clamped = breakpoints.map(([t, degrees]) => [t, Math.min(ELEVATION_RANGE[1], Math.max(ELEVATION_RANGE[0], degrees))]);
+  const clamped = breakpoints.map(([fraction, degrees]) => [Math.min(1, Math.max(0, fraction)), clampElevation(degrees)]);
   const tidy = tidyPoints(clamped);
-  if (tidy.every(([, degrees]) => degrees === tidy[0][1])) return { ...section, elevation: tidy[0][1] };
-  return { ...section, elevation: [tidy.map(([t]) => t), tidy.map(([, degrees]) => degrees)] };
+  if (tidy.every(([, degrees]) => degrees === tidy[0][1])) return { ...section, elevation_along: tidy[0][1] };
+  return { ...section, elevation_along: [tidy.map(([fraction]) => fraction), tidy.map(([, degrees]) => degrees)] };
 }
 
-export function elevationAt(section, duration, t) {
-  return valueAt(elevationPoints(section, duration), t);
+// The elevation at `fraction` of the path.
+export function elevationAt(section, fraction) {
+  return valueAt(elevationPoints(section), fraction);
+}
+
+// A section saved before 2026-12-30, whose `elevation` is over the page's
+// time, with the track laid along the path instead (draw_path.md, W11). The
+// sound reads the elevation only at the smoothed path's points, so the old
+// track is read at each of them and put at that point's fraction of the
+// path, then simplified as a drawn elevation stroke is, to within
+// ELEVATION_TOLERANCE. Two cases cannot be kept: where the drawing pauses
+// (no speed track), the sound stands still while time passes, so an
+// elevation that changed during the pause becomes a step STEP_WIDTH of the
+// path wide; and a path of length 0 takes the old track's first value.
+// sonore_sketch.draw_path.upgrade does the same.
+export function upgradeSection(section, duration) {
+  if (!section || !("elevation" in section)) return section;
+  const { elevation: old, ...upgraded } = section;
+  if (typeof old === "number") return { ...upgraded, elevation_along: old };
+  const oldPoints = Array.isArray(old) && Array.isArray(old[0]) && Array.isArray(old[1]) ? old[0].map((t, i) => [t, old[1][i]]) : null;
+  if (!oldPoints?.length || !oldPoints.flat().every(Number.isFinite)) return section; // check() says what is wrong
+  const oldAt = (t) => clampElevation(valueAtSorted(oldPoints, t));
+  const first = round2(oldAt(0));
+  const stroke = Array.isArray(upgraded.stroke) ? upgraded.stroke : [];
+  if (!stroke.length || !(pathLength(upgraded) > 0)) return { ...upgraded, elevation_along: first };
+  const { times, along } = timeline(upgraded, duration);
+  const points = [];
+  for (let index = 0; index < times.length; ) {
+    // a run of points at one place: the value on reaching it, and after it
+    let end = index;
+    while (end + 1 < times.length && along[end + 1] === along[index]) end++;
+    const fraction = along[index];
+    if (!points.length || fraction > points[points.length - 1][0]) {
+      points.push([fraction, oldAt(times[index])]);
+      const after = oldAt(times[end]);
+      if (after !== points[points.length - 1][1]) points.push([fraction + STEP_WIDTH, after]);
+    }
+    index = end + 1;
+  }
+  const track = simplify(points.map(([fraction, value]) => [Math.min(1, fraction), value]), ELEVATION_TOLERANCE);
+  const tidy = [];
+  for (const [fraction, value] of track) {
+    const rounded = [roundTo(fraction, FRACTION_DIGITS), round2(value)];
+    if (tidy.length && tidy[tidy.length - 1][0] === rounded[0]) tidy[tidy.length - 1] = rounded;
+    else tidy.push(rounded);
+  }
+  if (tidy.every(([, value]) => value === tidy[0][1])) return { ...upgraded, elevation_along: tidy[0][1] };
+  return { ...upgraded, elevation_along: [tidy.map(([fraction]) => fraction), tidy.map(([, value]) => value)] };
+}
+
+const roundTo = (value, digits) => Number(value.toFixed(digits));
+const round2 = (value) => roundTo(value, 2);
+
+// numpy's interp on breakpoints sorted by time, as the old track was read:
+// linear between them, held beyond the ends.
+function valueAtSorted(points, t) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0]);
+  return valueAt(sorted, t);
 }
 
 // --- the path in time ------------------------------------------------------------
@@ -287,15 +353,6 @@ export function pointAlong(path, fraction) {
   return [points[i - 1][0] + (points[i][0] - points[i - 1][0]) * part, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * part];
 }
 
-// The section after the page's duration changes: the elevation track's
-// times stretch with it, as every track does; the stroke's own times are
-// stretched to the duration when the sound is made, so they stay.
-export function stretchSection(section, from, to) {
-  if (typeof section.elevation === "number") return section;
-  const factor = to / from;
-  return withElevation(section, elevationPoints(section, from).map(([t, degrees]) => [t * factor, degrees]));
-}
-
 // Raise an Error saying what is wrong with a state from a file or a link;
 // sonore_sketch.draw_path.check checks the same.
 export function check(state) {
@@ -320,11 +377,16 @@ export function check(state) {
       speed[0].every((fraction) => fraction >= 0 && fraction <= 1) && speed[1].every((value) => value > 0);
     if (!valid) throw new Error("the path's speed must be null or [fractions, speeds]");
   }
-  const { elevation } = state;
-  if (typeof elevation === "number" && Number.isFinite(elevation)) return state;
-  const valid =
-    Array.isArray(elevation) && elevation.length === 2 && Array.isArray(elevation[0]) && Array.isArray(elevation[1]) &&
-    elevation[0].length === elevation[1].length && elevation[0].length > 0 && elevation.flat().every(Number.isFinite);
-  if (!valid) throw new Error("the path's elevation must be a number or [times, degrees]");
+  const isTrack = (value) =>
+    Array.isArray(value) && value.length === 2 && Array.isArray(value[0]) && Array.isArray(value[1]) &&
+    value[0].length === value[1].length && value[0].length > 0 && value.flat().every(Number.isFinite);
+  const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
+  if ("elevation" in state && !(isNumber(state.elevation) || isTrack(state.elevation))) {
+    throw new Error("the path's elevation must be a number or [times, degrees]");
+  }
+  const { elevation_along: along = 0 } = state;
+  if (!(isNumber(along) || (isTrack(along) && along[0].every((fraction) => fraction >= 0 && fraction <= 1)))) {
+    throw new Error("the path's elevation must be a number or [fractions, degrees], fractions of the path from 0 to 1");
+  }
   return state;
 }
