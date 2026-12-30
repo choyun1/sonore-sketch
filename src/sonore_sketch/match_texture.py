@@ -35,16 +35,16 @@ from .shared import number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-SOURCES = quilt_sound.SOURCES  # T2
+SOURCES = quilt_sound.SOURCES  # the same sounds as Quilt a sound, so any tab's texture can be matched (match_texture.md, T2)
 DRAWN = quilt_sound.DRAWN
-GROUPS = {  # T3: what each checkbox imposes, in sonore's class names
+GROUPS = {  # what each checkbox imposes, in sonore's class names (match_texture.md, T3)
     "marginals": ("env_mean", "env_var", "env_skew", "env_kurt"),
     "modulation": ("mod_power",),
     "correlations": ("env_corr", "c1", "c2"),
 }
 SPECTRUM = "subband_var"  # imposed whatever is kept
-BARS = (SPECTRUM, *(name for names in GROUPS.values() for name in names))  # T7, in the order the page draws them
-ITERATION_RANGE = (1, 30)  # T4
+BARS = (SPECTRUM, *(name for names in GROUPS.values() for name in names))  # one bar per class, in the order the page draws them (match_texture.md, T7)
+ITERATION_RANGE = (1, 30)  # a slider like Erase modulation's; 10 by default (match_texture.md, T4)
 SNR_RANGE = (-20.0, 60.0)  # dB: the bars' axis, and where a perfect or hopeless match is clipped
 
 

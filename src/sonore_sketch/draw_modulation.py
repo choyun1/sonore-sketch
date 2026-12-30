@@ -42,16 +42,16 @@ from .shared import number
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
 CARRIERS = ("tones", "harmonic", "noise")  # draw_modulation.md, B3, and Cho's harmonic complex
-MAX_BLOBS = 8  # B2
+MAX_BLOBS = 8  # few enough to place and tell apart by hand on the plane (draw_modulation.md, B2)
 BLOB_LEVELS = (-40.0, 0.0)  # dB, as the page's Level field allows
-MAX_ITERATIONS = 10  # B4
+MAX_ITERATIONS = 10  # each iteration adds an analysis and a synthesis, so the wait grows with it (draw_modulation.md, B4)
 ITEM_KEYS = ("rate", "density", "rate_width", "density_width", "level")
 MAX_BANDS = 5  # bands.md
-BAND_WIDTHS = (1 / 6, 4.0)  # octaves, K3
-BAND_LEVELS = (-40.0, 0.0)  # dB, K4
-BAND_SKIRT = 1 / 6  # octaves of raised-cosine edge on each side (K2)
-BAND_FLOOR_DB = -60.0  # what lies outside every band (K2)
-BAND_WINDOW_S = 0.02  # the STFT the bands are applied on (K1)
+BAND_WIDTHS = (1 / 6, 4.0)  # octaves, one width per band; a band whose width should change is split in two (bands.md, K3)
+BAND_LEVELS = (-40.0, 0.0)  # dB, one level per band, since formants differ in strength (bands.md, K4)
+BAND_SKIRT = 1 / 6  # octaves of raised-cosine edge on each side (bands.md, K2)
+BAND_FLOOR_DB = -60.0  # what lies outside every band (bands.md, K2)
+BAND_WINDOW_S = 0.02  # the STFT the bands are applied on (bands.md, K1)
 
 
 def check(state: Mapping[str, Any]) -> None:
@@ -144,7 +144,7 @@ def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray) -> np.ndarray:
 
 
 def band_limit(sound: so.Sound, bands: list) -> so.Sound:
-    """``sound`` through the bands' time-varying filter, RMS 1 (K1)."""
+    """``sound`` through the bands' time-varying filter, RMS 1 (bands.md, K1)."""
     stft = so.STFT(sound, win_dur=BAND_WINDOW_S)
     gain = band_gain(bands, stft.f, np.clip(stft.t, 0, sound.duration))
     out = (stft * so.Mask(gain.T[None, :, :], stft)).to_sound()
@@ -335,11 +335,11 @@ def measured_picture(spectrum: so.ModulationSpectrum) -> dict[str, Any]:
 
 
 # The drawing the tab starts from: one blob near the origin, slow and broad,
-# rate and density both positive (Cho, 2026-10-06; it was B9's two blobs).
+# rate and density both positive (Cho, 2026-10-06; it was draw_modulation.md's B9 two blobs).
 EXAMPLE_ITEMS = [
     {"rate": 2.0, "density": 0.5, "rate_width": 0.5, "density_width": 0.25, "level": 0.0},
 ]
-# B9's two blobs, which the measurements in tools/ and the design docs use.
+# draw_modulation.md's B9 two blobs, which the measurements in tools/ and the design docs use.
 B9_ITEMS = [
     {"rate": 4.0, "density": 0.0, "rate_width": 0.5, "density_width": 0.25, "level": 0.0},
     {"rate": 8.0, "density": 1.0, "rate_width": 0.5, "density_width": 0.25, "level": -3.0},

@@ -24,7 +24,7 @@ DOCUMENT = {
 
 
 def test_document_gives_the_same_samples_as_a_direct_call():
-    # The test D5 asks for: the page's sound is so.klatt_synthesize's.
+    # The test draw_speech.md, D5 asks for: the page's sound is so.klatt_synthesize's.
     direct = so.klatt_synthesize(
         0.6,
         16000,

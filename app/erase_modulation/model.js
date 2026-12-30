@@ -26,7 +26,7 @@ export const FLOOR_DB = -60;
 export const COARSE_BELOW_S = 2; // as on the Draw modulation tab: few rates below this
 
 // sonore_sketch.erase_modulation.EXAMPLE_LEVELS: the "keep rates below 4 Hz" preset the
-// tab starts from (E8); tests/test_erase_modulation.py and the JS tests check the two agree.
+// tab starts from (erase_modulation.md, E8); tests/test_erase_modulation.py and the JS tests check the two agree.
 export const EXAMPLE_LEVELS = "eNrtzzEBAAAIAyCDrX8uQ+zwEBqQdKaVYwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKPAgvrUaBM";
 
 export const DEFAULTS = {
@@ -50,7 +50,7 @@ export function columnRate(column) {
 
 export const rowDensity = (row) => (row + 0.5) * DENSITY_STEP;
 
-// --- presets (E6) ------------------------------------------------------------------
+// --- presets (erase_modulation.md, E6) ------------------------------------------------------------------
 
 const REMOVED = -FLOOR_DB;
 

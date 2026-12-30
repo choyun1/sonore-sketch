@@ -46,7 +46,7 @@ def test_the_phases_change_the_waveform_but_not_the_spectrum():
         spectra.append(harmonic_levels_db(sound, 200.0, 30))
         peaks.append(np.abs(sound.data).max())
     np.testing.assert_allclose(np.array(spectra) - spectra[0], 0, atol=0.01)
-    assert max(peaks) / min(peaks) > 3  # cosine is far peakier than Schroeder (Q4)
+    assert max(peaks) / min(peaks) > 3  # cosine is far peakier than Schroeder (draw_harmonics.md, Q4)
 
 
 def test_switching_one_harmonic_off_leaves_the_others_phases():
@@ -76,7 +76,7 @@ def test_every_harmonic_off_is_silence():
 
 
 def test_the_one_rms_never_clips():
-    # the peakiest sound the tab can make: every harmonic at 0 dB in cosine phase (Q5)
+    # the peakiest sound the tab can make: every harmonic at 0 dB in cosine phase (draw_harmonics.md, Q5)
     state = {**STATE, "f0": 100.0, "levels_db": [0.0] * draw_harmonics.MAX_HARMONICS}
     sound = draw_harmonics.synthesize(state)
     # the page plays the samples, whose steady part is at RMS 1, at PLAYBACK_RMS_DB

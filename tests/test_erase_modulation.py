@@ -46,14 +46,14 @@ def test_a_partial_cut_is_an_amplitude_gain():
 
 
 def test_keeping_slow_rates_removes_the_fast_ones():
-    # E-M3: removing every rate above 4 Hz leaves much less power at 6-40 Hz
+    # erase_modulation.md, E-M3: removing every rate above 4 Hz leaves much less power at 6-40 Hz
     state = {**STATE, "duration": 2.0, "iterations": 5}
     sound, spectrum = _run(state)
     assert band_power(spectrum, (6, 40)) - band_power(erase_modulation.analyze(sound, state), (6, 40)) > 8
 
 
 def test_doing_nothing_gives_the_source_back():
-    # E-M2: an unedited spectrum on the source's own fine structure rebuilds it
+    # erase_modulation.md, E-M2: an unedited spectrum on the source's own fine structure rebuilds it
     state = {**STATE, "iterations": 0, "levels": erase_modulation.encode(np.zeros((erase_modulation.ROWS, erase_modulation.COLUMNS)))}
     sound, _ = _run(state)
     original = sources.source(state)

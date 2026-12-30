@@ -4,8 +4,8 @@
 //
 // One stroke on the top view is one path: drawing again replaces it. The
 // stroke keeps the pointer's own timing, so how fast you draw is how fast
-// the sound moves (W6), until the speed track under it is drawn on: that
-// track runs along the path from its start to its end (W7), and the spot
+// the sound moves (draw_path.md, W6), until the speed track under it is drawn on: that
+// track runs along the path from its start to its end (draw_path.md, W7), and the spot
 // under the pointer is marked on the path. The elevation track is drawn
 // freehand over the page's time, like a track on the Draw speech tab. Both
 // tracks replace what a stroke passes over. Each has its own color, used

@@ -31,13 +31,13 @@ from .shared import number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-N_POINTS = 64  # the curve's points (R11)
-F_RANGE = (50.0, 8000.0)  # Hz, the first and last points (R3)
-RT60_RANGE = (0.1, 10.0)  # s, the curve's axis (R3)
-DRR_RANGE = (-20.0, 20.0)  # dB, the direct sound against the room's (R6)
+N_POINTS = 64  # the curve's points (draw_room.md, R11)
+F_RANGE = (50.0, 8000.0)  # Hz, the first and last points (draw_room.md, R3)
+RT60_RANGE = (0.1, 10.0)  # s, the curve's axis (draw_room.md, R3)
+DRR_RANGE = (-20.0, 20.0)  # dB, the direct sound against the room's (draw_room.md, R6)
 CLAP_AT = 0.05  # s: the clap, one click, comes this long after the start
-SOURCES = ("clap", *quilt_sound.SOURCES)  # R5
-CHANNELS = 2  # R7
+SOURCES = ("clap", *quilt_sound.SOURCES)  # a clap first, so the room can be heard alone, then Quilt a sound's list (draw_room.md, R5)
+CHANNELS = 2  # one independent tail per ear, played in stereo as Draw path is (draw_room.md, R7)
 
 
 def points() -> np.ndarray:
@@ -88,7 +88,7 @@ def room(state: Mapping[str, Any]) -> so.Sound:
 
 
 def measured(ir: so.Sound) -> dict[str, list]:
-    """The room's RT60 measured back from its tail (R9): ``so.measure_rt60``
+    """The room's RT60 measured back from its tail (draw_room.md, R9): ``so.measure_rt60``
     at its band centers (``f``), with ``None`` where a band never decays
     through the fit's range. The direct sound, the unit impulse ``synth_ir``
     puts at the start, is taken out first, as ``measure_rt60`` asks."""

@@ -686,7 +686,7 @@ def main() -> None:
             assert voice()["f0"] == [[0], [100]] and len(voice()["filter"]["moments"]) == 1
             expect(status).to_contain_text("Made", timeout=60_000)
             assert page.evaluate("[...document.querySelector('#tab-draw_voice canvas.stft').getContext('2d').getImageData(120, 80, 1, 1).data].some((v) => v > 0)")
-            # S6: the source and the filter taken from Draw speech's sound (the Source list's first choice here)
+            # Taking the source and copying the filter from Draw speech's sound (draw_voice.md, S6) (the Source list's first choice here)
             expect(page.locator("#tab-draw_voice .source")).to_have_value("draw_speech")
             page.click("#tab-draw_voice .take")
             expect(page.locator("#tab-draw_voice .measure-note")).to_contain_text("Took the pitch", timeout=120_000)
@@ -916,7 +916,7 @@ def main() -> None:
                     const s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); return s.size; }"""
             )
             assert measured > 100, f"the result's measured spectrum is not drawn ({measured} colors)"
-            # a hard cut clips envelopes, which a note says (E9)
+            # a hard cut clips envelopes, which a note says (erase_modulation.md, E9)
             expect(page.locator("#tab-erase_modulation .clip-note")).to_contain_text("% of the envelopes were clipped")
             print(f"Erase modulation: the source's spectrum ({colors} colors), the result's ({measured}) and the clipping note are shown")
             plane = page.locator("#tab-erase_modulation canvas.mask-plane").bounding_box()

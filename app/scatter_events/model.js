@@ -3,8 +3,8 @@
 //
 // One event (a chirp, a tone pip, a noise burst or an impact, with its own
 // knobs) copied at random times: the rate is a track over the page's time
-// in events per second, a number while flat (E3); three sliders set how
-// regular the timing is and how much each copy's level and pitch vary (E4);
+// in events per second, a number while flat (scatter_events.md, E3); three sliders set how
+// regular the timing is and how much each copy's level and pitch vary (scatter_events.md, E4);
 // the seed is the draw.
 //
 // No DOM here, so this file runs under `node --test`.
@@ -30,7 +30,7 @@ export const MAX_BREAKPOINTS = 2000; // sonore_sketch.scatter_events.MAX_BREAKPO
 // scale ("log" moves by equal ratios), the step its values keep, and which
 // events use it (null: every event), and for the tone pip, which tones. A
 // knob with `ends` shows what its two ends mean under the slider. The ranges
-// are the ones sonore_sketch.scatter_events.check takes (E2, E4).
+// are the ones sonore_sketch.scatter_events.check takes (scatter_events.md, E2, E4).
 export const KNOBS = [
   { name: "length", label: "Length", unit: "ms", factor: 1000, low: 0.01, high: 0.5, scale: "log", step: 0.001, events: ["chirp", "pip", "noise"], title: "How long each event lasts, under a Hann window" },
   { name: "f_low", label: "From", unit: "Hz", low: 50, high: 7500, scale: "log", step: 1, events: ["chirp"], title: "The chirp's starting frequency" },

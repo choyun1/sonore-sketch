@@ -2,7 +2,7 @@
 // Klatt speech they describe (docs/design/tabs/draw_speech.md).
 //
 // One panel per kind of track, all on the same time axis. The selected track
-// is the one that is edited (D10); clicking another track's line or its
+// is the one that is edited (draw_speech.md, D10); clicking another track's line or its
 // button selects it. Tools: Point (add or drag a breakpoint; double-click
 // removes one), Line (press at one end, release at the other) and Freehand
 // (a stroke, simplified to the fewest breakpoints within a tolerance).

@@ -7,7 +7,7 @@
 // waveform, on a fixed scale, so the phases' effect on its peak shows. The
 // Result box holds the result's spectrogram. The sound plays at one RMS
 // rather than at one peak, so changing the phases does not change how loud
-// it is (H6).
+// it is (draw_harmonics.md, H6).
 
 import {
   drawBorder,

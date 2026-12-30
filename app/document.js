@@ -171,7 +171,7 @@ export function tabState(page, tab) {
 }
 
 // The state a tab's sound is made from: its state, but on Draw a voice
-// without the source it takes its voice from, which is not heard (S6).
+// without the source it takes its voice from, which is not heard (draw_voice.md, S6).
 export function soundState(page, tab) {
   const state = tabState(page, tab);
   if (tab !== "draw_voice") return state;
@@ -180,7 +180,7 @@ export function soundState(page, tab) {
 }
 
 // What Draw a voice measures to take its source or copy its filter from a
-// sound (S6): its state with the source's own drawing or recording, as on
+// sound (draw_voice.md, S6): its state with the source's own drawing or recording, as on
 // Quilt a sound (sonore_sketch.draw_voice.measure_steps).
 export function measureState(page) {
   const state = { ...tabState(page, "draw_voice"), source: page.draw_voice.source ?? drawVoice.DEFAULT_SOURCE };
@@ -223,14 +223,14 @@ export function withTabState(page, tab, state) {
   throw new Error(`unknown tab ${tab}`);
 }
 
-// The document as a link holds it: without a recording (E1).
+// The document as a link holds it: without a recording (erase_modulation.md, E1).
 export function forLink(page) {
   const { recording: _recording, ...rest } = page;
   return rest;
 }
 
 // A recording opened in the page on `tab` (which takes it as its source),
-// which sets the duration to its own (up to the page's limit; F6),
+// which sets the duration to its own (up to the page's limit; erase_modulation.md, F6),
 // stretching what the other tabs have drawn.
 export function withRecording(page, recording, seconds, tab = "erase_modulation") {
   const duration = drawSpeech.clampDuration(Math.round(Math.min(MAX_RECORDING_S, seconds) * 1000) / 1000);

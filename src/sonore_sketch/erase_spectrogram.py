@@ -38,7 +38,7 @@ MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
 SOURCES = sources.SOURCES  # F2: the Erase modulation tab's
 ROWS, COLUMNS = 256, 256
 FLOOR_DB = -60.0  # a cut this deep removes the cell
-WINDOW_S = 0.032  # F5: only a long window lets a painted cut come out as painted (F-M2, F-M3)
+WINDOW_S = 0.032  # only a long window lets a cut in frequency come out as painted (erase_spectrogram.md, F5, F-M2, F-M3)
 PICTURE_FLOOR_DB = -80.0  # the pictures' range below the source's loudest cell
 
 

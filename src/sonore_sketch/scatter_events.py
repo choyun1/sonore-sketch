@@ -53,13 +53,13 @@ FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
 EVENTS = ("chirp", "pip", "noise", "impact")
 TONES = ("pure", "harmonic")  # the tone pip's
-RATE_RANGE = (1.0, 1000.0)  # events per second, the rate track's axis (E3)
-REGULARITY_RANGE = (1.0, 64.0)  # the gamma shape (E4)
-LEVEL_SD_MAX = 12.0  # dB (E4)
-PITCH_SD_MAX = 1200.0  # cents (E4; widened from 300 to 600, then 1200, by Cho, 2026-10-14 and 10-15)
-LENGTH_RANGE = (0.01, 0.5)  # s, the chirp's, tone pip's and noise burst's length (E2; up to 0.5 by Cho, 2026-10-15)
-DECAY_RANGE = (0.002, 0.05)  # s, the impact's time constant (E2)
-CUTOFF_RANGE = (300.0, 8000.0)  # Hz, the impact's lowpass (E2)
+RATE_RANGE = (1.0, 1000.0)  # events per second, the rate track's axis (scatter_events.md, E3)
+REGULARITY_RANGE = (1.0, 64.0)  # the gamma shape (scatter_events.md, E4)
+LEVEL_SD_MAX = 12.0  # dB (scatter_events.md, E4)
+PITCH_SD_MAX = 1200.0  # cents (scatter_events.md, E4; widened from 300 to 600, then 1200, by Cho, 2026-10-14 and 10-15)
+LENGTH_RANGE = (0.01, 0.5)  # s, the chirp's, tone pip's and noise burst's length (scatter_events.md, E2; up to 0.5 by Cho, 2026-10-15)
+DECAY_RANGE = (0.002, 0.05)  # s, the impact's time constant (scatter_events.md, E2)
+CUTOFF_RANGE = (300.0, 8000.0)  # Hz, the impact's lowpass (scatter_events.md, E2)
 IMPACT_DECAYS = 8  # the impact lasts this many time constants,
 IMPACT_MIN_LENGTH = 0.05  # and at least this long, in seconds
 FREQUENCY_RANGE = (50.0, 7500.0)  # Hz, the chirp's, tone pip's and noise burst's, under the page's 8 kHz
@@ -243,7 +243,7 @@ def rate_track(state: Mapping[str, Any]) -> float | tuple[np.ndarray, np.ndarray
 
 def train(one: so.Sound | Callable[[float], so.Sound], duration: float, rate: Any, *, regularity: float = 1.0,
           level_sd: float = 0.0, pitch_sd: float = 0.0, seed: int = 0) -> so.Sound:
-    """``one`` copied by ``so.event_train`` at ``rate`` events per second (E3,
+    """``one`` copied by ``so.event_train`` at ``rate`` events per second (scatter_events.md, E3,
     E4): a sound, or a function of the pitch ratio that makes each copy."""
     first = one(1.0) if callable(one) else one
     return so.event_train(

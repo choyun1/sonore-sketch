@@ -2,10 +2,10 @@
 // sonore_sketch.draw_room is the Python half).
 //
 // A room is its RT60 curve: how long it rings, in seconds, at each of
-// N_POINTS frequencies equally spaced on a log axis from 50 Hz to 8 kHz (R3,
+// N_POINTS frequencies equally spaced on a log axis from 50 Hz to 8 kHz (draw_room.md, R3,
 // R11), drawn freehand on a log RT60 axis. With it go the source heard in
-// the room (R5), the direct sound against the room's (R6) and the seed of
-// the room's noise (R10).
+// the room (draw_room.md, R5), the direct sound against the room's (draw_room.md, R6) and the seed of
+// the room's noise (draw_room.md, R10).
 //
 // No DOM here, so this file runs under `node --test`.
 
@@ -17,9 +17,9 @@ export const N_POINTS = 64;
 export const F_RANGE = [50, 8000]; // Hz, the first and last points
 export const RT60_RANGE = [0.1, 10]; // s, the curve's axis
 export const DRR_RANGE = [-20, 20]; // dB (sonore_sketch.draw_room.DRR_RANGE)
-export const START_RT60 = 1; // s, the room the tab opens on (R4)
+export const START_RT60 = 1; // s, the room the tab opens on (draw_room.md, R4)
 
-// A clap, then Quilt a sound's sources (R5): sounds made here, the tabs' sounds, a file.
+// A clap, then Quilt a sound's sources (draw_room.md, R5): sounds made here, the tabs' sounds, a file.
 export const LABELS = { clap: "A clap", ...QUILT_LABELS };
 export const SOURCES = Object.keys(LABELS);
 
@@ -68,7 +68,7 @@ export function realRoom(rt60, f = points()) {
   return f.map((frequency) => interpolate(frequency, FIT_F, atFit));
 }
 
-// The curve's median RT60: the number in the RT60 box (R4).
+// The curve's median RT60: the number in the RT60 box (draw_room.md, R4).
 export function median(curve) {
   const sorted = [...curve].sort((a, b) => a - b);
   const middle = sorted.length >> 1;
@@ -81,7 +81,7 @@ export function scaledTo(curve, rt60) {
   return curve.map((value) => clampRt60(value * factor));
 }
 
-// The rooms "Start from" draws (R4), each with its median at `rt60`: a real
+// The rooms "Start from" draws (draw_room.md, R4), each with its median at `rt60`: a real
 // room, the same RT60 everywhere, or a real room upside down (sonore's
 // "inverted": max + min - real, slow where real rooms are fast).
 export const STARTS = {

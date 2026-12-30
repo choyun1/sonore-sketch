@@ -36,14 +36,14 @@ from .shared import Step, number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-F0_RANGE = (50.0, 500.0)  # Hz, the pitch line's axis (S4); 0 is unvoiced
-DB_RANGE = (-60.0, 0.0)  # the filter's axis (S3)
-N_POINTS = 48  # points per curve, as the page draws them (S3, V3)
+F0_RANGE = (50.0, 500.0)  # Hz, the pitch line's axis (draw_voice.md, S4); 0 is unvoiced
+DB_RANGE = (-60.0, 0.0)  # the filter's axis (draw_voice.md, S3)
+N_POINTS = 48  # points per curve, as the page draws them (draw_voice.md, S3, V3)
 F_RANGE = (50.0, 8000.0)  # Hz, the page's points from the first to the last
 HOP = 0.005  # s, the synthesis grid (sonore's)
 MAX_BREAKPOINTS = 2000
 MAX_MOMENTS = 32
-SOURCES = quilt_sound.SOURCES  # S6: the sounds a voice can be taken from, as on Quilt a sound
+SOURCES = quilt_sound.SOURCES  # the sounds a voice can be taken from, the same list as Quilt a sound's (draw_voice.md, S6)
 
 
 def erb_number(f: Any) -> np.ndarray:
@@ -141,7 +141,7 @@ def parts(state: Mapping[str, Any]) -> tuple[tuple[np.ndarray, np.ndarray], so.S
     if len(moments) == 1:  # held either side, as between two moments with the same curve
         moments, power = np.array([moments[0], moments[0] + 1.0]), np.repeat(power, 2, axis=1)
     envelope = so.SpectralEnvelope(power[None], moments, np.asarray(curves["f"], dtype=float), fs=fs)
-    n_fft = int(2 ** np.ceil(np.log2(fs * 0.064)))  # 1024 at 16 kHz (V1)
+    n_fft = int(2 ** np.ceil(np.log2(fs * 0.064)))  # 1024 at 16 kHz (draw_voice.md, V1)
     t, share = (np.asarray(part, dtype=float) for part in state["breathiness"])
     shares = np.where(f0 > 0, np.clip(np.interp(times, t, share), 0, 1), 1.0)
     ratio = np.repeat(np.sqrt(shares)[None, None, :], n_fft // 2 + 1, axis=1)
@@ -167,7 +167,7 @@ def recorded_pitch(pitch: Mapping[str, list], duration: float) -> tuple[np.ndarr
 
 
 def measure_steps(state: Mapping[str, Any], pitch: Mapping[str, list] | None = None) -> Iterator[Step]:
-    """Measure the voice of ``state``'s source (S6), one step at a time
+    """Measure the voice of ``state``'s source (draw_voice.md, S6), one step at a time
     (``shared.Step``), for the page to take its source or copy its filter.
 
     The source is made as on Quilt a sound, at the page's duration and rate

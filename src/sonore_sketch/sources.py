@@ -18,11 +18,11 @@ import sonore as so
 from . import draw_speech
 from .shared import number
 
-SOURCES = ("syllables", "draw_speech", "file")  # E1, F2
+SOURCES = ("syllables", "draw_speech", "file")  # the Erase tabs' sources (erase_modulation.md, E1; erase_spectrogram.md, F2)
 
 
 def syllables(duration: float, fs: float) -> so.Sound:
-    """A Klatt syllable train (E1, a): one syllable every 0.22 s, each a
+    """A Klatt syllable train (erase_modulation.md, E1, a): one syllable every 0.22 s, each a
     voicing burst whose F1 and F2 move between two vowels, F0 falling from
     130 to 90 Hz (tools/measure_erase_modulation.py measured this source)."""
     starts = np.arange(0.0, max(duration - 0.15, 1e-9), 0.22)
@@ -71,7 +71,7 @@ def rain(duration: float, fs: float) -> so.Sound:
 
 
 def recording(state: Mapping[str, Any]) -> so.Sound:
-    """The recording opened in the page (E1, c), mono, at the page's rate,
+    """The recording opened in the page (erase_modulation.md, E1, c), mono, at the page's rate,
     cut or padded with silence to the page's duration."""
     opened = state.get("recording")
     if not isinstance(opened, Mapping) or not isinstance(opened.get("pcm16"), str):

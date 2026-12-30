@@ -102,7 +102,7 @@ test("a drawing goes into a link and comes back unchanged", () => {
   assert.deepEqual(stateFromHash(`#state=${encoded}`), doc);
   assert.equal(stateFromHash("#nothing"), null);
   // The default drawing ("sonore", with its consonants) is about a kilobyte:
-  // more than app.md D8's few hundred bytes, still a short link.
+  // more than the few hundred bytes of app.md, D8, still a short link.
   assert.ok(encoded.length < 1500, `link state is ${encoded.length} characters`);
 });
 

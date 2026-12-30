@@ -21,7 +21,7 @@ export const DEFAULTS = {
   f_lo: 100, f_hi: 6400, bands_per_octave: 12,
   carrier: "tones", f0: 100, iterations: 0, rms_depth: 0.2, seed: 1,
 };
-// A new blob's widths and level (B2).
+// A new blob's widths and level (draw_modulation.md, B2).
 export const NEW_BLOB = { rate_width: 0.5, density_width: 0.25, level: 0 };
 // sonore_sketch.draw_modulation.EXAMPLE_ITEMS: one blob near the origin, rate and
 // density both positive; tests/test_draw_modulation.py checks the two agree.
@@ -29,14 +29,14 @@ export const EXAMPLE_ITEMS = [
   { rate: 2, density: 0.5, rate_width: 0.5, density_width: 0.25, level: 0 },
 ];
 
-// The plane shown (B1): rate on a signed log axis from 1 to 64 Hz each side,
+// The plane shown (draw_modulation.md, B1): rate on a signed log axis from 1 to 64 Hz each side,
 // density linear from 0 to 6 cycles/octave.
 export const RATE_MIN = 1;
 export const RATE_MAX = 64;
 export const DENSITY_MAX = 6;
 export const WIDTH_MIN = 0.05;
 export const WIDTH_MAX = 3;
-export const COARSE_BELOW_S = 2; // B8: a note on this tab below this duration
+export const COARSE_BELOW_S = 2; // s: below this the rate grid is coarse under 8 Hz, so a note suggests a longer sound (draw_modulation.md, B8)
 
 // The example's one band: two octaves round 500 Hz (about 250-1000 Hz), so
 // the first sound is low and soft rather than spread up to 6.4 kHz.

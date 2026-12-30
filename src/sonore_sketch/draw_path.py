@@ -44,7 +44,7 @@ from .shared import number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-FS = 32000  # the tab's own rate (W5)
+FS = 32000  # the tab's own rate (draw_path.md, W5)
 SOURCES = ("noise", "syllables", "draw_speech", "file")
 ROOMS = ("dry", "room")
 ROOM_RT60 = 0.6  # s, a living room's (an estimate, as in sonore's moving-sound gallery)
@@ -52,9 +52,9 @@ HALF_WIDTH = 4.0  # m: the top view spans -4..4 m on both axes
 MIN_DISTANCE = 0.25  # m from the head's center; a path is kept at least this far out
 ELEVATION_RANGE = (-40.0, 90.0)  # degrees, the measured range
 MAX_POINTS = 20000  # a stroke of 30 s at 120 events a second is 3600
-SLOWEST = 1 / 20  # of the speed track's fastest (W8)
-STEP = 0.01  # s, the spacing the stroke is put on before smoothing (W3)
-SMOOTHING = 0.03  # s, the Gaussian's standard deviation (W3)
+SLOWEST = 1 / 20  # of the speed track's fastest (draw_path.md, W8)
+STEP = 0.01  # s, the spacing the stroke is put on before smoothing (draw_path.md, W3)
+SMOOTHING = 0.03  # s, the Gaussian's standard deviation (draw_path.md, W3)
 SHAPE_SMOOTHING = 0.15  # m, the default width of a second Gaussian along the path, for the hand's wobble
 MAX_SHAPE_SMOOTHING = 0.5  # m, the widest the page offers
 SHAPE_STEP = 0.01  # m, the spacing the path is put on for it
@@ -195,7 +195,7 @@ def trajectory(state: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
 
 @functools.cache
 def hrirs() -> so.HRIRSet:
-    """MIT KEMAR (W2), with the 1.4 m travel time its files leave out put back
+    """MIT KEMAR (draw_path.md, W2), with the 1.4 m travel time its files leave out put back
     in front of every IR (W4), so paths nearer than 1.4 m render."""
     with np.load(HRIR_FILE) as data:
         irs, positions, fs = data["irs"].astype(float), data["positions"].astype(float), float(data["fs"])

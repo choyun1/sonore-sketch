@@ -1,11 +1,11 @@
 // The Draw a voice tab's state (docs/design/tabs/draw_voice.md;
 // sonore_sketch.draw_voice is the Python half).
 //
-// The source and the filter of a voice, drawn separately (S2, S4): the
+// The source and the filter of a voice, drawn separately (draw_voice.md, S2, S4): the
 // pitch, a track in Hz with 0 where it is unvoiced, and the breathiness, the
 // share of the power that is noise; and the filter, a curve of level in dB
 // at each of a few moments, at N_POINTS frequencies equally spaced on the ERB
-// scale (S3), blended between moments by sonore. Times are in seconds (S11).
+// scale (draw_voice.md, S3), blended between moments by sonore. Times are in seconds (draw_voice.md, S11).
 //
 // No DOM here, so this file runs under `node --test`.
 
@@ -14,14 +14,14 @@ import { SOURCES } from "../quilt_sound/model.js";
 
 export const FORMAT = 1;
 export const F0_RANGE = [50, 500]; // Hz, the pitch line's axis; 0 is unvoiced (sonore_sketch.draw_voice.F0_RANGE)
-export const DB_RANGE = [-60, 0]; // the filter's axis (S3)
+export const DB_RANGE = [-60, 0]; // the filter's axis (draw_voice.md, S3)
 export const N_POINTS = 48;
 export const F_RANGE = [50, 8000]; // Hz, the first and last points
 export const MAX_BREAKPOINTS = 2000;
 export const MAX_MOMENTS = 32;
 export const MIN_GAP = 0.01; // s, how close two moments may be
-export const BREATHY_START = 0.001; // the starting share of noise (S5)
-export { SOURCES }; // S6: the sounds a voice is taken from, as on Quilt a sound (sonore_sketch.draw_voice.SOURCES)
+export const BREATHY_START = 0.001; // the starting share of noise (draw_voice.md, S5)
+export { SOURCES }; // the sounds a voice is taken from, the same list as Quilt a sound's (draw_voice.md, S6; sonore_sketch.draw_voice.SOURCES)
 export const DEFAULT_SOURCE = "draw_speech";
 const TAKEN_PITCH_TOLERANCE = 1 / 48; // octaves (a quarter of a semitone) a taken pitch line may stray from the measured one
 const TAKEN_SHARE_TOLERANCE = 0.02;
@@ -76,7 +76,7 @@ export function vowelCurve(id, f = points()) {
   return db.map((level) => round(Math.max(DB_RANGE[0], level - peak), 1));
 }
 
-// The starting voice (S5), for 2 s (app/document.js stretches it to the
+// The starting voice (draw_voice.md, S5), for 2 s (app/document.js stretches it to the
 // page's duration): ah, ee, oo at 10%, 50% and 90% of it, on a falling pitch
 // with a rise in the middle, barely breathy.
 export function defaultSection() {
@@ -308,7 +308,7 @@ export function drawPitch(breakpoints, stroke) {
   return [...kept.filter(([t]) => !edges.some(([e]) => Math.abs(e - t) < UNVOICE_MARGIN / 2)), ...edges, ...stroke].sort((x, y) => x[0] - y[0]);
 }
 
-// --- taken from a sound (S6) -----------------------------------------------------------
+// --- taken from a sound (draw_voice.md, S6) -----------------------------------------------------------
 //
 // A measured voice (sonore_sketch.draw_voice.measure_steps) holds, every 5 ms
 // (t): the pitch (f0, 0 where unvoiced), the share of noise (breathiness) and
