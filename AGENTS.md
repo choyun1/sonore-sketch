@@ -56,8 +56,8 @@ pass.
   `python tools/make_screenshots.py` if a tab's example looks different.
 - **No silent change in what people hear.** `tests/test_fingerprints.py`
   fails when a tab's sound moves; when the change is meant, rewrite the
-  fixture (`python tests/test_fingerprints.py`) and say why in the pull
-  request.
+  fixture (`python tests/test_fingerprints.py`), say why in the pull
+  request, and add an entry with the change's size to `CHANGELOG.md`.
 - **Old saved files and links keep opening,** including those with the
   pre-2026-10-20 ids the README lists.
 - **Writing:** American spelling, readable variable names (field-standard
