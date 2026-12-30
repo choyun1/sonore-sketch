@@ -20,7 +20,7 @@ Filter recording) is a source to edit, not a carrier here.
 Band-limiting the sound with drawn bands is designed in `bands.md`; the
 measured result (B7) is built with it, under the plane.
 
-Open issues: #113, #129, #139, #141.
+Open issues: #113, #139, #141. (#129 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_draw_modulation.py` were
 drafted by Claude (Claude Code), for Cho to review.

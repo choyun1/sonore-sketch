@@ -224,8 +224,12 @@ def drawn_contrast(sound, drawing):
 
 
 def test_with_bands_iterations_pull_the_sound_toward_the_blobs_and_the_bands_still_hold():
-    # tools/measure_loop.py, "within": a gliding band, tones, 3 s, gains 4.4 dB at 10
-    # iterations; the band still rejects 74 dB (static). Asked here: 2 dB at 5, and 40 dB.
+    # A gliding band, tones, 3 s: the drawn contrast is 22.6 dB at 0 iterations and
+    # 29.0 dB at 5 (2026-12-30, after the bands' gain was applied once instead of
+    # twice, issue #129). A static 1 kHz band rejects what is an octave or more away
+    # by 40.7 dB at 0 iterations and 39.3 dB at 5; the bands are applied once
+    # either way, so iterations must not lose more than a few dB of it.
+    # Asked here: 2 dB of contrast, and 35 dB of rejection.
     drawing = state(duration=3.0, bands=[band([(0, 500), (3, 4000)])])
     before = drawn_contrast(draw_modulation.synthesize(drawing), drawing)
     after = drawn_contrast(draw_modulation.synthesize(drawing | {"iterations": 5}), drawing)
@@ -233,7 +237,7 @@ def test_with_bands_iterations_pull_the_sound_toward_the_blobs_and_the_bands_sti
     sound = draw_modulation.synthesize(state(iterations=5, bands=[band([(0, 1000)])]))
     cfs, level = band_levels(sound)
     distance, power = np.abs(np.log2(cfs / 1000)), 10 ** (level / 10)
-    assert 10 * np.log10(power[distance <= 0.5].mean() / power[distance >= 1].mean()) > 40
+    assert 10 * np.log10(power[distance <= 0.5].mean() / power[distance >= 1].mean()) > 35
     assert sound.rms == pytest.approx(1)
 
 
