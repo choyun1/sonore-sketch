@@ -55,6 +55,20 @@ test("each room to start from has the RT60 asked for as its median", () => {
   assert.ok(inverted[mid] < inverted[0] && inverted[mid] < inverted[N_POINTS - 1]);
 });
 
+test("the inverted room is the real one upside down over the page's points, at any RT60", () => {
+  // issue #128: the page inverts over its own 50 Hz to 8 kHz points, not sonore's bands
+  for (const rt60 of [1, 3, 10]) {
+    const real = realRoom(rt60);
+    const [low, high] = [Math.min(...real), Math.max(...real)];
+    const expected = scaledTo(real.map((value) => high + low - value), rt60);
+    assert.deepEqual(startCurve("inverted", rt60), expected, `${rt60} s`);
+    const inverted = startCurve("inverted", rt60);
+    real.forEach((value, i) => {
+      if (i) assert.ok(Math.sign(value - real[i - 1]) * Math.sign(inverted[i] - inverted[i - 1]) <= 0, `${rt60} s, point ${i}`);
+    });
+  }
+});
+
 test("scaling keeps the shape and holds the curve on the axis", () => {
   const curve = startCurve("real", 1);
   const twice = scaledTo(curve, 2);

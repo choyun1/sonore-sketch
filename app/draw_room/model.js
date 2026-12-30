@@ -82,12 +82,15 @@ export function scaledTo(curve, rt60) {
 }
 
 // The rooms "Start from" draws (draw_room.md, R4), each with its median at `rt60`: a real
-// room, the same RT60 everywhere, or a real room upside down (sonore's
-// "inverted": max + min - real, slow where real rooms are fast).
+// room, the same RT60 everywhere, or a real room upside down (max + min - real
+// over the page's own points, 50 Hz to 8 kHz, slow where real rooms are fast).
+// sonore's "inverted" profile takes max and min over synth_ir's bands from
+// 20 Hz, so the two agree within about 1% only near 1 s (issue #128); the
+// page inverts what it shows.
 export const STARTS = {
   real: "A real room",
   flat: "Flat",
-  inverted: "A real room, inverted",
+  inverted: "A real room, inverted (over 50 Hz to 8 kHz)",
 };
 
 export function startCurve(kind, rt60) {

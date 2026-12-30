@@ -446,6 +446,10 @@ with `"sonore": "0.11.0"`.)
   (2026-12-30: the page takes max and min over its own 64 points rather
   than sonore's bands, so it matches sonore's inverted curve within about
   1% only near 1 s; see R4's second "What came of it" line and #128.)
+  (2026-12-30, later: #128. The page keeps inverting over its own 64
+  points, which is the curve it shows, and now says so in the Start from
+  list ("inverted (over 50 Hz to 8 kHz)") and in `model.js`;
+  `tests/js/draw_room.test.mjs` checks the inversion at 1, 3 and 10 s.)
 - The RT60 box is the median of the 64 points drawn (R4). Clear makes the
   curve flat at that median.
 - The clap (R5) is one click 50 ms in, so the result is the room's impulse
