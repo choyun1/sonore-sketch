@@ -177,10 +177,10 @@ def target(state: Mapping[str, Any]) -> so.ModulationSpectrum:
     )
 
 
-# A draw that misses the asked depth by this little is heard at the depth
-# that fits instead of refused (draw_modulation.md, B5): sonore names that depth
-# rounded, a whole-percent refusal is a real choice for the user, a hair's
-# breadth one is not (Cho hit "0.0% ... at most 0.2 fits" at 0.2).
+# A draw that misses the asked depth by 10% or less is heard at the depth that
+# fits instead of refused: a refusal offering 0.19 for 0.2 is not a choice worth
+# a click (Cho hit "at most 0.2 fits" at 0.2). It is an exception to showing the
+# depth that fits, which Cho kept on 2026-12-30 (draw_modulation.md, B5; #141).
 NEAR_MISS = 0.9
 
 

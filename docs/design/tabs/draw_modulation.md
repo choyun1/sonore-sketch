@@ -20,7 +20,7 @@ Filter recording) is a source to edit, not a carrier here.
 Band-limiting the sound with drawn bands is designed in `bands.md`; the
 measured result (B7) is built with it, under the plane.
 
-Open issues: #113, #141. (#129 and #139 were fixed 2026-12-30.)
+Open issues: #113. (#129 and #139 were fixed 2026-12-30; #141 was answered.)
 
 This project is AI-assisted: the document and `tools/measure_draw_modulation.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -407,6 +407,13 @@ margin is still sensible because sonore prints the depth to 3 significant
 figures, and rounding up could fail. The comment in
 `app/draw_modulation/tab.js` `failed()` repeats the wrong reason.
 
+*What came of it (2026-12-30, later):* Cho's answer to #141 ("all as
+recommended", in the project chat): keep `NEAR_MISS`. A depth that is
+missed by 10% or less is heard at the depth that fits without a message,
+as an exception to (a), because a refusal that offers 0.19 for 0.2 is
+not a choice worth a click. A bigger miss is still refused, with the
+depth that fits offered.
+
 **B6. Seed.**
 *Recommended:* a seed field and a "New draw" button that adds 1 to it, the
 seed saved with the page so a link plays the same sound. The modulation
@@ -504,7 +511,8 @@ Fixed in this document:
 - B3's harmonic contrast leaves out |rate| < 1 Hz, not rate 0 alone; with
   rate 0 alone it is 8–9 dB. Answered by B3's 2026-12-30 line.
 - B5's rejected silent lowering is partly built (`NEAR_MISS`). Answered by
-  B5's 2026-10-13 line; the question is #141.
+  B5's 2026-10-13 line; the question was #141, and Cho kept it (B5's
+  later 2026-12-30 line).
 - The 0.005 margin's stated reason is wrong; the depth that fits does not
   move with the depth asked. Answered by B5's 2026-12-30 line (the
   `tab.js` comment is corrected in the same pull request).
