@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { decodeLevels } from "../../app/draw_spectrogram/model.js";
 import { defaultPage, forLink, openDocument, stretchPage, tabState, upgrade, withRecording, withTabState } from "../../app/document.js";
 import { encodePcm16 } from "../../app/sources.js";
-import { BLANK_LEVELS, COLUMNS, FLOOR_DB, ROWS, WINDOW_S, blank, check, retime, rowFrequency, stretchSection } from "../../app/erase_spectrogram/model.js";
+import { BLANK_LEVELS, COLUMNS, FLOOR_DB, ROWS, WINDOW_S, WINDOWS, blank, check, defaultSection, retime, rowFrequency, stretchSection } from "../../app/erase_spectrogram/model.js";
 
 function python(code) {
   return execFileSync("python", ["-c", `import sys; sys.path.insert(0, "src")\nfrom sonore_sketch import erase_spectrogram\n${code}`], { encoding: "utf8" }).trim();
@@ -49,7 +49,7 @@ test("bad sections are refused", () => {
   const state = tabState(defaultPage(), "erase_spectrogram");
   assert.throws(() => check({ ...state, source: "radio" }), /source/);
   assert.throws(() => check({ ...state, rows: 128 }), /256 rows/);
-  assert.throws(() => check({ ...state, window: 0.005 }), /window/);
+  assert.throws(() => check({ ...state, window: 0.01 }), /window/);
   assert.throws(() => openDocument({ ...defaultPage(), erase_spectrogram: { ...state, columns: 3 } }), /256 columns/);
 });
 
@@ -69,4 +69,13 @@ test("erasures on a recording or syllables keep their seconds when the duration 
   const erased = (b, c) => b[c] === 60;
   assert.ok(erased(at6, 40) && !erased(at6, 70) && !erased(at6, 200)); // 0.95 s erased; 1.65 s and 4.7 s not
   assert.equal(retime(bytes, 3, 3), bytes);
+});
+
+test("the window is 32 ms by default, 5 ms is offered, and the two windows agree with Python", () => {
+  // Cho, 2026-12-30 (#144)
+  assert.equal(defaultSection().window, 0.032);
+  assert.deepEqual(WINDOWS.map(([seconds]) => seconds), JSON.parse(python("import json; print(json.dumps(list(erase_spectrogram.WINDOWS_S)))")));
+  const state = tabState(defaultPage(), "erase_spectrogram");
+  assert.ok(check({ ...state, window: 0.005 }));
+  assert.throws(() => check({ ...state, window: 0.01 }), /window/);
 });

@@ -14,7 +14,7 @@ Status: decided 2026-10-06. Cho accepted every recommendation (F2 (b),
 F4 (a), F5 (a)); F1, F3 and F6 were settled by the Edit modulation tab,
 which built recordings in PR #33. Built in one PR.
 
-Open issues: #136, #144. (#135 was fixed 2026-12-30.)
+Open issues: #136. (#135 was fixed and #144 answered and built 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_erase_spectrogram.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -371,6 +371,17 @@ not remove a moment shorter than about 30 ms (a click, a stop burst), and
 option (c) was not weighed on that ground. The script `tools/measure_erase_spectrogram.py`
 does not yet hold this measurement. Until (c) is reconsidered, erasing a
 moment shorter than about 30 ms is not supported.
+
+*What came of it (2026-12-30, later):* Cho chose (c), a choice of window
+with 32 ms kept as the default ("all as recommended", #144). A Window
+list offers "32 ms: sharp in frequency" and "5 ms: sharp in time"; the
+state's `window` is 0.032 or 0.005 (`WINDOWS_S`), files saved before keep
+0.032, and the pictures are drawn in the window chosen.
+`test_the_short_window_erases_a_moment_the_long_one_cannot` erases 2
+columns (15.6 ms) of 2 s of noise: the middle 4 ms is above −25 dB with
+32 ms and below −40 dB with 5 ms. The rows' half-bin offset, the other
+finding in #144, is not changed; it matters only for strokes about one
+row wide, well under the default brush.
 
 ## Order of work
 
