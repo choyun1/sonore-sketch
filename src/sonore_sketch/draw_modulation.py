@@ -127,17 +127,24 @@ def band_centers(points: list, t: np.ndarray) -> np.ndarray:
     return 2 ** np.interp(t, times, np.log2(centers))
 
 
-def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray) -> np.ndarray:
+def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray, bin_hz: float = 0.0) -> np.ndarray:
     """Amplitude gain of ``bands`` at times ``t`` and frequencies ``freqs``,
     shape ``(len(t), len(freqs))``: 1 times a band's level within half its
     width of its center, a raised-cosine skirt of ``BAND_SKIRT`` octaves,
-    ``BAND_FLOOR_DB`` outside, and the largest over the bands (K2, K5)."""
+    ``BAND_FLOOR_DB`` outside, and the largest over the bands (bands.md, K2, K5).
+
+    With ``bin_hz``, the spacing of the frequencies the gain is applied on,
+    a band's flat top reaches at least ``bin_hz / 2`` either side of its
+    center, so it holds a bin wherever it is. Without that, a 1/6-octave
+    band at 125 Hz fell between the STFT's 50 Hz bins and every bin got the
+    floor, leaving 9% of the sound's power in the band (issue #140)."""
     floor = 10 ** (BAND_FLOOR_DB / 20)
     octaves = np.log2(np.maximum(np.asarray(freqs, float), 1e-3))[None, :]
     gain = np.full((len(t), octaves.shape[1]), floor)
     for band in bands:
-        center = np.log2(band_centers(band["points"], np.asarray(t, float)))[:, None]
-        edge = np.clip((np.abs(octaves - center) - band["width"] / 2) / BAND_SKIRT, 0, 1)
+        centers = band_centers(band["points"], np.asarray(t, float))[:, None]
+        half = np.maximum(band["width"] / 2, np.log2(1 + bin_hz / 2 / centers))
+        edge = np.clip((np.abs(octaves - np.log2(centers)) - half) / BAND_SKIRT, 0, 1)
         peak = 10 ** (band.get("level", 0) / 20)
         gain = np.maximum(gain, floor + (peak - floor) * 0.5 * (1 + np.cos(np.pi * edge)))
     return gain
@@ -146,7 +153,7 @@ def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray) -> np.ndarray:
 def band_limit(sound: so.Sound, bands: list) -> so.Sound:
     """``sound`` through the bands' time-varying filter, RMS 1 (bands.md, K1)."""
     stft = so.STFT(sound, win_dur=BAND_WINDOW_S)
-    gain = band_gain(bands, stft.f, np.clip(stft.t, 0, sound.duration))
+    gain = band_gain(bands, stft.f, np.clip(stft.t, 0, sound.duration), bin_hz=float(stft.f[1] - stft.f[0]))
     out = (stft * so.Mask(gain.T[None, :, :], stft)).to_sound()
     out = so.Sound(out.mono().data[: sound.n_samples], sound.fs)
     return out.normalize() if out.rms > 0 else out
