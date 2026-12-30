@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { clearTab, defaultPage, openDocument, stretchPage, tabState } from "../../app/document.js";
 import {
-  MIN_DISTANCE, SPEED_RANGE, check, defaultSection, elevationAt, elevationPoints, pathLength, pointAlong, positionAt, speedPoints, stretchSection, timeline, withElevation, withSpeed,
+  MIN_DISTANCE, SPEED_RANGE, check, defaultSection, elevationAt, elevationPoints, pathLength, pointAlong, positionAt, speedPoints, timeline, upgradeSection, withElevation, withSpeed,
 } from "../../app/draw_path/model.js";
 
 test("the starting page has a path, and its state passes the check", () => {
@@ -53,28 +53,41 @@ test("the speed track is kept relative to the average, and starts as drawn", () 
   assert.ok(Math.abs(shaped[1][0] - 0.75) < 0.01); // about 1/2 (1/0.75 + 1/1.5) = 1
 });
 
-test("elevation is a number while flat, breakpoints otherwise, within the measured range", () => {
+test("elevation is a number while flat, breakpoints along the path otherwise, within the measured range", () => {
   const section = defaultSection();
-  assert.equal(withElevation(section, [[0, 10], [1, 10]]).elevation, 10);
-  const lifted = withElevation(section, [[0, 0], [1, 120], [2, -70]]);
-  assert.deepEqual(lifted.elevation, [[0, 1, 2], [0, 90, -40]]);
-  assert.equal(elevationAt(lifted, 2, 0.5), 45);
-  assert.deepEqual(elevationPoints(section, 3), [[0, 0], [3, 0]]);
+  assert.equal(withElevation(section, [[0, 10], [1, 10]]).elevation_along, 10);
+  const lifted = withElevation(section, [[0, 0], [0.5, 120], [1.2, -70]]);
+  assert.deepEqual(lifted.elevation_along, [[0, 0.5, 1], [0, 90, -40]]);
+  assert.equal(elevationAt(lifted, 0.25), 45);
+  assert.deepEqual(elevationPoints(section), [[0, 0], [1, 0]]);
 });
 
-test("the elevation track stretches with the duration; the stroke keeps its own times", () => {
+test("the elevation track stays where it is along the path when the duration changes", () => {
   const page = { ...defaultPage(), duration: 1, draw_path: withElevation(defaultSection(), [[0, 0], [1, 60]]) };
   const stretched = stretchPage(page, 3);
-  assert.deepEqual(stretched.draw_path.elevation, [[0, 3], [0, 60]]);
+  assert.deepEqual(stretched.draw_path.elevation_along, [[0, 1], [0, 60]]);
   assert.deepEqual(stretched.draw_path.stroke, page.draw_path.stroke);
-  const flat = defaultSection();
-  assert.equal(stretchSection(flat, 1, 3), flat); // flat: unchanged
+});
+
+test("a section saved with the elevation over time opens with it along the path", () => {
+  // a straight even pass drawn over 2 s, rising from 0 to 60 degrees over the first second
+  const stroke = Array.from({ length: 61 }, (_, i) => [Number(((2 * i) / 60).toFixed(3)), Number((-3 + i / 10).toFixed(2)), 1]);
+  const old = { ...defaultSection(), stroke, smoothing: 0 };
+  delete old.elevation_along;
+  const page = openDocument({ ...defaultPage("draw_path"), duration: 2, draw_path: { ...old, elevation: [[0, 1], [0, 60]] } });
+  assert.ok(!("elevation" in page.draw_path));
+  const [fractions, degrees] = page.draw_path.elevation_along;
+  assert.equal(degrees[0], 0);
+  assert.equal(degrees[degrees.length - 1], 60);
+  assert.ok(Math.abs(fractions[degrees.indexOf(60)] - 0.5) < 0.02); // reached halfway along, as at 1 s of 2
+  assert.equal(upgradeSection({ ...old, elevation: 15 }, 2).elevation_along, 15);
+  assert.equal(upgradeSection({ ...old, stroke: [[0, 1, 1]], elevation: [[0, 1], [25, 60]] }, 2).elevation_along, 25);
 });
 
 test("clear leaves no path and the elevation flat, and keeps the settings", async () => {
-  const page = { ...defaultPage(), draw_path: { ...defaultSection(), room: "room", elevation: [[0, 1], [0, 30]] } };
+  const page = { ...defaultPage(), draw_path: { ...defaultSection(), room: "room", elevation_along: [[0, 1], [0, 30]] } };
   const cleared = await clearTab(page, "draw_path");
-  assert.deepEqual(cleared.draw_path, { source: "noise", room: "room", stroke: [], elevation: 0, speed: null, smoothing: 0.15 });
+  assert.deepEqual(cleared.draw_path, { source: "noise", room: "room", stroke: [], elevation_along: 0, speed: null, smoothing: 0.15 });
 });
 
 test("bad states are refused", () => {
@@ -83,6 +96,8 @@ test("bad states are refused", () => {
   assert.throws(() => check({ ...good, stroke: [[0, 1, 1], [-1, 1, 1]] }), /must not go back/);
   assert.throws(() => check({ ...good, stroke: [[0, 1]] }), /\[t, x, y\]/);
   assert.throws(() => check({ ...good, elevation: [[0], [1, 2]] }), /elevation/);
+  assert.throws(() => check({ ...good, elevation_along: [[0], [1, 2]] }), /elevation/);
+  assert.throws(() => check({ ...good, elevation_along: [[0, 2], [1, 2]] }), /fractions/);
   assert.throws(() => check({ ...good, speed: [[0, 1], [1, 0]] }), /speed/);
   assert.throws(() => check({ ...good, speed: [[0, 2], [1, 1]] }), /speed/);
   assert.throws(() => check({ ...good, smoothing: 2 }), /smoothing/);

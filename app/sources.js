@@ -44,13 +44,22 @@ export function checkRecording(recording) {
   return recording;
 }
 
-// A sound file as mono samples at `fs` (the browser decodes and resamples
-// it), at most MAX_RECORDING_S long, and its own length in seconds.
-export async function decodeAudio(file, fs) {
+// The highest rate a recording is kept at: Draw path's, whose height cues
+// lie above the 8 kHz the page's 16 kHz reaches (draw_path.md, W9, issue #151).
+export const TOP_RECORDING_FS = 32000;
+// A file decoded at TOP_RECORDING_FS keeps that rate only if more than this
+// share of its power lies above the page's Nyquist frequency; below it, the
+// file is taken to have nothing up there, and is decoded at the page's rate
+// exactly as before, so the other tabs hear it as they did.
+export const HIGH_SHARE_FLOOR = 1e-6; // -60 dB (tools/measure_recording_rate.py)
+
+// A sound file's bytes as mono samples at `fs` (the browser decodes and
+// resamples them), at most MAX_RECORDING_S long, and its own length in seconds.
+async function decodeBuffer(buffer, fs) {
   const audioContext = new OfflineAudioContext(1, 1, fs);
   let audio;
   try {
-    audio = await audioContext.decodeAudioData(await file.arrayBuffer());
+    audio = await audioContext.decodeAudioData(buffer);
   } catch {
     throw new Error("the browser cannot decode it as audio");
   }
@@ -61,6 +70,55 @@ export async function decodeAudio(file, fs) {
     for (let i = 0; i < length; i++) samples[i] += channelSamples[i] / audio.numberOfChannels;
   }
   return { samples, seconds: audio.length / audio.sampleRate };
+}
+
+// A sound file as a recording to keep (draw_path.md, W9): at TOP_RECORDING_FS
+// if it has power above the page's Nyquist frequency, else at the page's
+// rate `fs`, as files were always decoded. {samples, seconds, fs}.
+export async function decodeRecording(file, fs) {
+  const buffer = await file.arrayBuffer();
+  if (fs >= TOP_RECORDING_FS) return { ...(await decodeBuffer(buffer, fs)), fs };
+  const high = await decodeBuffer(buffer.slice(0), TOP_RECORDING_FS);
+  if (shareAbove(high.samples, TOP_RECORDING_FS, fs / 2) > HIGH_SHARE_FLOOR) return { ...high, fs: TOP_RECORDING_FS };
+  return { ...(await decodeBuffer(buffer, fs)), fs };
+}
+
+// The share of `samples`' power above `cutoff` Hz: what a Kaiser-windowed
+// sinc lowpass (255 taps, beta 8, about 80 dB down outside its band) takes
+// out, set 300 Hz above `cutoff` so a sound that stops at `cutoff` is not
+// counted.
+export function shareAbove(samples, fs, cutoff) {
+  const taps = lowpassTaps(255, (cutoff + 300) / fs, 8);
+  const half = (taps.length - 1) / 2;
+  let total = 0;
+  let above = 0;
+  for (let n = half; n < samples.length - half; n++) {
+    let low = 0;
+    for (let k = 0; k < taps.length; k++) low += taps[k] * samples[n - half + k];
+    total += samples[n] ** 2;
+    above += (samples[n] - low) ** 2;
+  }
+  return total > 0 ? above / total : 0;
+}
+
+function lowpassTaps(count, cutoff, beta) {
+  const besselI0 = (x) => {
+    let sum = 1;
+    let term = 1;
+    for (let k = 1; k < 50; k++) {
+      term *= (x / (2 * k)) ** 2;
+      sum += term;
+    }
+    return sum;
+  };
+  const middle = (count - 1) / 2;
+  const taps = Array.from({ length: count }, (_, n) => {
+    const x = n - middle;
+    const sinc = x === 0 ? 2 * cutoff : Math.sin(2 * Math.PI * cutoff * x) / (Math.PI * x);
+    return sinc * (besselI0(beta * Math.sqrt(1 - (x / middle) ** 2)) / besselI0(beta));
+  });
+  const gain = taps.reduce((sum, tap) => sum + tap, 0);
+  return taps.map((tap) => tap / gain);
 }
 
 // --- the Source controls -----------------------------------------------------------
@@ -133,9 +191,9 @@ export function attachSourceControls(root, { state, commit, openRecording, hasRe
     audioFile.value = "";
     if (!file) return;
     try {
-      const { samples, seconds } = await decodeAudio(file, state().fs);
+      const { samples, seconds, fs } = await decodeRecording(file, state().fs);
       if (!samples.some((sample) => sample !== 0)) throw new Error("it is silent");
-      openRecording({ name: file.name, fs: state().fs, pcm16: encodePcm16(samples) }, seconds);
+      openRecording({ name: file.name, fs, pcm16: encodePcm16(samples) }, seconds);
       log?.info(`opened the recording ${file.name} (${seconds.toFixed(2)} s)`);
     } catch (error) {
       recordingNote.textContent = `Could not open ${file.name}: ${error.message}`;

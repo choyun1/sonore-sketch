@@ -65,7 +65,7 @@ different sound from it.
 | **[Erase spectrogram](https://choyun1.github.io/sonore-sketch/#tab=erase-spectrogram)** | erasures on a sound's spectrogram (a syllable train, the Draw speech tab's sound, or a recording) | what is left of the sound (sonore's least-squares STFT resynthesis) | built |
 | **[Draw modulation](https://choyun1.github.io/sonore-sketch/#tab=draw-modulation)** | blobs on a modulation spectrum (rate × density), and optional frequency bands | a sound with that modulation (sonore's `ModulationSpectrum.from_blobs`), confined to the bands | built |
 | **[Erase modulation](https://choyun1.github.io/sonore-sketch/#tab=erase-modulation)** | erasures on a sound's modulation spectrum (a syllable train, the Draw speech tab's sound, or a recording) | the sound with that modulation taken out (sonore's `ModulationSpectrum.with_gain`) | built |
-| **[Draw path](https://choyun1.github.io/sonore-sketch/#tab=draw-path)** | a path around the listener on a view from above, its speed along the path, and its elevation over time | the sound moving along it, one channel per ear, for headphones (sonore's `move_sound`, through the MIT KEMAR HRIRs; Gardner & Martin, 1995) | built |
+| **[Draw path](https://choyun1.github.io/sonore-sketch/#tab=draw-path)** | a path around the listener on a view from above, its speed along the path, and its elevation along the path | the sound moving along it, one channel per ear, for headphones (sonore's `move_sound`, through the MIT KEMAR HRIRs; Gardner & Martin, 1995) | built |
 | **[Draw a room](https://choyun1.github.io/sonore-sketch/#tab=draw-a-room)** | a room's RT60 (how long it rings) across frequency, from a real room, a flat one, or an inverted one, and how loud the direct sound is | a sound in that room, its tail in each ear on its own, and the RT60 measured back from the room made (sonore's `synth_ir`; Traer & McDermott, 2016) | built |
 | **[Scatter events](https://choyun1.github.io/sonore-sketch/#tab=scatter-events)** | the rate of one short event over time (a chirp, a tone pip, a noise burst, or an impact), with sliders for the timing's regularity and the spread of levels and pitches | the copies, from single events to a texture (sonore's `event_train`), and their modulation spectrogram, which follows the sound as it plays (sonore's `ModulationSpectrogram`; Atlas & Shamma, 2003) | built |
 | **[Quilt a sound](https://choyun1.github.io/sonore-sketch/#tab=quilt-a-sound)** | nothing: a sound (a syllable train, rain, a recording, or the sound of the Draw speech, Draw spectrogram, Draw modulation, or Scatter events tab), the segment length, and a seed | the sound's segments in a new order, each join chosen to change the sound as the sound itself changed (sonore's `quilt`; Overath et al., 2015) | built |
@@ -227,7 +227,8 @@ moves, stretched to the duration. Drag on the **speed** track below it to
 change how fast it goes along the path (the duration sets the average);
 **Even speed** makes it one speed from start to end, and **Speed as
 drawn** goes back to the speed you drew. Drag on the **elevation** track to
-raise or lower it over time, from −40° to 90°; **Elevation back to 0°**
+raise or lower it, from −40° to 90°. Like the speed track, it runs along the
+path, so a change of speed leaves each rise where it was; **Elevation back to 0°**
 puts the whole path at ear height. The **source** is noise, a syllable
 train, the Draw speech tab's sound, or a recording, and the **room** is dry
 or a room's reverberation. The head is MIT's KEMAR mannequin, measured at
@@ -514,7 +515,9 @@ without it: removing every rate above 4 Hz leaves 2.5 dB less power at
 2. Each point keeps its direction and distance around the listener (at
    least 25 cm from the head's center), and the elevation track lifts it
    on the sphere of that distance, from −40° to 90°, the range MIT
-   measured.
+   measured. The elevation track is laid out along the path, as the speed
+   track is (W12); a file saved before 2026-12-30, with the elevation over
+   time, has it converted when it opens (W11).
 3. sonore's `move_sound` renders the source along the path through the
    MIT KEMAR HRIRs (Gardner & Martin, 1995; `src/sonore_sketch/data/`):
    each ear hears the sound through its own smoothly changing delay and
@@ -526,7 +529,10 @@ without it: removing every rate above 4 Hz leaves 2.5 dB less power at
    and it stays put while the source moves.
 4. The sound is made at 32 kHz rather than the page's 16 kHz, since the
    cues that change most with elevation lie above 8 kHz (W-M4). It is
-   played and saved in stereo, both ears at one gain.
+   played and saved in stereo, both ears at one gain. For those cues to
+   reach a recording, the page keeps a file that has sound above 8 kHz at
+   32 kHz (W9); a recording made with the microphone is kept at the page's
+   16 kHz, so it has none.
 
 ### Draw a room
 

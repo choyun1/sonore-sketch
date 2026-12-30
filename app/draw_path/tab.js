@@ -6,19 +6,22 @@
 // stroke keeps the pointer's own timing, so how fast you draw is how fast
 // the sound moves (draw_path.md, W6), until the speed track under it is drawn on: that
 // track runs along the path from its start to its end (draw_path.md, W7), and the spot
-// under the pointer is marked on the path. The elevation track is drawn
-// freehand over the page's time, like a track on the Draw speech tab. Both
-// tracks replace what a stroke passes over. Each has its own color, used
+// under the pointer is marked on the path. The elevation track runs along
+// the path too, so editing the speed does not move where on the path the
+// elevation changes (issue #152; draw_path.md, W12); it is drawn freehand,
+// like a track on the Draw speech tab. Both tracks replace what a stroke
+// passes over. Each has its own color, used
 // wherever it shows: the path is blue, speed orange (its track, its axis
 // name and the ring it puts on the path), elevation green (its track, its
 // axis name and the angle by the moving dot); the playhead is red on all
 // three.
 
 import { numberBox } from "../numberbox.js";
-import { drawAxisName, drawBorder, drawPlayhead, drawTimeTicks, drawValueTicks, fitCanvasInCssPixels, pointerPosition } from "../plot.js";
+import { drawAxisName, drawBorder, drawPlayhead, drawValueTicks, fitCanvasInCssPixels, pointerPosition } from "../plot.js";
 import { extendStroke, replaceSpan, simplify } from "../draw_speech/model.js";
 import {
   ELEVATION_RANGE,
+  ELEVATION_TOLERANCE,
   HALF_WIDTH,
   MAX_POINTS,
   MAX_SHAPE_SMOOTHING,
@@ -45,7 +48,6 @@ const TRACK_MARGIN = { left: 52, right: 10, top: 8, bottom: 22 };
 const RINGS = [0.5, 1, 2, 3, 4]; // m
 const LABEL_ANGLE = Math.PI / 6; // where the rings are labeled, below the horizontal
 const ELEVATION_TICKS = [-40, 0, 45, 90];
-const ELEVATION_TOLERANCE = 1.5; // degrees, how far a simplified elevation stroke may stray
 const HEAD_RADIUS = 0.0875; // m, a KEMAR-sized head, drawn to scale
 const SPEED_TOLERANCE = 0.08; // octaves, how far a simplified speed stroke may stray
 const NICE_SPEEDS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]; // m/s
@@ -54,7 +56,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
   let state = null;
   let drawing = null; // the stroke being drawn on the top view, [[t, x, y], ...]
   let started = 0; // its first event's time stamp, ms
-  let lifting = null; // the elevation stroke being drawn, [[t, degrees], ...]
+  let lifting = null; // the elevation stroke being drawn, [[fraction, degrees], ...]
   let shaping = null; // the speed stroke being drawn, [[fraction, speed], ...]
   let hover = null; // the fraction of the path under the pointer on the speed track
   let path = null; // the path in page time (timeline), for the dot and the marker
@@ -65,7 +67,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
       <div class="draw-path-area">
         <canvas class="top-view" aria-label="The listener seen from above, nose up; draw where the sound goes"></canvas>
         <canvas class="speed" aria-label="Speed along the path, from its start to its end; the spot under the pointer is marked on the path"></canvas>
-        <canvas class="elevation" aria-label="Elevation over time, from 40 degrees below ear height to straight up"></canvas>
+        <canvas class="elevation" aria-label="Elevation along the path, from 40 degrees below ear height to straight up"></canvas>
       </div>
       <aside class="side">
         <fieldset><legend>Sound</legend>
@@ -79,7 +81,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
           <button type="button" class="as-drawn" title="Move as fast as you drew each part">Speed as drawn</button>
           <button type="button" class="level" title="Put the whole path back at ear height">Elevation back to 0°</button>
         </fieldset>
-        <p class="hint">Use headphones. Drag on the top view to draw where the sound goes. It moves at the speed you draw, stretched to the duration. Drag on the speed track below to change how fast it goes along the path; the duration sets the average. Drag on the elevation track to raise or lower it. Space plays.</p>
+        <p class="hint">Use headphones. Drag on the top view to draw where the sound goes. It moves at the speed you draw, stretched to the duration. Drag on the speed track below to change how fast it goes along the path; the duration sets the average. Drag on the elevation track to raise or lower the sound; like the speed track, it runs along the path. Space plays.</p>
         <p class="hint">The head is MIT's KEMAR mannequin, measured at 1.4 m (the dashed ring); nearer and farther, only level and delay change. Height may come through only weakly, because it is heard through the shape of your own ears and these are the mannequin's.</p>
       </aside>
     </div>`;
@@ -98,7 +100,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
     ui.source.value = state.source;
     ui.room.value = state.room;
     ui.source.querySelector('option[value="file"]').disabled = !hasRecording() && state.source !== "file";
-    ui.level.disabled = state.elevation === 0;
+    ui.level.disabled = state.elevation_along === 0;
     ui.asDrawn.disabled = !state.speed;
     ui.smoothing.value = state.smoothing ?? SHAPE_SMOOTHING;
     smoothingBox.show();
@@ -106,7 +108,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
   }
   ui.source.addEventListener("change", () => commit({ ...state, source: ui.source.value }));
   ui.room.addEventListener("change", () => commit({ ...state, room: ui.room.value }));
-  ui.level.addEventListener("click", () => commit({ ...state, elevation: 0 }));
+  ui.level.addEventListener("click", () => commit({ ...state, elevation_along: 0 }));
   ui.even.addEventListener("click", () => commit(withSpeed(state, [[0, 1], [1, 1]])));
   ui.asDrawn.addEventListener("click", () => commit({ ...state, speed: null }));
   // the path redraws as the slider moves; the sound is made when it is let go
@@ -264,7 +266,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
       context.beginPath();
       context.arc(px, py, 7, 0, 2 * Math.PI);
       context.fill();
-      const elevation = elevationAt(state, state.duration, playhead);
+      const elevation = elevationAt(state, positionAt(path, playhead).along);
       if (elevation) {
         context.fillStyle = style("--elevation", "#2f8545");
         context.font = "bold 12px system-ui, sans-serif";
@@ -338,13 +340,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
     });
     context.fillStyle = style("--speed", "#b8620f");
     drawAxisName(context, plot, "speed, m/s");
-    context.fillStyle = style("--muted", "#6b7280");
-    context.textAlign = "center";
-    context.textBaseline = "top";
-    for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
-      context.textAlign = fraction === 0 ? "left" : fraction === 1 ? "right" : "center";
-      context.fillText(`${(fraction * length).toFixed(1)} m`, plot.x(fraction), plot.y1 + 5);
-    }
+    drawDistanceTicks(context, plot);
     if (!state.stroke.length) return;
     const points = speedPoints(state);
     const shown = shaping ? replaceSpan(points, [...shaping].sort((a, b) => a[0] - b[0])) : points;
@@ -398,6 +394,18 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
   speedTrack.addEventListener("pointerup", finishShape);
   speedTrack.addEventListener("pointercancel", finishShape);
 
+  // Distance along the path under a track whose horizontal axis is the
+  // path, from its start to its end, in meters.
+  function drawDistanceTicks(context, plot) {
+    const length = pathLength(state);
+    context.fillStyle = style("--muted", "#6b7280");
+    context.textBaseline = "top";
+    for (const fraction of [0, 0.25, 0.5, 0.75, 1]) {
+      context.textAlign = fraction === 0 ? "left" : fraction === 1 ? "right" : "center";
+      context.fillText(`${(fraction * length).toFixed(1)} m`, plot.x(fraction), plot.y1 + 5);
+    }
+  }
+
   // --- the elevation track ------------------------------------------------------------
 
   function trackPlot() {
@@ -407,10 +415,10 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
     const [low, high] = ELEVATION_RANGE;
     return {
       width, height, x0, x1, y0, y1,
-      x: (t) => x0 + (t / state.duration) * (x1 - x0),
+      x: (fraction) => x0 + fraction * (x1 - x0),
       y: (degrees) => y1 - ((degrees - low) / (high - low)) * (y1 - y0),
       at: ([px, py]) => [
-        Math.min(state.duration, Math.max(0, ((px - x0) / (x1 - x0)) * state.duration)),
+        Math.min(1, Math.max(0, (px - x0) / (x1 - x0))),
         Math.min(high, Math.max(low, low + ((y1 - py) / (y1 - y0)) * (high - low))),
       ],
     };
@@ -425,17 +433,16 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
     drawValueTicks(context, plot, ELEVATION_TICKS, plot.y, (degrees) => `${degrees}°`, { gridColor: style("--grid", "#eeece6") });
     context.fillStyle = style("--elevation", "#2f8545");
     drawAxisName(context, plot, "elevation");
-    context.fillStyle = style("--muted", "#6b7280");
-    drawTimeTicks(context, plot, state.duration, 5);
-    const points = elevationPoints(state, state.duration);
+    drawDistanceTicks(context, plot);
+    const points = elevationPoints(state);
     const shown = lifting ? replaceSpan(points, [...lifting].sort((a, b) => a[0] - b[0])) : points;
     context.strokeStyle = style("--elevation", "#2f8545");
     context.lineWidth = 2;
     context.beginPath();
-    const ends = [[0, shown[0][1]], ...shown, [state.duration, shown[shown.length - 1][1]]];
-    ends.forEach(([t, degrees], i) => (i ? context.lineTo(plot.x(t), plot.y(degrees)) : context.moveTo(plot.x(t), plot.y(degrees))));
+    const ends = [[0, shown[0][1]], ...shown, [1, shown[shown.length - 1][1]]];
+    ends.forEach(([fraction, degrees], i) => (i ? context.lineTo(plot.x(fraction), plot.y(degrees)) : context.moveTo(plot.x(fraction), plot.y(degrees))));
     context.stroke();
-    if (playhead !== null) drawPlayhead(context, plot, plot.x(playhead), style("--error", "#d1495b"));
+    if (playhead !== null && path?.points.length) drawPlayhead(context, plot, plot.x(positionAt(path, playhead).along), style("--error", "#d1495b"));
   }
 
   const fromTrack = (event) => trackPlot().at(pointerPosition(track, event));
@@ -458,7 +465,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
     const span = simplify(lifting, ELEVATION_TOLERANCE);
     lifting = null;
     if (event.type === "pointercancel") return renderTrack();
-    commit(withElevation(state, replaceSpan(elevationPoints(state, state.duration), span)));
+    commit(withElevation(state, replaceSpan(elevationPoints(state), span)));
   }
   track.addEventListener("pointerup", finishLift);
   track.addEventListener("pointercancel", finishLift);

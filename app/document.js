@@ -12,7 +12,7 @@
 //    "draw_modulation": {"carrier": "tones", ..., "items": [{"rate": 4, ...}]},
 //    "erase_modulation": {"source": "syllables", ..., "levels": "..."},
 //    "erase_spectrogram": {"source": "syllables", ..., "levels": "..."},
-//    "draw_path": {"source": "noise", "room": "dry", "stroke": [[t, x, y], ...], "elevation": 0, "speed": null},
+//    "draw_path": {"source": "noise", "room": "dry", "stroke": [[t, x, y], ...], "elevation_along": 0, "speed": null},
 //    "draw_room": {"source": "syllables", "rt60": [1.05, ...], "drr_db": 0, "seed": 1},
 //    "scatter_events": {"event": "chirp", ..., "rate": 10, "regularity": 1, "seed": 0},
 //    "quilt_sound": {"source": "syllables", "segment": 0.06, "seed": 1},
@@ -131,7 +131,7 @@ export function upgrade(opened) {
     draw_modulation: opened.draw_modulation ?? drawModulation.defaultSection(),
     erase_modulation: opened.erase_modulation ?? eraseModulation.defaultSection(),
     erase_spectrogram: opened.erase_spectrogram ?? eraseSpectrogram.defaultSection(),
-    draw_path: opened.draw_path ?? drawPath.defaultSection(),
+    draw_path: opened.draw_path ? drawPath.upgradeSection(opened.draw_path, opened.duration) : drawPath.defaultSection(),
     scatter_events: scatterEvents.withDefaults(opened.scatter_events ?? {}),
     quilt_sound: opened.quilt_sound ?? quiltSound.defaultSection(),
     match_texture: matchTexture.withGroups(opened.match_texture ?? matchTexture.defaultSection()),
@@ -289,8 +289,8 @@ export function stretchPage(page, duration) {
   const state = drawSpeech.stretch(tabState(page, "draw_speech"), duration);
   const stretched = withTabState({ ...page, duration }, "draw_speech", state);
   const masked = page.erase_spectrogram ? { ...stretched, erase_spectrogram: eraseSpectrogram.stretchSection(page.erase_spectrogram, page.duration, duration) } : stretched;
-  const moved = page.draw_path ? { ...masked, draw_path: drawPath.stretchSection(page.draw_path, page.duration, duration) } : masked;
-  const scattered = page.scatter_events ? { ...moved, scatter_events: scatterEvents.stretchSection(page.scatter_events, page.duration, duration) } : moved;
+  // the Draw path tab's tracks are along the path, so the duration leaves them alone
+  const scattered = page.scatter_events ? { ...masked, scatter_events: scatterEvents.stretchSection(page.scatter_events, page.duration, duration) } : masked;
   const out = page.draw_voice ? { ...scattered, draw_voice: drawVoice.stretchSection(page.draw_voice, page.duration, duration) } : scattered;
   if (!page.draw_modulation?.bands?.length) return out;
   return { ...out, draw_modulation: { ...page.draw_modulation, bands: drawModulation.stretchBands(page.draw_modulation.bands, page.duration, duration) } };
@@ -323,7 +323,7 @@ export async function clearTab(page, tab) {
   if (tab === "draw_spectrogram") return { ...cleared, draw_spectrogram: { ...page.draw_spectrogram, levels: await drawSpectrogram.encodeLevels(drawSpectrogram.blank(page.draw_spectrogram)) } };
   if (tab === "draw_modulation") return { ...cleared, draw_modulation: { ...page.draw_modulation, items: [], bands: [] } };
   if (tab === "erase_modulation") return { ...cleared, erase_modulation: { ...page.erase_modulation, levels: await drawSpectrogram.encodeLevels(eraseModulation.blank()) } };
-  if (tab === "draw_path") return { ...cleared, draw_path: { ...page.draw_path, stroke: [], elevation: 0, speed: null } };
+  if (tab === "draw_path") return { ...cleared, draw_path: { ...drawPath.upgradeSection(page.draw_path, page.duration), stroke: [], elevation_along: 0, speed: null } };
   if (tab === "scatter_events") return { ...cleared, scatter_events: { ...page.scatter_events, rate: scatterEvents.DEFAULT_RATE } };
   if (tab === "quilt_sound" || tab === "match_texture") return cleared;
   if (tab === "draw_voice") return { ...cleared, draw_voice: drawVoice.clearedSection(page.draw_voice, page.duration) };
