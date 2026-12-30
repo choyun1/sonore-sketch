@@ -37,10 +37,10 @@ whole dB down to a 60 dB floor that means silence. The page stores the grid
 itself (deflated, then base64) in its saved files and links. Python reads
 the grid between cell centers bilinearly, as an amplitude, and hands it to
 sonore's `ripple_sound` on one of three carriers: tones, harmonics of F0
-(the default, at 50 Hz) or noise. The tab starts from "sonore" written by
+(the default, at 50 Hz), or noise. The tab starts from "sonore" written by
 hand on the harmonic carrier. Code: `src/sonore_sketch/draw_spectrogram.py`
 and `app/draw_spectrogram/`; tests: `tests/test_draw_spectrogram.py`,
-`tests/js/draw_spectrogram.test.mjs` and the Draw spectrogram part of
+`tests/js/draw_spectrogram.test.mjs`, and the Draw spectrogram part of
 `tools/check_page.py`.
 
 ## Terms
@@ -83,7 +83,7 @@ bands, a formant transition without a voice behind it.
 As in `draw_speech.md`, every number is tagged **[measure]** (printed by
 `tools/measure_paint_grid.py`, which runs sonore 0.5.0 natively at 16 kHz on
 a 4-core Linux cloud container, so it is not an independent check),
-**[read]** (read from sonore's source, file named) or **[estimate]** (basis
+**[read]** (read from sonore's source, file named), or **[estimate]** (basis
 given).
 
 (2026-12-30: the pin is now `sonore>=0.11,<0.12` (`pyproject.toml`). At
@@ -122,8 +122,7 @@ carrier="tones", ...)` already does the synthesis [read:
 
 ## Measurements
 
-**P-M1. Speed is fine behind Play, and fast enough to play after each stroke
-up to a few seconds.** [measure] A 72 × 256 grid with a dozen soft strokes,
+**P-M1. Synthesis times, natively, up to 10 s.** [measure] A 72 × 256 grid with a dozen soft strokes,
 16 kHz, 100–6400 Hz, first call (cold) and median of the next three (warm):
 
 | Carrier | 1 s cold | 1 s warm | 3 s cold | 3 s warm | 10 s cold | 10 s warm |
@@ -152,7 +151,7 @@ harmonic example alone with Pyodide 314.0.7 and sonore 0.7.0: 1.4 s at 10 s
 and 4.8 s at 30 s. Tones and noise from 10 to 30 s in the browser are not
 measured.)
 
-**P-M2. What you paint is what you get, in level.** [measure] A flat field at
+**P-M2. The level of a painted hole in the result.** [measure] A flat field at
 0 dB with a hole one octave wide (400–800 Hz) and 0.4 s long; the hole's
 level in the result, against the same band outside it:
 
@@ -183,7 +182,7 @@ cell is exactly silent because sonore's envelope is 0 there, which
 multiplies the tones, harmonics, or noise bands by 0 [read:
 `sonore/sources/ripples.py`].)
 
-**P-M3. A painting fits in a link, but not a short one.** [measure] The grid
+**P-M3. The length of a painting in a link.** [measure] The grid
 quantized to whole dB (one byte per cell, 60 levels), deflated and
 base64url-encoded: 56 characters blank, 4758 for a dozen soft strokes, and
 18 434 for the worst case (random cells). Browsers take links far longer
@@ -373,13 +372,13 @@ seed can be about 5 dB off in the bottom octave; see the 2026-12-30 note
 under P-M2.
 
 **P4. Carriers offered.**
-*Recommended:* tones (default), harmonic (with an F0 field) and noise.
+*Recommended:* tones (default), harmonic (with an F0 field), and noise.
 Low-noise and a recording as carrier wait for the Mask tab, which brings
 recordings in. Each carrier makes the same painting sound different in an
 instructive way (`../app.md`, "Why") [untested].
 
 *Decided (2026-10-05):* as recommended.
-*What came of it (2026-10-06):* built with tones, harmonic (with an F0 field) and
+*What came of it (2026-10-06):* built with tones, harmonic (with an F0 field), and
 noise (`CARRIERS` in `draw_spectrogram.py` and `model.js`; the test that
 every carrier gives the same samples twice). The default became the
 harmonic carrier at 50 Hz with P7's 2026-10-11 example, not tones.
@@ -392,7 +391,7 @@ smudge tool, copying a region, painting with the level under the pointer
 rising with pressure. Each is easy to add once the grid exists.
 
 *Decided (2026-10-05):* as recommended.
-*What came of it (2026-10-06):* built with size, softness, level and paint, or erase
+*What came of it (2026-10-06):* built with size, softness, level, and paint or erase
 (right-drag erases too), painting toward the level; none of the tools
 listed as not proposed was added. The JavaScript tests check that a brush is
 full inside and fades over its rim, and that a stroke paints each cell once,
@@ -468,7 +467,7 @@ is 72 × 256, as P-M1 says.)
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is still
 Claude checking Claude, and it does not replace a review by Cho.
 
@@ -503,9 +502,9 @@ Filed as issues:
 - The docstring of `tools/measure_paint_grid.py` says the grid is 256 × 60;
   it is 72 × 256. Corrected in the same pull request as this section.
 
-Not taken up: none.
+The headings of P-M1,
 
-## References
+P-M2, and P-M3 were reworded on 2026-12-30 to say what each measures; they read "Speed is fine behind Play, and fast enough to play after each stroke up to a few seconds", "What you paint is what you get, in level", and "A painting fits in a link, but not a short one". Not taken up: none. ## References
 
 - sonore: `src/sonore/sources/ripples.py` (`ripple_sound`, `render`).
 - `../app.md` (D7, D8, D10; "Duration"; "Drawing primitives"; M2).

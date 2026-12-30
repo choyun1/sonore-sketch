@@ -479,7 +479,7 @@ saved drawings.
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude, and it does not replace review by Cho.
 

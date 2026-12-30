@@ -27,7 +27,7 @@ reader hear that directly: Draw speech draws a Klatt synthesizer's
 resonances, not a free filter.
 
 What was built: a tab where the reader draws a pitch line, a breathiness
-line and a filter curve (48 points over 50 Hz to 8 kHz) at a few moments,
+line, and a filter curve (48 points over 50 Hz to 8 kHz) at a few moments,
 and sonore's `source_filter_synthesize` makes the voice. The reader can
 also take the pitch and breathiness from another sound, or copy its
 filter at one moment. Taking the source gives back the pitch and, since
@@ -57,16 +57,15 @@ filter at one moment. Taking the source gives back the pitch and, since
 
 The source-filter theory of speech (Fant, 1960) says a voice is two things
 that can be changed independently: a source that sets the pitch and the
-buzz or hiss, and a filter that sets the vowel. Every textbook says so; this
-tab lets the reader hear it. Raise the pitch line and the vowel stays the
-same. Redraw the curve and the vowel changes while the pitch stays. Draw a
-curve with no formant peaks at all and hear a voice that is not any vowel.
+buzz or hiss, and a filter that sets the vowel. This tab lets the reader
+hear the two changed apart: raising the pitch line leaves the drawn curve as it
+was, and redrawing the curve leaves the pitch as it was (V2 measures that
+the sound follows the drawn curve; no listening test was run). A curve can also be drawn with no formant peaks at all, which no vowel's envelope has.
 
 It differs from Draw speech, which draws the parameters of Klatt's (1980)
 synthesizer: formant frequencies and bandwidths, each a resonance. Here the
 filter is any curve at all, not a set of resonances, and the source has two
-controls, not twenty. Draw speech is the phonetician's synthesizer; this is
-the idea behind it.
+controls, not twenty.
 
 `../app.md` listed "an F0 contour drawn over a recording and resynthesized
 with WORLD" among its further ideas. S6 below covers that as a second step.
@@ -78,9 +77,9 @@ which runs sonore 0.8.0 natively on one core, as Pyodide has none to spare,
 on a 4-core Linux cloud container with Python 3.13, NumPy 2.5, and SciPy
 1.18, one run each; it is not an independent check) or **[estimate]**. The
 drawn voice it measures is the starting drawing proposed in S5: F0 from 130
-down to 95 Hz with a rise in the middle, and the envelopes of /a/, /i/ and
+down to 95 Hz with a rise in the middle, and the envelopes of /a/, /i/, and
 /u/ (Peterson & Barney's male formants with Klatt's bandwidths, a -6 dB per
-octave slope, held at 60 dB below the peak) at 10%, 50% and 90% of the
+octave slope, held at 60 dB below the peak) at 10%, 50%, and 90% of the
 sound, with 0.1% of the power noise, at 16 kHz.
 
 (2026-12-30: the page now pins sonore 0.11 (`sonore>=0.11,<0.12` in
@@ -116,7 +115,7 @@ pinned sonore 0.11.0.)
 - `sonore.views.aperiodicity.Aperiodicity(ratio, t, fs, method)` is an
   aperiodicity made by hand, on the FFT grid. It also sets the synthesis
   grid, which a hand-made envelope with three moments could not.
-- For S6: `so.f0_track`, `so.pitch_adaptive_envelope` (CheapTrick) and
+- For S6: `so.f0_track`, `so.pitch_adaptive_envelope` (CheapTrick), and
   `so.band_aperiodicity` (D4C) measure all three from a sound, and
   `Aperiodicity.bands(..., envelope=)` averages the noise share into one
   number per time window. (2026-12-30: at 16 kHz D4C has a single band,
@@ -139,7 +138,7 @@ Two things to know:
 ## Measurements
 
 **V1. Synthesis is about as fast as Klatt.** [measure] On one core, warm:
-0.06 s for 0.6 s, 0.22 to 0.29 s for 2 s, 1.3 to 1.6 s for 10 s and 5.1 to
+0.06 s for 0.6 s, 0.22 to 0.29 s for 2 s, 1.3 to 1.6 s for 10 s, and 5.1 to
 6.4 s for 30 s, much the same with a 512- or 1024-point grid for the noise
 (cold calls within 15%). In the browser that is about 0.3 to 0.5 s for 2 s
 and 7 to 11 s for 30 s [estimate: by the factor of 1.3 to 1.7 in
@@ -186,11 +185,11 @@ envelope kept at N points, equally spaced on the ERB scale from 50 Hz to
 | 96 | 0.07 | 0.41 | 3.9 dB |
 
 48 points copy a measured envelope to within 1.5 dB nine times in ten,
-and are few enough to see and drag on a phone.
+and are few enough to see and drag on a phone [untested: not tried on a phone].
 
 **V4. Measuring a sound is slower than making one.** [measure] For S6.
 On one core: the Draw speech tab's sound (0.6 s) takes 0.51 s for
-`f0_track`, 0.04 s for CheapTrick and 0.06 s for D4C; the syllable train
+`f0_track`, 0.04 s for CheapTrick, and 0.06 s for D4C; the syllable train
 (2 s) 1.17, 0.12, and 0.17 s. `f0_track` is most of it, about 0.6 s per
 second of sound, so 30 s would take about 18 s natively and 25 to 30 s in
 the browser [estimate: linear in duration, then M2's factor]. sonore's other
@@ -314,7 +313,7 @@ breathiness line, the same share at every frequency.
 `test_an_unvoiced_stretch_is_noise_and_the_pitch_moves_with_the_line`
 check them.
 
-**S5. The starting drawing.** (a) /a/, /i/, /u/ at 10%, 50% and 90% of
+**S5. The starting drawing.** (a) /a/, /i/, /u/ at 10%, 50%, and 90% of
 the sound on a falling pitch with a rise in the middle, breathiness 0.1%
 (the drawn voice measured above); (b) one /a/ on a flat 120 Hz;
 (c) the Draw speech tab's word, measured (needs S6).
@@ -343,13 +342,13 @@ stroke. (d) would need a second kind of filter on the page.
 
 *Decided (2026-10-28):* as recommended.
 
-*What came of it (2026-10-28):* built as (c): the Source list, Take the source and
+*What came of it (2026-10-28):* built as (c): the Source list, Take the source, and
 Copy the filter here, measuring once per request (see "As built").
 `test_a_drawn_voice_measured_gives_back_its_pitch_voicing_and_filter`
 checks the pitch, voicing, and filter peak. Not timed in the browser.
 
 *What came of it (2026-12-30):* Take the source gives back almost no
-breathiness. A voice drawn at 130 Hz with a noise share of 0.05, 0.25 and
+breathiness. A voice drawn at 130 Hz with a noise share of 0.05, 0.25, and
 0.5 comes back at a median of 0.0000, 0.0001, and 0.0002 (review script
 `breathy.py`, through `draw_voice.synthesize` and `measure_steps`), and
 Draw speech's sound gives a median of 0 over 71 voiced windows. The cause
@@ -362,7 +361,7 @@ it passes. Tracked in #124. The "25 to 30 s" above rests on V4's sonore
 *What came of it (2026-12-30, later):* fixed in #124. The share is now
 D4C's averaged over the bands it measures (3 kHz to Nyquist), unweighted.
 Over six drawn vowels (F0 100, 150, and 220 Hz, two seeds;
-`tools/measure_breathiness_round_trip.py`), shares drawn at 0.01, 0.05 and
+`tools/measure_breathiness_round_trip.py`), shares drawn at 0.01, 0.05, and
 0.25 come back at medians of 0.010, 0.050, and 0.40 (0.31 to 0.52); the old
 reading gave 0.0001, 0.0002, and 0.0012. A share of 0.5 comes back as 1,
 and the F0 track finds only 38% of its windows voiced. D4C reading high
@@ -460,7 +459,7 @@ section (`app/document.js`).)
   middle of the axis, as Draw speech's Clear leaves a schwa.
 - With a tenth tab the tab buttons' labels take two lines at 1280 px.
 - `tests/test_draw_voice.py` checks the drawn filter is heard (V2), an
-  unvoiced stretch is noise, breathiness fills between the harmonics and
+  unvoiced stretch is noise, breathiness fills between the harmonics, and
   the filter blends between moments; `tests/test_fingerprints.py` pins a
   1 s case with an unvoiced gap and rising breathiness.
 - S6: the section saves its `source` (Draw speech's sound until one is
@@ -494,7 +493,7 @@ section (`app/document.js`).)
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude and does not replace review by Cho.
 

@@ -1,6 +1,6 @@
 # The Tracks tab: drawing speech parameters (TrackDraw)
 
-The Klatt tab of the app proposed in `../app.md`: draw formant, F0 and
+The Klatt tab of the app proposed in `../app.md`: draw formant, F0, and
 amplitude tracks with a mouse, pen, or finger, and hear the speech they
 describe, as Track-Draw (Assmann et al., 1994) did. This document sets out
 the original, what sonore already provides, and what is missing, the checks
@@ -12,7 +12,7 @@ keeps its earlier names.
 
 Status: accepted with `../app.md` on 2026-10-05; steps 1 and 2 of the
 order of work below are built, and from step 3 the bandwidth strips and the
-time stretch (the duration). Noise sources, value scaling, copy synthesis
+time stretch (the duration). Noise sources, value scaling, copy synthesis,
 and sine-wave speech (the rest of step 3, steps 4 and 5) are not built. Written 2026-10-03 as the design for TrackDraw alone;
 on 2026-10-04 Cho broadened the project to a general drawing front end for
 sonore, so this became one tab of it. Platform, synthesis location,
@@ -27,7 +27,7 @@ and the page is `app/draw_speech/`, tested in
 AF and AH are tracks in a "Noise (dB)" strip and FNZ, the nasal zero, is a
 track in the formant panel (`TRACKS` in `app/draw_speech/model.js`); the
 tab's example uses all three. F0 is drawn on a log axis from 20 to 800 Hz,
-with a 20 Hz floor (Cho, 2026-10-05). Value scaling, copy synthesis and
+with a 20 Hz floor (Cho, 2026-10-05). Value scaling, copy synthesis, and
 sine-wave speech are still not built; sine-wave speech is #112.)
 
 Open issues: #112.
@@ -37,7 +37,7 @@ drafted by Claude (Claude Code) from Cho's handoff brief, for Cho to review.
 
 ## In short
 
-Track-Draw (Assmann et al., 1994) let a person draw the formant, pitch and
+Track-Draw (Assmann et al., 1994) let a person draw the formant, pitch, and
 loudness tracks of a speech synthesizer with a mouse and hear the result.
 Cho's 2016 attempt to rebuild it stalled on the interface, not on the
 synthesis. sonore now has a Klatt synthesizer that takes every parameter as
@@ -61,7 +61,7 @@ copy synthesis over a recording, and sine-wave speech (#112) are not built.
   frequency in Hz; **bandwidth** (B1–B5) is its width in Hz.
 - **F0**: the fundamental frequency of the voice, in Hz.
 - **AV, AF, AH**: the levels in dB of the voicing, frication (hiss, as in
-  /s/) and aspiration (breath, as in /h/) sources of the Klatt synthesizer;
+  /s/), and aspiration (breath, as in /h/) sources of the Klatt synthesizer;
   0 dB turns a source off in sonore.
 - **FNZ**: the frequency in Hz of the Klatt synthesizer's nasal
   antiresonance, raised to make /n/ or /m/.
@@ -135,8 +135,8 @@ Track-Draw was three MATLAB 4 programs sharing one synthesizer:
   MAT or ASCII files.
 - **SPECSYNTH**: copy synthesis. The tracks are drawn over an FFT
   spectrogram of a recording; F0 starts from a sliding cepstral estimate and
-  AV from a sliding RMS, and both can then be edited. Plays the original or
-  the synthesis. With no input, a 200 ms neutral vowel.
+  AV from a sliding RMS, and both can then be edited. It plays the original
+  or the synthesis, and with no input it makes a 200 ms neutral vowel.
 - **SWSYNTH**: as SPECSYNTH, but sine-wave speech (Remez, Rubin, Pisoni &
   Carrell, 1981): one FM and AM sinusoid per formant, at the formant's
   frequency, with amplitude |S(F_k)|. A time window set below 30 Hz drops that
@@ -198,7 +198,7 @@ only if the paper's code used Klatt's formula, and it reaches 3.2 dB at
 sonore's source differs from the paper's in two more ways. First, its band
 limit: `harmonic_complex` fades harmonics from 0.405 fs to 0.45 fs and makes
 none above, so at the paper's 8 kHz the source is 4.6 dB down at 3400 Hz,
-15.0 dB down at 3500 Hz and absent from 3600 Hz, against the |RGP| model at
+15.0 dB down at 3500 Hz, and absent from 3600 Hz, against the |RGP| model at
 F0 = 100 Hz; the paper's Equation 2 states no such limit. Second, its
 phases: the paper takes each harmonic's phase from the angle of S(f), while
 sonore uses cosine phases, so one period's shape correlates 0.51 (0.76
@@ -210,7 +210,7 @@ the repository.)
 **C2. Bandwidths matter even in sine-wave speech.** [check] Each SWSYNTH
 tone's amplitude is |S(F_k)|, which includes the formant's own peak gain.
 At 16 kHz Klatt's resonator gains at their own frequency are 18.5 dB
-(500 Hz, 60 Hz wide), 24.7 dB (1500, 90) and 25.2 dB (2500, 150). So the
+(500 Hz, 60 Hz wide), 24.7 dB (1500, 90), and 25.2 dB (2500, 150). So the
 B1–B5 tracks still set the relative tone levels, and a sine-wave mode should
 compute levels from the full parameter set, not from formant frequencies
 alone.
@@ -278,7 +278,7 @@ between the zeros. Source: the review's scratch script `m4_gap.py`; filed
 with sine-wave speech as #112.)
 
 **M5. Synthesis speed, native Python.** [measure] `so.klatt_synthesize` at
-16 kHz, cold (first call) and warm (median of the next three), with F0, AV
+16 kHz, cold (first call) and warm (median of the next three), with F0, AV,
 and F1–F3 drawn as five-breakpoint tracks, and with every parameter
 constant; then three sine-wave carriers:
 
@@ -342,7 +342,7 @@ doing.
 
 (2026-12-30: by that 0.1 s figure, no drawn case in M6 is immediate: 1 s of
 drawn speech took 0.13–0.22 s and 3 s up to 0.48 s, from
-`docs/design/measurements/pyodide-2026-10-03.json`.)
+`docs/design/measurements/pyodide-2026-10-03.json`. The guess above that the import is scipy and matplotlib was checked by the profile in `../app.md`, M1, on 2026-10-13: matplotlib is not imported at all, and most of the import is `scipy.signal`.)
 
 ## Proposed design
 
@@ -571,7 +571,7 @@ needs.
 **D10. Drawing interaction.** (new; the hard part)
 (a) the paper's point and line modes; (b) 2016's drag of fixed points, with
 the track chosen by proximity; (c) the selected track only, with point,
-line and freehand tools (above).
+line, and freehand tools (above).
 *Recommended:* (c). Selecting the track first removes the ambiguity where
 formants meet, which 2016's proximity rule had; freehand is what a pen or a
 finger does naturally; point and line keep the paper's precision. The
@@ -595,18 +595,18 @@ PR for Cho:
    synthesizes identically to a direct `so.klatt_synthesize` call.
 2. SYNTH: the formant, F0, and AV panels, the three tools, play, save and
    open (D10).
-3. Bandwidth strips, noise sources (D1), time stretch and value scaling.
+3. Bandwidth strips, noise sources (D1), time stretch, and value scaling.
 4. Copy synthesis: load a recording, spectrogram, F0, and AV seeds, play the
    original.
 5. Sine-wave speech: the sonore PR (D6), then the mode switch.
 
 (2026-12-30: steps 1 and 2 are built; of step 3, the bandwidth strips, the
-noise sources and the time stretch are built and value scaling is not.
+noise sources, and the time stretch are built and value scaling is not.
 Steps 4 and 5 are not built; step 5 is #112.)
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude and does not replace review by Cho.
 
@@ -628,11 +628,11 @@ Fixed in this document:
   instantaneous frequency" (finding 9): the note under M1.
 - Freehand keeps few breakpoints, not the fewest, and its F0 tolerance is
   in octaves (finding 10): the note under Drawing. The tab's tooltip and a
-  test name in `tests/js/draw_speech.test.mjs` still say "fewest".
+  test name in `tests/js/draw_speech.test.mjs` said "fewest" too; both were reworded on 2026-12-30.
 - M6's range was rounded down and is above the document's own 0.1 s
   "immediate" figure (finding 11): the notes after M6 and under Drawing.
 - Out-of-date facts (finding 12): the status note, the note under "How
-  the claims are verified", the What came of it lines under D1, D5 and
+  the claims are verified", the What came of it lines under D1, D5, and
   D10, the notes under Drawing and Architecture, and the note under Order
   of work.
 
@@ -658,7 +658,7 @@ Not taken up: none.
   perception without traditional speech cues. *Science*, 212, 947–950.
 - Douglas, D. H., & Peucker, T. K. (1973). Algorithms for the reduction of
   the number of points required to represent a digitized line or its
-  caricature. *The Canadian Cartographer*, 10(2), 112–122 (the freehand
-  simplification; cited from memory, not checked).
+  caricature. *The Canadian Cartographer*, 10(2), 112–122. doi:10.3138/FM57-6770-U75U-7727 (the
+  freehand simplification; volume, pages, and DOI checked against the MaRDI portal's record on 2026-12-30, the paper itself not read).
 - sonore 0.4.0: `docs/design/philosophy.md`, `docs/design/sources/klatt.md`,
   `src/sonore/sources/klatt.py`, `src/sonore/sources/waveforms.py`.

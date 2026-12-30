@@ -499,7 +499,7 @@ After the decisions, each a PR for Cho:
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites, and reran
 `tools/measure_draw_modulation.py`. This is still Claude checking Claude
 and does not replace review by Cho. It also confirmed, among others,

@@ -483,7 +483,7 @@ with `"sonore": "0.11.0"`.)
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude and does not replace review by Cho. It found
 no serious problem with the core method: V3 and V4 reproduce, and the

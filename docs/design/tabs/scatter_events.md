@@ -507,7 +507,7 @@ rate picture shows the nearest window that was measured.
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites; its scratch
 scripts were in `docs/design/reviews/2026-12-30/scatter_events/`. This is still Claude
 checking Claude and does not replace review by Cho. It confirmed, among

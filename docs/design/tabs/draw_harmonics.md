@@ -1,11 +1,11 @@
 # The Draw harmonics tab
 
-A twelfth tab, Draw harmonics: a steady harmonic complex, and a slider for the level of
-each harmonic, set as one would set a graphic equalizer. Pull a slider
-down and that harmonic gets quieter; pull the first three to the bottom
-and hear the pitch stay where it was (the missing fundamental); leave only
-the odd harmonics and hear the tone go hollow [untested: textbook
-effects, not checked by a listener on this tab]. The sound comes from
+This is the design of a twelfth tab, Draw harmonics. It makes a steady harmonic complex
+with a slider for the level of each harmonic, set as one would
+set a graphic equalizer. A slider pulled down makes its harmonic quieter. With
+the first three pulled to the bottom the pitch should stay where it
+was (the missing fundamental), and with only the odd harmonics left
+the tone should sound hollow [untested: textbook effects, not checked by a listener on this tab]. The sound comes from
 `so.harmonic_complex`.
 
 Status: built (see "As built" at the end). First proposed as "Equalize harmonics",
@@ -62,8 +62,8 @@ phases and levels do not change how loud it plays.
 
 ## Why
 
-The harmonic complex is the most used stimulus in pitch and timbre
-research, and the first thing to do with one is to change its spectrum:
+The harmonic complex is a common stimulus in pitch and timbre research,
+and one of the first things done with one is to change its spectrum:
 take harmonics away, tilt the levels, boost one harmonic, and hear it pop
 out. None of the eleven tabs does this simply. The nearest is Draw a voice,
 and it differs in three ways:
@@ -105,7 +105,7 @@ sonore release.
 
 **Q1. Making the sound takes milliseconds.** [measure] On one core,
 warm, all harmonics below 8 kHz at level 0: 2 s takes 0.002 s at 1000 Hz
-(7 harmonics), 0.012 s at 200 Hz (39), 0.020 s at 100 Hz (79) and 0.055 s
+(7 harmonics), 0.012 s at 200 Hz (39), 0.020 s at 100 Hz (79), and 0.055 s
 at 50 Hz (159); 30 s takes 0.05, 0.27, 0.46, and 0.89 s (cold up to 1.6 s
 at 50 Hz). The tab itself stops at 64 harmonics. In the browser
 [measure: `tools/time_draw_harmonics.py`, Pyodide 314.0.8 in headless
@@ -126,7 +126,7 @@ as on every tab.
 the result included, as `app/main.js` times it; "to the sound" is therefore
 an upper bound. The adversarial review did not rerun the browser timings.)
 
-**Q2. The level set is the level heard, exactly.** [measure] Random levels
+**Q2. Each harmonic is made at the level set, to 0.001 dB.** [measure] Random levels
 from 0 to -60 dB on 7 to 40 harmonics at 100, 200, 440, and 1000 Hz, 2 s,
 each harmonic's level measured with a DFT over a whole number of periods
 (each harmonic on one bin): every harmonic within 0.001 dB of its slider,
@@ -198,7 +198,7 @@ low register (the 2nd 37 dB down) (2026-12-30: in this row only up to
 about the 8th; harmonics 2, 4, 6, and 8 are below their odd neighbors, but
 the 12th, -34 dB, is above the 11th and 13th, -41 and -42 dB, from the same
 row of `tools/measure_instrument_spectra.py`), the trumpet's peak near the 5th with a
-weak fundamental, the violin's uneven levels. The diapason is not measured
+weak fundamental, and the violin's uneven levels. The diapason is not measured
 here: it is the sound pressure level of each harmonic of middle C of the
 Great #1 Diapason of Yale's Newberry Memorial organ (Harrison &
 Thompson-Allen, 1998, Table II), measured in the hall 30 m away, so the
@@ -311,7 +311,7 @@ for an instrument, the F0), which can then be redrawn:
 
 - Schwa (Q7), the start: 40 harmonics of 100 Hz, as Draw speech's neutral
   vowel, so the first sound is a voice-like buzz [untested] with formants to see.
-- Instruments at middle C (Q6): Flute, Clarinet, Trumpet, Violin and
+- Instruments at middle C (Q6): Flute, Clarinet, Trumpet, Violin, and
   Diapason (organ), each setting the F0 to the note measured and 30
   harmonics (11 for the diapason, all the paper lists). Changing the F0
   afterwards keeps the levels on the harmonic numbers (H2), so the shape
@@ -368,7 +368,7 @@ RMS and let `toPlayback`'s peak rule cut in only for the peakiest settings.
 The review's `docs/design/reviews/2026-12-30/draw_harmonics/crest.py`, over 126 shape and phase
 cases at 2 s, gives a median crest factor of 7.9 dB, so a typical sound
 here peaks near -14 dBFS. At a target of -17 dBFS, 12 cases would be
-limited, by up to 5.1 dB, all Flat or "No fundamental" in cosine, sine or
+limited, by up to 5.1 dB, all Flat or "No fundamental" in cosine, sine, or
 alternating phase; at -20 dBFS, 5 cases, by up to 2.1 dB. (d) loses
 against Cho's request, since Flat in cosine phase, which Clear gives, would
 play up to about 5 dB quieter than in Schroeder phase; its gain is that
@@ -443,7 +443,7 @@ the F0 and levels it set.
    an off harmonic is silent; phases leave the spectrum alone; every shape
    and phase plays under -1 dBFS at the one RMS), an output
    fingerprint, the worker's file list, the README's tabs table and design
-   list, a screenshot and an example.
+   list, a screenshot, and an example.
 
 ## As built
 
@@ -472,7 +472,7 @@ the F0 and levels it set.
   off leaves the rest, nothing passes -1 dBFS at the one RMS (2026-12-30:
   checked at 1 s and 100 Hz only), and the page
   returns the RMS; `tests/js/draw_harmonics.test.mjs` checks the shapes,
-  drawing across the bars and the playback gain; `tests/test_fingerprints.py`
+  drawing across the bars, and the playback gain; `tests/test_fingerprints.py`
   pins a case with random phases and a harmonic off; `tools/check_page.py`
   draws, switches off, picks a shape, the phases, the F0, and the count, and
   clears.
@@ -480,7 +480,7 @@ the F0 and levels it set.
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is still
 Claude checking Claude, and it does not replace review by Cho. The review
 found no wrong number on the page and no decision resting on a broken
@@ -493,7 +493,7 @@ Fixed in this document:
 - "Up to 13.5 dB" holds only for 30 harmonics; with 64 it is about 16.4 dB.
   The note under Q4 and the 2026-12-30 line under H6 give it.
 - The Q5 bound fails by up to 0.4 dB below about 0.1 s, though nothing
-  clips. The note under Q5, the dated notes in "As built" and the
+  clips. The note under Q5, the dated notes in "As built", and the
   2026-12-30 line under H6 say so.
 - H6 did not weigh a higher RMS with the peak rule as a limit (option d).
   The 2026-12-30 line under H6 gives its numbers and leaves the choice to Cho.
@@ -504,9 +504,9 @@ Fixed in this document:
 - The diapason row could not be checked against the paper. The dated note
   under Q6 says so.
 
-Filed as issues:
+Fixed in the
 
-- `tools/measure_draw_harmonics.py`'s docstring names
+code rather than filed (the heading said "Filed as issues" until 2026-12-30, though nothing was filed): - `tools/measure_draw_harmonics.py`'s docstring names
   `tools/measure_harmonic_eq.py`, which does not exist, and says harmonics 1
   to 48 where Q7 and the tab use 40 (the script itself prints 1-48): the script's
   name is corrected in the same pull request as this section; the script
