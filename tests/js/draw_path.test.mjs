@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { clearTab, defaultPage, openDocument, stretchPage, tabState } from "../../app/document.js";
 import {
-  check, defaultSection, elevationAt, elevationPoints, pathLength, pointAlong, positionAt, speedPoints, stretchSection, timeline, withElevation, withSpeed,
+  MIN_DISTANCE, SPEED_RANGE, check, defaultSection, elevationAt, elevationPoints, pathLength, pointAlong, positionAt, speedPoints, stretchSection, timeline, withElevation, withSpeed,
 } from "../../app/draw_path/model.js";
 
 test("the starting page has a path, and its state passes the check", () => {
@@ -86,4 +86,34 @@ test("bad states are refused", () => {
   assert.throws(() => check({ ...good, speed: [[0, 1], [1, 0]] }), /speed/);
   assert.throws(() => check({ ...good, speed: [[0, 2], [1, 1]] }), /speed/);
   assert.throws(() => check({ ...good, smoothing: 2 }), /smoothing/);
+});
+
+test("the speed track draws the speed the path moves at, and stays on its plot", () => {
+  // issue #131: a track down to 1/8 of the average drew speeds below the floor the
+  // sound has (SLOWEST of the fastest), and a rescaled speed rose above 8
+  const section = withSpeed(defaultSection(), [[0, 1 / 8], [0.45, 1 / 8], [0.55, 8], [1, 8]]);
+  const drawn = speedPoints(section);
+  assert.ok(drawn.every(([, speed]) => speed >= SPEED_RANGE[0] && speed <= SPEED_RANGE[1]));
+  const path = timeline(section, 2);
+  const length = pathLength(section);
+  const at = (fraction) => {
+    const i = drawn.findIndex(([f]) => f >= fraction);
+    if (i <= 0) return drawn[Math.max(0, i)][1];
+    const [[f0, s0], [f1, s1]] = [drawn[i - 1], drawn[i]];
+    return 2 ** (Math.log2(s0) + ((fraction - f0) / (f1 - f0)) * (Math.log2(s1) - Math.log2(s0)));
+  };
+  for (let i = 1; i < path.points.length; i++) {
+    const step = Math.hypot(path.points[i][0] - path.points[i - 1][0], path.points[i][1] - path.points[i - 1][1]);
+    const dt = path.times[i] - path.times[i - 1];
+    if (!(dt > 0) || !(step > 0)) continue;
+    const heard = step / dt / (length / 2); // times the average speed
+    const middle = (path.along[i] + path.along[i - 1]) / 2;
+    assert.ok(Math.abs(Math.log2(heard / at(middle))) < 0.02, `at ${middle.toFixed(3)}: ${heard} heard, ${at(middle)} drawn`);
+  }
+});
+
+test("the top view keeps the path out of the head, as the sound does", () => {
+  const section = { ...defaultSection(), stroke: [[0, -1, 0], [1, 1, 0]], smoothing: 0 };
+  const { points } = timeline(section, 2);
+  assert.ok(points.every(([x, y]) => Math.hypot(x, y) >= MIN_DISTANCE - 1e-12));
 });

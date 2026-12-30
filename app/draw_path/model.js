@@ -173,7 +173,11 @@ export function pathLength(section) {
 // or the speed the stroke was drawn at, against the fraction of the path
 // covered, relative to its average.
 export function speedPoints(section) {
-  if (section.speed) return section.speed[0].map((fraction, i) => [fraction, section.speed[1][i]]);
+  if (section.speed) {
+    // drawn as heard: the sound never moves slower than SLOWEST of the fastest (issue #131)
+    const fastest = Math.max(...section.speed[1]);
+    return section.speed[0].map((fraction, i) => [fraction, Math.max(section.speed[1][i], SLOWEST * fastest)]);
+  }
   const { times, points } = smoothedPath(section);
   const along = distances(points);
   const length = along[along.length - 1] ?? 0;
@@ -204,20 +208,43 @@ function speedAt(breakpoints, fraction) {
 }
 
 // The section with the speed track set to `breakpoints` [[fraction, speed],
-// ...], kept within the track's range and rescaled so that 1 is the
-// average: the duration fixes the average speed, so only the shape counts.
+// ...], rescaled so that 1 is the average: the duration fixes the average
+// speed, so only the shape counts. Each speed is kept at least SLOWEST of
+// the fastest, as the sound moves, and within the track's range after the
+// rescaling, so the track draws the speed heard and stays on its plot
+// (issue #131: 0.52 m/s was drawn where the sound moved at 1.59, and a
+// stored 10.46 was drawn above the top).
 export function withSpeed(section, breakpoints) {
-  const clamped = breakpoints.map(([fraction, speed]) => [Math.min(1, Math.max(0, fraction)), clampSpeed(speed)]);
-  const tidy = tidyPoints(clamped);
+  let tidy = tidyPoints(breakpoints.map(([fraction, speed]) => [Math.min(1, Math.max(0, fraction)), clampSpeed(speed)]));
   const samples = 400;
-  let slowness = 0; // the mean of 1 / speed over the path, which sets the trip's time
-  for (let i = 0; i < samples; i++) slowness += 1 / speedAt(tidy, (i + 0.5) / samples) / samples;
-  const scaled = tidy.map(([fraction, speed]) => [fraction, Number((speed * slowness).toPrecision(4))]);
-  return { ...section, speed: [scaled.map(([fraction]) => fraction), scaled.map(([, speed]) => speed)] };
+  for (let pass = 0; pass < 16; pass++) {
+    const fastest = Math.max(...tidy.map(([, speed]) => speed));
+    const floored = tidy.map(([fraction, speed]) => [fraction, Math.max(speed, SLOWEST * fastest)]);
+    let slowness = 0; // the mean of 1 / speed over the path, which sets the trip's time
+    for (let i = 0; i < samples; i++) slowness += 1 / speedAt(floored, (i + 0.5) / samples) / samples;
+    const scaled = floored.map(([fraction, speed]) => [fraction, speed * slowness]);
+    tidy = scaled.map(([fraction, speed]) => [fraction, clampSpeed(speed)]);
+    if (scaled.every(([, speed], i) => speed === tidy[i][1])) break;
+  }
+  const rounded = tidy.map(([fraction, speed]) => [fraction, Number(speed.toPrecision(4))]);
+  return { ...section, speed: [rounded.map(([fraction]) => fraction), rounded.map(([, speed]) => speed)] };
+}
+
+// Points kept at least MIN_DISTANCE from the head's center, in the same
+// direction (straight ahead at the center), as sonore_sketch.draw_path.trajectory
+// keeps them; the timing is taken on the drawn points, as there.
+function outside(points) {
+  return points.map(([x, y]) => {
+    const distance = Math.hypot(x, y);
+    if (distance >= MIN_DISTANCE) return [x, y];
+    if (distance === 0) return [0, MIN_DISTANCE];
+    return [(x / distance) * MIN_DISTANCE, (y / distance) * MIN_DISTANCE];
+  });
 }
 
 // The path in page time: [times, points] on the smoothed stroke, as
-// sonore_sketch.draw_path.trajectory makes them before the elevation.
+// sonore_sketch.draw_path.trajectory makes them before the elevation, kept
+// out of the head as there, so the top view shows the path heard (issue #131).
 export function timeline(section, duration) {
   const { times, points } = smoothedPath(section);
   if (!points.length) return { times: [], points: [] };
@@ -230,11 +257,11 @@ export function timeline(section, duration) {
       const middle = (along[i] + along[i - 1]) / 2 / length;
       out.push(out[i - 1] + (along[i] - along[i - 1]) / speedAt(breakpoints, middle));
     }
-    return { times: out.map((t) => (t / out[out.length - 1]) * duration), points, along: along.map((d) => d / length) };
+    return { times: out.map((t) => (t / out[out.length - 1]) * duration), points: outside(points), along: along.map((d) => d / length) };
   }
   const span = times[times.length - 1];
-  if (!(span > 0)) return { times: [0, duration], points: [points[0], points[0]], along: [0, 1] };
-  return { times: times.map((t) => (t / span) * duration), points, along: length > 0 ? along.map((d) => d / length) : along.map(() => 0) };
+  if (!(span > 0)) return { times: [0, duration], points: outside([points[0], points[0]]), along: [0, 1] };
+  return { times: times.map((t) => (t / span) * duration), points: outside(points), along: length > 0 ? along.map((d) => d / length) : along.map(() => 0) };
 }
 
 // Where the path is at page time `t`, and how far along it, as a fraction.
