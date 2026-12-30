@@ -17,7 +17,8 @@ export const FORMAT = 1;
 export const GROUPS = {
   marginals: { name: "Envelope marginals", classes: ["env_mean", "env_var", "env_skew", "env_kurt"] },
   modulation: { name: "Modulation power", classes: ["mod_power"] },
-  correlations: { name: "Correlations", classes: ["env_corr", "c1", "c2"] },
+  // needs at least 0.32 s of sound (sonore_sketch.match_texture.CORRELATIONS_MIN_DURATION)
+  correlations: { name: "Correlations", classes: ["env_corr", "c1", "c2"], note: "Needs at least 0.32 s of sound" },
 };
 // The bars (match_texture.md, T7), in sonore_sketch.match_texture.BARS's order, with their
 // labels, long and short (for a narrow plot).

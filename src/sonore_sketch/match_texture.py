@@ -35,6 +35,10 @@ from .shared import number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
+# The envelope correlations need sonore's slowest octave modulation band,
+# 1.5625 Hz, on the envelope grid, which takes half its period: 0.31 s is
+# refused by sonore and 0.32 s is made (issue #127).
+CORRELATIONS_MIN_DURATION = 0.32  # seconds
 SOURCES = quilt_sound.SOURCES  # the same sounds as Quilt a sound, so any tab's texture can be matched (match_texture.md, T2)
 DRAWN = quilt_sound.DRAWN
 GROUPS = {  # what each checkbox imposes, in sonore's class names (match_texture.md, T3)
@@ -62,6 +66,11 @@ def check(state: Mapping[str, Any]) -> None:
     keep = state.get("keep")
     if not isinstance(keep, list) or any(group not in GROUPS for group in keep) or len(set(keep)) != len(keep):
         raise ValueError(f"'keep' must be a list of some of {tuple(GROUPS)}, each once, not {keep!r}")
+    if "correlations" in keep and duration < CORRELATIONS_MIN_DURATION - 1e-9:
+        raise ValueError(
+            f"Correlations need at least {CORRELATIONS_MIN_DURATION:g} s of sound, and this is {duration:g} s: "
+            "make the sound longer or untick Correlations"
+        )
     iterations = state.get("iterations")
     low, high = ITERATION_RANGE
     if not (isinstance(iterations, int) and not isinstance(iterations, bool) and low <= iterations <= high):

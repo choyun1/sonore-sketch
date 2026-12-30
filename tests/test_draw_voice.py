@@ -169,3 +169,11 @@ def test_measuring_without_a_source_or_with_a_silent_one_says_so():
         _measured({**STATE, "source": "file", "recording": silent})
     with pytest.raises(ValueError, match="'source'"):
         draw_voice.check({**STATE, "source": "draw_voice"})
+
+
+def test_a_breakpoint_at_0_is_unvoiced_on_its_own_time():
+    # issue #125: the last window of a taken unvoiced run, and a run of one window,
+    # were read as voiced because a voiced breakpoint followed
+    state = {**STATE, "f0": [[0, 0.005, 0.01, 0.015, 0.02], [120, 120, 0, 120, 120]]}
+    times = np.array([0.005, 0.01, 0.015])
+    assert draw_voice.pitch(state, times).tolist() == [120, 0, 120]

@@ -346,7 +346,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
   function showClipping() {
     const clipped = sound?.clipped ?? 0;
     ui.clipNote.hidden = !(clipped > 0);
-    ui.clipNote.textContent = `${+(100 * clipped).toFixed(clipped < 0.01 ? 1 : 0)}% of the envelopes were clipped: the result differs from what is painted. A softer brush edge clips less.`;
+    ui.clipNote.textContent = `${+(100 * clipped).toFixed(clipped < 0.01 ? 1 : 0)}% of the envelopes were clipped in the first synthesis (the iterations clip quietly and can clip more): the result differs from what is painted. A softer brush edge clips less.`;
   }
 
   // --- painting --------------------------------------------------------------------

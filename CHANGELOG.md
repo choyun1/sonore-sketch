@@ -16,6 +16,58 @@ fixture's history and the pull requests named.
 The page has no releases; entries are dated by the day the change was
 merged.
 
+## 2026-12-30: smaller fixes from the design reviews
+
+- **Draw a voice**: a time that falls on a breakpoint at 0 is now
+  unvoiced, so an unvoiced run taken from a sound keeps its last 5 ms
+  window and a run of one window is heard (#125). The fingerprint case
+  "unvoiced gap, breathier", whose gap ends on the 5 ms grid, moved by at
+  most 0.3 dB over time and, in bands, by a median of 0.15 dB and at most
+  1.3 dB.
+- **Draw path**: the HRIR file stores its directions as float64, so the
+  −40° ring loads at −40° and a path at −40° and an azimuth of 45°, 135°,
+  225° or 315° renders instead of being refused (#130). The IRs are
+  unchanged and the fingerprints did not move.
+- **Erase modulation**: the clipping note now says that its figure is the
+  first synthesis's, and that the iterations clip quietly and can clip
+  more (#132): for the starting mask at 3 s it reads 14% where five
+  iterations end at 22%. The sound is unchanged.
+- **Draw modulation**: the measured picture's brightest color is now the
+  brightest cell the plane shows (rates of 1 Hz and up), not a hidden
+  slower one (#139). On the harmonic carrier the picture is 11 to 15 dB
+  brighter at its top; the sound is unchanged.
+- **Draw modulation**: a band's flat top now reaches at least 25 Hz
+  either side of its center on the 50 Hz STFT bins, so a narrow band low
+  down holds a bin (#140). A 1/6-octave band at 125 Hz kept 9.1% of the
+  sound's power in the band and its skirts and now keeps 73.9%. Bands
+  wider than 50 Hz are unchanged, and the fingerprints did not move.
+- **The syllable train** (a source on Erase spectrogram, Erase
+  modulation, Quilt a sound, Match a texture and Draw a room): its F0
+  falls from 130 to 90 Hz over its first 2 s and then holds, in seconds,
+  instead of stretching the fall over the whole duration (#135). At 2 s,
+  the default, it is the same sound. At other durations its pitch moves:
+  at 1 s it ends at 110 Hz instead of 90. The 1 s fingerprint cases moved
+  by: Erase spectrogram, syllables, at most 10.1 dB over time and, in
+  bands, a median of 0.8 dB and at most 16.9 dB; Erase modulation on the
+  source, 2.0 dB, 1.8 dB, 17.9 dB; Erase modulation on tones, 0.8 dB,
+  1.1 dB, 3.8 dB; Match a texture, syllables, 7.3 dB, 0.7 dB, 6.9 dB; Draw
+  a room, syllables, 4.4 dB, 1.6 dB, 18.6 dB. The largest band changes are
+  where harmonics moved.
+- **Draw path**: a new speed track is stored with the floor the sound
+  already had (no speed below 1/20 of the fastest) and within the track's
+  range, and the track and the top view now show the speed and the path
+  heard, the path kept 25 cm from the head's center as the sound is
+  (#131). The sound of a saved file is unchanged; a track drawn after
+  this change keeps its shape where it was above the floor.
+- **Match a texture**: with Correlations kept, a sound shorter than
+  0.32 s is refused before synthesis with a message saying so, instead of
+  failing partway (#127). Every sound that was made is unchanged.
+- **Draw spectrogram**: a painting that gives silence on the harmonic
+  carrier is refused with "nothing painted near a harmonic of F0" instead
+  of sonore's "cannot normalize silence" (#134).
+- **Draw a room**: "A real room, inverted" is labeled as inverted over
+  the page's 50 Hz to 8 kHz (#128); the curve is unchanged.
+
 ## 2026-12-30: Scatter events refuses a noise band above its ceiling (#126)
 
 - **Scatter events**: a noise burst whose band lies wholly above 0.45

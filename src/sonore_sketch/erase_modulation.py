@@ -165,7 +165,12 @@ def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
     what comes next, ``shared.Step``) before the source and after the
     source, its analysis, the first synthesis and each iteration, and returns
     ``(sound, the source's modulation spectrum, the fraction of envelope
-    values sonore clipped)``. An edit that would need envelopes below zero
+    values sonore clipped in the first synthesis)``. The iterations clip
+    quietly (``iterate``), so the note names the first synthesis: at the
+    starting mask, 3 s, it reads 14% while five iterations end at 22%; with
+    nothing erased one iteration still rebuilds 10.9% of the values a hair
+    below zero (none below -1% of the peak; tools/measure_unedited_clipping.py),
+    which would make a note say clipping where nothing was erased (issue #132). An edit that would need envelopes below zero
     is clipped, and sonore warns (E9); the page shows the fraction as a
     note, not an error."""
     check(state)

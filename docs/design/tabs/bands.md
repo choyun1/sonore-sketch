@@ -11,7 +11,7 @@ and, for K7, chose that the measured modulation spectrum be analyzed within
 the bands. Built: steps 1 and 2 of the order of work, and the measured
 plane (`draw_modulation.md`, B7) with K7's analysis within the bands (K-M4).
 
-Open issues: #140, #145. (#129 was fixed 2026-12-30.)
+Open issues: #145. (#129 and #140 were fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_bands.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -352,6 +352,11 @@ Hz bin grid is −60 dB, every bin sits at the floor, and after
 normalizing to RMS 1 only 9.1% of the output power lies within the band
 and its skirts (the review's script, using the tab's `band_gain` and
 `synthesize`). `check()` accepts such bands (issue #140).
+What came of it (2026-12-30, later): fixed in #140. On the STFT the
+gain is applied on, a band's flat top now reaches at least half a bin
+(25 Hz) either side of its center; the 1/6-octave band at 125 Hz keeps
+73.9% of the power in the band and its skirts, where it kept 9.1%
+(`lowband.py` above; `tests/test_draw_modulation.py`).
 
 **K2. A band's shape.**
 (a) a flat top with 1/6-octave raised-cosine skirts and a −60 dB floor;

@@ -302,3 +302,25 @@ def test_the_page_gets_the_measured_plane_on_the_modulation_tab():
 if __name__ == "__main__":
     FIXTURE.write_text(json.dumps(picture_fixture(), indent=0) + "\n")
     print(f"wrote {FIXTURE.relative_to(ROOT)}")
+
+
+def test_the_measured_pictures_scale_is_set_by_a_cell_the_plane_shows():
+    # issue #139: on the harmonic carrier the peak is at 0.33 Hz, which the plane
+    # does not show, so the brightest cell shown was 11 to 15 dB below the top
+    drawing = state(duration=3.0, carrier="harmonic", f0=100, bands=[band([(0, 500)], width=2)])
+    picture = draw_modulation.measured_picture(draw_modulation.measured(draw_modulation.synthesize(drawing), drawing))
+    levels = np.frombuffer(picture["data"], dtype=np.uint8).reshape(picture["n_densities"], picture["n_rates"])
+    rates = picture["rate_first"] + picture["rate_step"] * np.arange(picture["n_rates"])
+    assert levels[:, np.abs(rates) >= 1 - 1e-9].max() == 255
+    assert np.isclose(draw_modulation.MEASURED_RATE_MIN, 1.0)  # the page's RATE_MIN in app/draw_modulation/model.js
+
+
+def test_a_narrow_low_band_is_widened_to_a_bin_and_holds_the_sound():
+    # issue #140: a 1/6-octave band at 125 Hz fell between the 50 Hz STFT bins,
+    # every bin got the floor, and 9.1% of the power was in the band and its
+    # skirts; widened to hold a bin, 73.9% is (bands/lowband.py in the 2026-12-30 reviews)
+    sound = draw_modulation.synthesize(state(duration=3.0, bands=[band([(0, 125)], width=1 / 6)]))
+    spectrum = np.abs(np.fft.rfft(sound.data[:, 0])) ** 2
+    f = np.fft.rfftfreq(sound.n_samples, 1 / sound.fs)
+    near = np.abs(np.log2(np.maximum(f, 1) / 125)) <= 1 / 12 + 1 / 6
+    assert spectrum[near].sum() / spectrum[(f >= 90) & (f <= 7000)].sum() > 0.5

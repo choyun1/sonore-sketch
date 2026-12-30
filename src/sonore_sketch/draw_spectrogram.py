@@ -109,16 +109,25 @@ def synthesize(state: Mapping[str, Any]) -> so.Sound:
     check(state)
     if np.all(np.isneginf(levels(state))):
         raise ValueError("nothing painted yet: paint something to hear it")
-    return so.ripple_sound(
-        pattern(state),
-        float(state["duration"]),
-        float(state["fs"]),
-        f_lo=float(state["f_lo"]),
-        f_hi=float(state["f_hi"]),
-        carrier=state.get("carrier", "tones"),
-        f0=float(state.get("f0", 100)),
-        rng=int(state.get("seed", 1)),
-    )
+    carrier, f0 = state.get("carrier", "tones"), float(state.get("f0", 100))
+    try:
+        return so.ripple_sound(
+            pattern(state),
+            float(state["duration"]),
+            float(state["fs"]),
+            f_lo=float(state["f_lo"]),
+            f_hi=float(state["f_hi"]),
+            carrier=carrier,
+            f0=f0,
+            rng=int(state.get("seed", 1)),
+        )
+    except ValueError as refusal:
+        # On the harmonic carrier a painting between harmonics of F0 is silent, and
+        # sonore's "cannot normalize silence" would be all the page showed (issue #134).
+        if "silence" not in str(refusal):
+            raise
+        where = f"near a harmonic of F0 ({f0:g} Hz): paint on one, or change F0" if carrier == "harmonic" else "that makes a sound"
+        raise ValueError(f"nothing painted {where}") from None
 
 
 # The starting painting writes "sonore" by hand: each letter a few strokes,

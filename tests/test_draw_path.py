@@ -171,3 +171,11 @@ def test_the_page_puts_the_path_in_time_as_python_does():
     keep = np.append(True, np.diff(page_times) > 0)
     assert np.allclose(times, page_times[keep], atol=1e-9)
     assert np.allclose(points[:, :2], page_points[keep], atol=1e-9)
+
+
+@pytest.mark.parametrize("x, y", [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)])
+def test_the_lowest_elevation_renders_at_every_azimuth(x, y):
+    # issue #130: positions stored as float32 put the -40 degree ring just below
+    # -40, and at these four azimuths sonore refused a gap in the directions
+    sound = draw_path.synthesize(state([[0, x, y], [1.0, x, y]], elevation=-40))
+    assert sound.n_channels == 2 and sound.rms > 0

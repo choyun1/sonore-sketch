@@ -1,10 +1,11 @@
 import base64
+from pathlib import Path
 
 import numpy as np
 import pytest
 import sonore as so
 
-from sonore_sketch import erase_modulation, page, sources
+from sonore_sketch import erase_modulation, page, shared, sources
 
 STATE = {
     "erase_modulation": 1, "sonore": "0.11.0", "duration": 1.0, "fs": 16000, "source": "syllables", "carrier": "source",
@@ -142,3 +143,13 @@ def _run(state):
         except StopIteration as done:
             assert fractions == sorted(fractions) and fractions[-1] == 1
             return done.value[:2]
+
+
+def test_the_clipping_note_is_the_first_synthesis_whatever_the_iterations():
+    # issue #132: the note gives the first synthesis's clipping, and the page says
+    # so; the iterations clip quietly (14% shown at 3 s, 22% after five)
+    first = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 0}))[2]
+    after = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 2}))[2]
+    assert first == after > 0.05
+    tab = (Path(__file__).resolve().parents[1] / "app" / "erase_modulation" / "tab.js").read_text()
+    assert "in the first synthesis" in tab

@@ -14,7 +14,7 @@ Status: decided 2026-10-06. Cho accepted every recommendation (F2 (b),
 F4 (a), F5 (a)); F1, F3 and F6 were settled by the Edit modulation tab,
 which built recordings in PR #33. Built in one PR.
 
-Open issues: #135, #136, #144.
+Open issues: #136, #144. (#135 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_erase_spectrogram.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -228,6 +228,10 @@ harmonic moves from 1081 to 1194 Hz when the duration doubles, more than
 three 31.25 Hz rows, so an erased harmonic is missed after the change.
 `app/erase_spectrogram/model.js` still lists `"syllables"` in
 `FIXED_SOURCES`. Filed as #135.)
+(2026-12-30, later: fixed in #135. The train's F0 falls from 130 to 90 Hz
+over its first 2 s and holds, in seconds, so it is the same at 2 s and an
+erasure meets the same harmonics at any duration; the change moves the
+train at other durations on every tab that uses it, CHANGELOG.md.)
 
 ### The recording
 

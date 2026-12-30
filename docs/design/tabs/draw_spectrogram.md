@@ -18,7 +18,7 @@ P3's frequency range, which goes down to 100 Hz; the numbers below are
 measured at that range. Built: step 1 of the order of work below, then steps 2
 and 3 together, so the tab arrived audible.
 
-Open issues: #134, #142.
+Open issues: #142. (#134 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_paint_grid.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -117,6 +117,8 @@ carrier="tones", ...)` already does the synthesis [read:
   sonore's "cannot normalize silence" through as an error. Shown with one
   row painted at 0 dB (row 3, about 124 Hz, columns 100–139) at F0 50 Hz
   and 100 Hz by the 2026-12-30 review's `silent_harm.py`; filed as #134.)
+  (2026-12-30, later: fixed in #134; a painting that gives silence is
+  refused with "nothing painted near a harmonic of F0".)
 
 ## Measurements
 

@@ -87,3 +87,13 @@ def test_a_saved_page_on_the_painted_tab_sounds_as_the_tab_does():
         "tab": "draw_spectrogram", "draw_speech": {"mode": "klatt", "params": {}}, "draw_spectrogram": section,
     }
     assert np.array_equal(page.synthesize(document).data, draw_spectrogram.synthesize(state()).data)
+
+
+@pytest.mark.parametrize("f0", [50, 100])
+def test_paint_between_harmonics_is_a_plain_message(f0):
+    # issue #134: one row at about 124 Hz lies between harmonics of 50 and 100 Hz,
+    # and the page showed sonore's "cannot normalize silence"
+    grid = np.full((72, 256), -np.inf)
+    grid[3, 100:140] = 0
+    with pytest.raises(ValueError, match="nothing painted near a harmonic"):
+        draw_spectrogram.synthesize(state(grid, duration=1.0, carrier="harmonic", f0=f0))

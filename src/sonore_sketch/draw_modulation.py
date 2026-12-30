@@ -127,17 +127,24 @@ def band_centers(points: list, t: np.ndarray) -> np.ndarray:
     return 2 ** np.interp(t, times, np.log2(centers))
 
 
-def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray) -> np.ndarray:
+def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray, bin_hz: float = 0.0) -> np.ndarray:
     """Amplitude gain of ``bands`` at times ``t`` and frequencies ``freqs``,
     shape ``(len(t), len(freqs))``: 1 times a band's level within half its
     width of its center, a raised-cosine skirt of ``BAND_SKIRT`` octaves,
-    ``BAND_FLOOR_DB`` outside, and the largest over the bands (K2, K5)."""
+    ``BAND_FLOOR_DB`` outside, and the largest over the bands (bands.md, K2, K5).
+
+    With ``bin_hz``, the spacing of the frequencies the gain is applied on,
+    a band's flat top reaches at least ``bin_hz / 2`` either side of its
+    center, so it holds a bin wherever it is. Without that, a 1/6-octave
+    band at 125 Hz fell between the STFT's 50 Hz bins and every bin got the
+    floor, leaving 9% of the sound's power in the band (issue #140)."""
     floor = 10 ** (BAND_FLOOR_DB / 20)
     octaves = np.log2(np.maximum(np.asarray(freqs, float), 1e-3))[None, :]
     gain = np.full((len(t), octaves.shape[1]), floor)
     for band in bands:
-        center = np.log2(band_centers(band["points"], np.asarray(t, float)))[:, None]
-        edge = np.clip((np.abs(octaves - center) - band["width"] / 2) / BAND_SKIRT, 0, 1)
+        centers = band_centers(band["points"], np.asarray(t, float))[:, None]
+        half = np.maximum(band["width"] / 2, np.log2(1 + bin_hz / 2 / centers))
+        edge = np.clip((np.abs(octaves - np.log2(centers)) - half) / BAND_SKIRT, 0, 1)
         peak = 10 ** (band.get("level", 0) / 20)
         gain = np.maximum(gain, floor + (peak - floor) * 0.5 * (1 + np.cos(np.pi * edge)))
     return gain
@@ -146,7 +153,7 @@ def band_gain(bands: list, freqs: np.ndarray, t: np.ndarray) -> np.ndarray:
 def band_limit(sound: so.Sound, bands: list) -> so.Sound:
     """``sound`` through the bands' time-varying filter, RMS 1 (bands.md, K1)."""
     stft = so.STFT(sound, win_dur=BAND_WINDOW_S)
-    gain = band_gain(bands, stft.f, np.clip(stft.t, 0, sound.duration))
+    gain = band_gain(bands, stft.f, np.clip(stft.t, 0, sound.duration), bin_hz=float(stft.f[1] - stft.f[0]))
     out = (stft * so.Mask(gain.T[None, :, :], stft)).to_sound()
     out = so.Sound(out.mono().data[: sound.n_samples], sound.fs)
     return out.normalize() if out.rms > 0 else out
@@ -285,6 +292,7 @@ def _on_harmonics(state: Mapping[str, Any]) -> so.Sound:
 
 # The measured result under the plane (draw_modulation.md, B7): the plane's own range.
 MEASURED_RATE_MAX = 64.0  # Hz, each side
+MEASURED_RATE_MIN = 1.0  # Hz, the slowest rate the plane shows (model.js, RATE_MIN)
 MEASURED_DENSITY_MAX = 6.0  # cycles/octave
 MEASURED_FLOOR_DB = -40.0  # the picture's range below its peak, as the plane's
 ENV_FS = 1000.0  # sonore's envelope rate for octave() and from_blobs
@@ -317,14 +325,17 @@ def measured(sound: so.Sound, state: Mapping[str, Any]) -> so.ModulationSpectrum
 
 def measured_picture(spectrum: so.ModulationSpectrum) -> dict[str, Any]:
     """The measured spectrum on the plane's range as 8-bit levels, 0 at
-    ``MEASURED_FLOOR_DB`` below the peak and 255 at it, the peak taken away
-    from rate 0 (the long-term spectrum, which the plane does not show).
+    ``MEASURED_FLOOR_DB`` below the peak and 255 at it, the peak taken over
+    the rates the plane shows (1 Hz and faster). Slower rates, rate 0 (the
+    long-term spectrum) among them, are not shown; on the harmonic carrier
+    the peak at 0.33 Hz left the brightest cell shown 11 to 15 dB down
+    (issue #139).
     Rows are densities from 0 up, columns rates from the most negative."""
     rate_shown = np.abs(spectrum.w_t) <= MEASURED_RATE_MAX
     density_shown = spectrum.w_f <= MEASURED_DENSITY_MAX + 1e-9
     level = spectrum.level[np.ix_(density_shown, rate_shown)]
     rates = spectrum.w_t[rate_shown]
-    peak = level[:, np.abs(rates) > 0].max()
+    peak = level[:, np.abs(rates) >= MEASURED_RATE_MIN - 1e-9].max()
     scaled = np.round(255 * (1 - np.clip(level - peak, MEASURED_FLOOR_DB, 0) / MEASURED_FLOOR_DB))
     return {
         "data": np.ascontiguousarray(scaled, dtype=np.uint8).tobytes(),

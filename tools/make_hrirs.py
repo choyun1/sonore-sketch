@@ -3,7 +3,7 @@
 The tab uses the MIT KEMAR measurements (Gardner & Martin, 1995), normal
 pinna, which MIT provides "without any usage restrictions", asking only that
 the authors be cited. This script reads their SOFA file and writes the IRs
-and directions as float32 arrays in a compressed ``.npz``, so the browser
+as float32 and the directions as float64 in a compressed ``.npz``, so the browser
 needs no ``h5py``. The IRs are kept as measured; the tab's loader puts back
 the travel time the files leave out (W4).
 
@@ -29,7 +29,7 @@ def main(sofa_path: str) -> None:
     np.savez_compressed(
         OUT,
         irs=hrirs.irs.astype(np.float32),
-        positions=hrirs.positions.astype(np.float32),
+        positions=hrirs.positions,  # float64: in float32 the -40° ring loads just below -40° (issue #130)
         fs=np.array(hrirs.fs),
     )
     print(f"{hrirs} -> {OUT} ({OUT.stat().st_size / 1e6:.2f} MB)")
