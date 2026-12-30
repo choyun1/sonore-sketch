@@ -183,3 +183,13 @@ def test_a_copy_above_the_sampling_rate_is_silent_or_cut():
     rising = scatter_events._event_at(knobs, 2.0).data[:, 0]  # 4 to 12 kHz: heard up to 8 kHz, then silent
     assert np.any(rising[: len(rising) // 3]) and not np.any(rising[-len(rising) // 3 :])
     assert not np.any(scatter_events._event_at(scatter_events._knobs(state(event="pip", frequency=5000.0)), 2.0).data)
+
+
+def test_a_noise_band_wholly_above_the_ceiling_is_refused_not_silent():
+    # Noise stops at 0.45 fs (7200 Hz at 16 kHz); a band from 7300 to 7500 Hz was
+    # all zeros with no message (issue #126). It is refused, naming the ceiling.
+    state = {**scatter_events.DEFAULTS, "scatter_events": 1, "duration": 1.0, "fs": 16000, "event": "noise",
+             "noise_low": 7300.0, "noise_high": 7500.0, "seed": 0}
+    with pytest.raises(ValueError, match="above 7200 Hz"):
+        scatter_events.check(state)
+    scatter_events.check({**state, "noise_low": 7100.0})  # a band that reaches below the ceiling is heard

@@ -16,6 +16,13 @@ fixture's history and the pull requests named.
 The page has no releases; entries are dated by the day the change was
 merged.
 
+## 2026-12-30: Scatter events refuses a noise band above its ceiling (#126)
+
+- **Scatter events**: a noise burst whose band lies wholly above 0.45
+  times the sampling rate (7200 Hz at 16 kHz) played silence with no
+  message; it is now refused with a message. Every other sound is
+  unchanged (the fingerprints did not move).
+
 ## 2026-12-30: Take the source gives back the breathiness (#124)
 
 - **Draw a voice**, Take the source: the breathiness line it draws was
