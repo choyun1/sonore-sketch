@@ -328,8 +328,8 @@ live page from the README.
 Not about streaming, but measured on the way: Draw a voice's starting
 drawing takes 0.8 s at 2 s and 94 s at 30 s natively (V3), far more than
 in proportion (15 times the duration, about 115 times the time). Every
-other tab grows about in proportion. Worth its own look before L7 adds
-recordings to Draw a voice.
+other tab grows about in proportion. The cause should be found before L7 adds
+recordings to Draw a voice (filed as #153 on 2026-12-30).
 
 (2026-12-30: V3's table as printed does not show "about in proportion":
 Draw spectrogram grows 45 times and Draw modulation 40 times for 15 times

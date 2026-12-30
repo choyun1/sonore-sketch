@@ -498,7 +498,7 @@ same quantity the blobs draw, and the two can be compared directly.
 modulation, here sonore's own `to_sound(iterations=n)`, taken one round at
 a time. On the source's own fine structure an erasure is barely heard
 without it: removing every rate above 4 Hz leaves 2.5 dB less power at
-6–40 Hz with no iterations, 11.6 dB with 5 and 14.7 dB with 20 (`erase_modulation.md`, E-M3).
+6–40 Hz with no iterations, 11.6 dB with 5, and 14.7 dB with 20 (`erase_modulation.md`, E-M3).
 
 ### Draw path
 

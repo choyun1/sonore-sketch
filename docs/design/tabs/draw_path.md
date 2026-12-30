@@ -11,7 +11,7 @@ request as this document. A speed track was proposed afterwards
 (2026-10-14, "A speed track" below); Cho chose W7 (a), along the path,
 and W8 stands at its recommendation. Built the same day.
 
-Open issues: none. (#130 and #131 were fixed 2026-12-30.)
+Open issues: #151 (W5) and #152 (W7). (#130 and #131 were fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_draw_path.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -417,7 +417,7 @@ have energy above 8 kHz, but not for the syllable train (−140.9 dB re
 total above 8 kHz) or for a recording, which is decoded at the page's
 rate first (W-M4, note of this date). For those two sources 32 kHz adds
 render time and no elevation cue. Whether to decode a recording at 32 kHz
-for this tab is left for Cho.
+for this tab is left for Cho (#151).
 
 **W6. Timing.** The stroke's own timing stretched to the page's duration,
 or a constant speed along the drawn shape. *Recommended:* the stroke's own
@@ -464,7 +464,7 @@ point under the cursor slides while you draw. *Recommended:* (a).
 `src/sonore_sketch/draw_path.py` and the speed track in
 `app/draw_path/tab.js`, with an Even speed button; checked by
 `test_an_even_speed_track_moves_at_one_speed_whatever_the_drawing`,
-`test_a_slower_part_of_the_speed_track_takes_longer` and
+`test_a_slower_part_of_the_speed_track_takes_longer`, and
 `test_the_page_puts_the_path_in_time_as_python_does`.
 *What came of it (2026-12-30):* a trade-off this decision did not state. Because elevation
 stays on page time while speed is laid out along the path, editing the
@@ -475,7 +475,7 @@ pass with elevation stepping to 60° at 0.5 s, the rise comes at azimuth
 the elevation track the sliding that counted against (b). Two options
 not weighed here: put elevation on the path's fraction too, or keep (b)
 but freeze the time-to-place mapping during a drag and recompute it on
-release. Not taken up; for Cho.
+release. Not taken up; for Cho (#152).
 
 **W8. The slowest speed.** With (a), a speed of zero would take forever,
 so the track has a floor, 1/20 of its top [estimate: slow enough to

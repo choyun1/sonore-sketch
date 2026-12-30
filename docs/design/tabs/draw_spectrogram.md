@@ -74,9 +74,9 @@ and `app/draw_spectrogram/`; tests: `tests/test_draw_spectrogram.py`,
 
 Tracks lets you draw the parameters of a voice. Painted is one step up in
 abstraction (`../app.md`, D7): you draw the spectrogram itself, the picture
-people already read, and hear it. It is the most direct way to ask "what
-does this shape sound like?": a glide, a gap in a band, a chord of noise
-bands, a formant transition without a voice behind it.
+people already read, and hear it. It lets the reader hear what a drawn shape
+sounds like, such as a glide, a gap in a band, a chord of noise bands,
+or a formant transition without a voice behind it.
 
 ## How the claims are verified
 

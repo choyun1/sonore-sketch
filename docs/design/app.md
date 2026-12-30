@@ -103,13 +103,13 @@ Every tab has the same parts:
    background worker.
 4. **A picture of the result**, made by sonore from the sound that came
    out: its spectrogram always, and the tab's own view of it where that
-   means something. Seeing the drawn target beside what the sound actually
-   has is part of the lesson (for a modulation spectrum, a noise carrier
-   adds modulation of its own; `to_sound`'s docstring measures it).
+   means something. The drawn target is shown beside what the sound
+   actually has, so the reader can see where they differ (for a modulation
+   spectrum, a noise carrier adds modulation of its own; `to_sound`'s docstring measures it).
 
 The shell around the tabs is shared: play and stop, a level meter, the
 waveform and spectrogram of the last result, A/B against a loaded
-recording, undo, save, and open, export WAV, and a progress note while sonore
+recording, undo, save and open, export WAV, and a progress note while sonore
 loads.
 
 ### Candidate tabs

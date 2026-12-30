@@ -52,7 +52,7 @@ merged.
   1.3 dB.
 - **Draw path**: the HRIR file stores its directions as float64, so the
   −40° ring loads at −40° and a path at −40° and an azimuth of 45°, 135°,
-  225° or 315° renders instead of being refused (#130). The IRs are
+  225°, or 315° renders instead of being refused (#130). The IRs are
   unchanged and the fingerprints did not move.
 - **Erase modulation**: the clipping note now says that its figure is the
   first synthesis's, and that the iterations clip quietly and can clip
@@ -157,7 +157,7 @@ merged.
 - **Quilt a sound:** one segment fewer, and the join is searched over
   every shift at the sound's ends (#89). Quilt a sound had no
   fingerprint case then, so its size was not measured.
-- Draw spectrogram, Draw path, Scatter events, Erase spectrogram and
+- Draw spectrogram, Draw path, Scatter events, Erase spectrogram, and
   Erase modulation on the source did not change.
 
 ## 2026-10-14: the fingerprints (#58)
