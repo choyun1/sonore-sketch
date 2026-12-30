@@ -27,7 +27,7 @@ merged.
   "tones" moved by at most 14.7 dB over time and, in bands, by a median
   of 2.9 dB and at most 64.8 dB; the largest drops are above 4 kHz,
   where the random phase's clipped envelopes had filled in the quiet
-  bands. From about 80 Hz to 3.6 kHz its band levels are now within
+  bands. From about 90 Hz to 2.8 kHz its band levels are now within
   3.5 dB of the source carrier's case. The noise carrier is unchanged.
 - **Links** carry only the tab shown and the tabs it takes its source
   from (#142); a link opened on the starting page's Draw speech goes from
