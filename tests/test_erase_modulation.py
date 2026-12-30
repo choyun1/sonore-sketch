@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import sonore as so
 
-from sonore_sketch import erase_modulation, page, sources
+from sonore_sketch import erase_modulation, page, shared, sources
 
 STATE = {
     "erase_modulation": 1, "sonore": "0.11.0", "duration": 1.0, "fs": 16000, "source": "syllables", "carrier": "source",
@@ -142,3 +142,11 @@ def _run(state):
         except StopIteration as done:
             assert fractions == sorted(fractions) and fractions[-1] == 1
             return done.value[:2]
+
+
+def test_the_clipping_note_is_the_last_pass_not_the_first():
+    # issue #132: iterate clips quietly, so the note read only the first synthesis
+    # (14% at 3 s while five iterations ended at 22%). The last pass is reported.
+    first = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 0}))[2]
+    last = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 5}))[2]
+    assert last > first + 0.03

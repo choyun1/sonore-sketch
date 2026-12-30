@@ -165,7 +165,7 @@ def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
     what comes next, ``shared.Step``) before the source and after the
     source, its analysis, the first synthesis and each iteration, and returns
     ``(sound, the source's modulation spectrum, the fraction of envelope
-    values sonore clipped)``. An edit that would need envelopes below zero
+    values sonore clipped in the last pass)``. An edit that would need envelopes below zero
     is clipped, and sonore warns (E9); the page shows the fraction as a
     note, not an error."""
     check(state)
@@ -189,9 +189,23 @@ def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
     clipped = clipped_fraction(caught)
     yield 3 / total, shared.iteration_text(0, iterations)
     for i in range(iterations):  # to_sound's own iterations, one at a time (as on the Draw modulation tab)
+        if i == iterations - 1:
+            clipped = last_clipped(edited, sound)
         sound = edited.iterate(sound)
         yield (i + 4) / total, shared.iteration_text(i + 1, iterations)
     return (sound.normalize() if sound.rms > 0 else sound), spectrum, clipped
+
+
+def last_clipped(edited: so.ModulationSpectrum, sound: so.Sound) -> float:
+    """The fraction of envelope values the next ``iterate`` of ``sound``
+    clips. ``iterate`` clips quietly, so the note read only the first
+    synthesis: 14% at the starting mask while the sound played, after five
+    iterations, was 22% clipped (issue #132). This rebuilds the envelopes
+    ``iterate`` will, from the same phase, with the warning on."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        edited.to_envelopes(phase=edited.modulation_phase(sound))
+    return clipped_fraction(caught)
 
 
 def clipped_fraction(caught) -> float:
