@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 
 import { clearTab, defaultPage, openDocument, tabState, withRecording } from "../../app/document.js";
-import { BARS, GROUPS, ITERATION_RANGE, LABELS, SNR_RANGE, check, toggled } from "../../app/match_texture/model.js";
+import { BARS, GROUPS, ITERATION_RANGE, LABELS, SNR_RANGE, check, toggled, withGroups } from "../../app/match_texture/model.js";
 import { LABELS as QUILT_LABELS } from "../../app/quilt_sound/model.js";
 import { tabFromHash } from "../../app/share.js";
 
@@ -24,7 +24,7 @@ test("the tab starts on rain made here, keeping everything, 10 iterations, at 2 
   const state = tabState(defaultPage("match_texture"), "match_texture");
   assert.deepEqual(state, {
     match_texture: 1, sonore: state.sonore, duration: 2, fs: 16000, source: "rain",
-    keep: ["marginals", "modulation", "correlations"], iterations: 10, seed: 1,
+    keep: ["marginals", "modulation", "correlation", "c1", "c2"], iterations: 10, seed: 1,
   });
 });
 
@@ -33,7 +33,7 @@ test("its sources are Quilt a sound's", () => {
 });
 
 test("a group switched on or off keeps the groups in order", () => {
-  assert.deepEqual(toggled(["correlations"], "marginals", true), ["marginals", "correlations"]);
+  assert.deepEqual(toggled(["c2"], "marginals", true), ["marginals", "c2"]);
   assert.deepEqual(toggled(["marginals", "modulation"], "marginals", false), ["modulation"]);
   assert.deepEqual(toggled([], "modulation", false), []);
 });
@@ -61,4 +61,11 @@ test("a recording opened here becomes the source, and Clear leaves the settings 
   assert.equal(tabState(page, "match_texture").recording.name, "a.wav");
   const changed = { ...page, match_texture: { ...page.match_texture, keep: ["modulation"], iterations: 3 } };
   assert.deepEqual((await clearTab(changed, "match_texture")).match_texture, changed.match_texture);
+});
+
+test("a section saved with the three groups opens with the five boxes ticked as it imposed", () => {
+  // #137: "correlations" held the band correlation, C1 and C2
+  assert.deepEqual(withGroups({ keep: ["correlations", "marginals"] }).keep, ["marginals", "correlation", "c1", "c2"]);
+  assert.deepEqual(withGroups({ keep: ["modulation"] }).keep, ["modulation"]);
+  assert.throws(() => check({ ...withGroups({ source: "rain", keep: ["spectrum"], iterations: 1, seed: 1 }) }), /keep/);
 });

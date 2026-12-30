@@ -16,6 +16,32 @@ fixture's history and the pull requests named.
 The page has no releases; entries are dated by the day the change was
 merged.
 
+## 2026-12-30: Cho's answers to the design reviews' questions
+
+- **Erase modulation**, tones carrier: the tones now keep the source's
+  timing, putting the edited envelopes, with the source's modulation
+  phase, on tones (#133). Before, the phase was drawn at random, so the
+  syllable rhythm was lost: with nothing erased on the 2 s syllable
+  train, the result's envelopes correlated 0.358 with the source's and
+  now 0.906 (`tools/measure_tones_timing.py`). The fingerprint case
+  "tones" moved by at most 14.7 dB over time and, in bands, by a median
+  of 2.9 dB and at most 64.8 dB; the largest drops are above 4 kHz,
+  where the random phase's clipped envelopes had filled in the quiet
+  bands. From about 90 Hz to 2.8 kHz its band levels are now within
+  3.5 dB of the source carrier's case. The noise carrier is unchanged.
+- **Links** carry only the tab shown and the tabs it takes its source
+  from (#142); a link opened on the starting page's Draw speech goes from
+  10,751 to 1,183 characters. The other tabs open at their defaults.
+  Saved files still hold every tab, and old links keep opening.
+- **Match a texture** has five boxes, one per class in the paper
+  (Envelope marginals, Modulation power, Band correlation, C1, C2) where
+  it had three (#137). A file or link saved with the three boxes opens
+  with the same classes imposed and plays the same; the fingerprints did
+  not move. Only C2 now needs 0.32 s.
+- **Erase spectrogram** offers a 5 ms window besides the 32 ms default
+  (#144), for erasing moments shorter than about 30 ms. The default and
+  saved files play as before.
+
 ## 2026-12-30: smaller fixes from the design reviews
 
 - **Draw a voice**: a time that falls on a breakpoint at 0 is now

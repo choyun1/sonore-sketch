@@ -18,7 +18,9 @@ frequency from 0 Hz to Nyquist (F4), its columns equal fractions of
 syllable train keep their seconds when the duration changes, and time past
 ``span`` is not erased. The sound is
 ``(stft * gains).to_sound()``, sonore's least-squares resynthesis, with a
-32 ms Hann window and a hop of a quarter of it (F5).
+Hann window (``window``) and a hop of a quarter of it: 32 ms by default,
+which a cut in frequency needs (F5), or 5 ms, which a cut in time under
+about 30 ms needs (Cho, 2026-12-30; #144).
 """
 
 from __future__ import annotations
@@ -38,7 +40,11 @@ MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
 SOURCES = sources.SOURCES  # F2: the Erase modulation tab's
 ROWS, COLUMNS = 256, 256
 FLOOR_DB = -60.0  # a cut this deep removes the cell
-WINDOW_S = 0.032  # only a long window lets a cut in frequency come out as painted (erase_spectrogram.md, F5, F-M2, F-M3)
+WINDOW_S = 0.032  # the default: only a long window lets a cut in frequency come out as painted (erase_spectrogram.md, F5, F-M2, F-M3)
+# A short window for cuts in time: a 15.6 ms gap in noise comes out at -15 dB
+# with 32 ms and silent with 5 ms (erase_spectrogram.md, F5's 2026-12-30 lines; #144).
+SHORT_WINDOW_S = 0.005
+WINDOWS_S = (WINDOW_S, SHORT_WINDOW_S)
 PICTURE_FLOOR_DB = -80.0  # the pictures' range below the source's loudest cell
 
 
@@ -53,9 +59,11 @@ def check(state: Mapping[str, Any]) -> None:
         raise ValueError(f"'fs' must be a positive sampling rate, not {fs!r}")
     if state.get("source") not in SOURCES:
         raise ValueError(f"'source' must be one of {SOURCES}, not {state.get('source')!r}")
-    shape = (state.get("rows"), state.get("columns"), state.get("floor_db"), state.get("window"))
-    if shape != (ROWS, COLUMNS, FLOOR_DB, WINDOW_S):
-        raise ValueError(f"the mask must be {ROWS} rows x {COLUMNS} columns with a floor of {FLOOR_DB:g} dB and a {WINDOW_S:g} s window")
+    shape = (state.get("rows"), state.get("columns"), state.get("floor_db"))
+    if shape != (ROWS, COLUMNS, FLOOR_DB):
+        raise ValueError(f"the mask must be {ROWS} rows x {COLUMNS} columns with a floor of {FLOOR_DB:g} dB")
+    if state.get("window") not in WINDOWS_S:
+        raise ValueError(f"'window' must be one of {WINDOWS_S} s, not {state.get('window')!r}")
     span = state.get("span")
     if span is not None and not (number(span) and span > 0):
         raise ValueError(f"'span' must be a positive number of seconds, not {span!r}")
@@ -105,8 +113,8 @@ def gains(cut_db: np.ndarray, f: np.ndarray, t: np.ndarray, span: float, fs: flo
 # --- the sound -------------------------------------------------------------------------
 
 
-def frame() -> so.GaborFrame:
-    return so.GaborFrame(WINDOW_S, WINDOW_S / 4)
+def frame(window: float = WINDOW_S) -> so.GaborFrame:
+    return so.GaborFrame(window, window / 4)
 
 
 def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
@@ -119,7 +127,8 @@ def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
     yield 0.0, "Making the source"
     original = sources.source(state, silent="there is nothing to erase")
     yield 1 / 3, "Erasing and resynthesizing"
-    analysis = frame().analyze(original)
+    window = float(state["window"])
+    analysis = frame(window).analyze(original)
     duration, fs = float(state["duration"]), float(state["fs"])
     span = float(state.get("span", duration))
     gain = gains(cuts(state), analysis.f, analysis.t, span, fs)
@@ -129,7 +138,7 @@ def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
     sound = so.Sound(out.data[: original.n_samples], original.fs)
     yield 2 / 3, "Measuring the result"
     # the result's STFT before it is normalized, so it is on the source's scale
-    return (sound.normalize() if sound.rms > 0 else sound), analysis, frame().analyze(sound)
+    return (sound.normalize() if sound.rms > 0 else sound), analysis, frame(window).analyze(sound)
 
 
 def synthesize(state: Mapping[str, Any]) -> so.Sound:

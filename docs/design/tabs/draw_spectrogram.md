@@ -18,7 +18,7 @@ P3's frequency range, which goes down to 100 Hz; the numbers below are
 measured at that range. Built: step 1 of the order of work below, then steps 2
 and 3 together, so the tab arrived audible.
 
-Open issues: #142. (#134 was fixed 2026-12-30.)
+Open issues: none. (#134 was fixed and #142 answered 2026-12-30: a link carries only the tab shown, app.md D8.)
 
 This project is AI-assisted: the document and `tools/measure_paint_grid.py`
 were drafted by Claude (Claude Code), for Cho to review.

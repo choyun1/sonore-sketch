@@ -16,7 +16,7 @@ each with its own design document in `tabs/`.
 README's table of tabs; the seven added since are listed under "Order of
 work".)
 
-Open issues: #112, #113, #114, #115, #116, #117, #118, #119, #120, #121, #122, #123, #136, #142, #143, #145.
+Open issues: #112, #113, #114, #115, #116, #117, #118, #119, #120, #121, #122, #123, #136, #143, #145.
 
 This project is AI-assisted: the documents and the scripts in `tools/` were
 drafted by Claude (Claude Code) for Cho to review.
@@ -438,6 +438,15 @@ part alone is 2,984 bytes. The size grows with each tab added. Whether a
 link should carry only the tab shown is not decided. (2) `#tab=` now
 takes 12 names, `TAB_NAMES` in `app/share.js` (for example `draw-a-voice`
 and `match-a-texture`), not the five above.
+*What came of it (2026-12-30, later):* Cho chose that a link carry only the
+tab shown (#142, "all as recommended"). `forLink` now keeps the tab shown
+and any tab whose sound it takes as its source (and theirs); the other
+tabs open at their defaults, Draw speech's word stretched to the
+duration. The starting page's link opened on Draw speech is now 1,183
+characters (887 bytes of JSON), on Draw modulation 490, on Draw
+spectrogram 4,142 (`encodeState` on `forLink(defaultPage(tab))`, Node,
+2026-12-30; `tests/js/erase_modulation.test.mjs` checks what a link keeps
+and that it opens). A saved file still holds every tab.
 
 **D9. Generality.**
 Build the three primitives and the tab contract, and nothing more general
@@ -590,8 +599,8 @@ Filed as issues:
 
 Not taken up:
 
-- None. Whether a link should carry only the tab shown (D8) is left as an
-  open question for Cho, noted there.
+- None. Whether a link should carry only the tab shown (D8) was asked and
+  answered on 2026-12-30: it does (#142).
 
 ## References
 

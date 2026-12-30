@@ -31,7 +31,7 @@ import {
 } from "../plot.js";
 import { LevelCache, applyCut, dab, dabsAlong, typedNumber } from "../draw_spectrogram/model.js";
 import { attachSourceControls, sourceFieldset } from "../sources.js";
-import { COLUMNS, FLOOR_DB, ROWS, blank, retime } from "./model.js";
+import { COLUMNS, FLOOR_DB, ROWS, WINDOWS, blank, retime } from "./model.js";
 
 const MARGIN = { left: 52, right: 10, top: 8, bottom: 22 };
 const CACHE = 200; // decoded masks kept, so undo and redo are instant
@@ -56,7 +56,7 @@ export function createEraseSpectrogramTab(root, { commit, openRecording, hasReco
         <section class="panel-box design-box">
           <h3 class="panel-group" title="What you paint: what to erase from the source's spectrogram">Design</h3>
           <div class="panel-stack">
-            <canvas class="filter-plane" title="The source's spectrogram (32 ms window); what you paint is turned down or removed"></canvas>
+            <canvas class="filter-plane" title="The source's spectrogram, in the window chosen under Window; what you paint is turned down or removed"></canvas>
           </div>
         </section>
         <section class="panel-box result-box">
@@ -76,17 +76,22 @@ export function createEraseSpectrogramTab(root, { commit, openRecording, hasReco
           <label class="field" title="How much of the brush's radius fades out at its edge">Softness <input type="range" class="softness" min="0" max="1" step="0.05" value="0.4"></label>
           <label class="field" title="How deep Erase goes: ${FLOOR_DB} dB removes what it covers">Depth <input type="number" class="cut" min="${FLOOR_DB}" max="-1" step="1" value="${FLOOR_DB}"> dB</label>
         </fieldset>
+        <fieldset><legend>Window</legend>
+          <label class="field" title="The spectrogram the erasing is done on: 32 ms keeps a cut in frequency (a harmonic) as painted; 5 ms keeps a cut in time shorter than about 30 ms">Window
+            <select class="window">${WINDOWS.map(([seconds, label]) => `<option value="${seconds}">${label}</option>`).join("")}</select></label>
+        </fieldset>
         <p class="hint">Paint on the spectrogram to erase that part of the sound; right-drag restores it. Harmonics are the evenly spaced lines, so one is a straight stroke. Space plays.</p>
       </aside>
     </div>`;
   const query = (selector) => root.querySelector(selector);
   const canvas = query("canvas.filter-plane");
   const ui = {
-    size: query(".size"), softness: query(".softness"), cut: query(".cut"),
+    size: query(".size"), softness: query(".softness"), cut: query(".cut"), window: query(".window"),
     result: query("canvas.filter-result"), wave: query("canvas.wave"),
   };
   ui.size.before(numberBox(ui.size, { digits: 0 }).box);
   ui.softness.before(numberBox(ui.softness).box);
+  ui.window.addEventListener("change", () => commit({ ...state, window: Number(ui.window.value) }));
   for (const input of root.querySelectorAll('input[name="erase-spectrogram-mode"]')) input.addEventListener("change", () => (mode = input.value));
   function setMode(next) {
     mode = next;
@@ -117,7 +122,7 @@ export function createEraseSpectrogramTab(root, { commit, openRecording, hasReco
 
   // The source's identity: its picture is kept while only the mask changes.
   const sourceKey = (tabState) =>
-    JSON.stringify([tabState.source, tabState.duration, tabState.fs, tabState.draw_speech ?? null, tabState.recording?.pcm16.length ?? 0, tabState.recording?.name ?? ""]);
+    JSON.stringify([tabState.source, tabState.window, tabState.duration, tabState.fs, tabState.draw_speech ?? null, tabState.recording?.pcm16.length ?? 0, tabState.recording?.name ?? ""]);
 
   const showSettings = attachSourceControls(root, { state: () => state, commit, openRecording, hasRecording, log });
 
@@ -330,8 +335,9 @@ export function createEraseSpectrogramTab(root, { commit, openRecording, hasReco
     setDocument(next) {
       stroke = null;
       state = next;
-      if (source && source.key !== sourceKey(next)) source = null; // another source: its picture is not this one's
+      if (source && source.key !== sourceKey(next)) source = null; // another source or window: its picture is not this one's
       showSettings();
+      ui.window.value = String(next.window);
       const decoded = cache.get(next.levels);
       if (decoded) {
         bytes = retime(decoded, next.span, next.duration);

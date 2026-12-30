@@ -187,6 +187,12 @@ def steps(state: Mapping[str, Any]) -> Iterator[shared.Step]:
         warnings.simplefilter("always")
         if carrier == "source":
             sound = edited.to_sound(carrier=original)
+        elif carrier == "tones":
+            # The tones keep the source's modulation phase, so its syllable timing
+            # stays and only the fine structure is replaced: with a random phase,
+            # as to_sound draws, the envelopes' correlation with the unedited
+            # syllable train fell to 0.52 (Cho, 2026-12-30; #133).
+            sound = edited.to_envelopes(carrier=original).to_sound(carrier="tone", fs=float(state["fs"]))
         else:
             fs, seed = float(state["fs"]), int(state.get("seed", 1))
             carried = shared.modulation_carrier(carrier, original.duration, fs, seed)

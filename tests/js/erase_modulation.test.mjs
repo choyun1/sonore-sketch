@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 
 import { decodeLevels } from "../../app/draw_spectrogram/model.js";
-import { defaultPage, forLink, openDocument, tabState, upgrade, withRecording, withTabState } from "../../app/document.js";
+import { TABS, defaultPage, forLink, openDocument, tabState, upgrade, withRecording, withTabState } from "../../app/document.js";
 import {
   COLUMNS,
   EXAMPLE_LEVELS,
@@ -79,4 +79,22 @@ test("bad sections are refused", () => {
   assert.throws(() => check({ ...state, iterations: 21 }), /iterations/);
   assert.throws(() => check({ ...state, columns: 100 }), /193 columns/);
   assert.throws(() => checkRecording({ name: "x", fs: 0, pcm16: "" }), /recording/);
+});
+
+test("a link carries the tab shown and the tabs it takes its source from, and opens", () => {
+  // #142: a link carried every tab's state (10,751 characters for the starting page)
+  const start = defaultPage("draw_room");
+  const page = { ...start, draw_room: { ...start.draw_room, source: "draw_modulation" }, draw_modulation: { ...start.draw_modulation, items: [] } };
+  const link = forLink(page);
+  const tabs = Object.keys(link).filter((key) => TABS.includes(key)).sort();
+  assert.deepEqual(tabs, ["draw_modulation", "draw_room"]);
+  const opened = openDocument(JSON.parse(JSON.stringify(link)));
+  assert.deepEqual(opened.draw_room, page.draw_room);
+  assert.deepEqual(opened.draw_modulation, page.draw_modulation);
+  assert.deepEqual(opened.erase_modulation, start.erase_modulation);
+  const alone = forLink(defaultPage("erase_modulation"));
+  assert.deepEqual(Object.keys(alone).filter((key) => TABS.includes(key)), ["erase_modulation"]);
+  const reopened = openDocument(JSON.parse(JSON.stringify(alone)));
+  assert.deepEqual(reopened.draw_speech, defaultPage("erase_modulation").draw_speech); // the word at 2 s, as on the starting page
+  assert.ok(JSON.stringify(alone).length < JSON.stringify(defaultPage("erase_modulation")).length / 3);
 });

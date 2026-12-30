@@ -89,6 +89,14 @@ export function defaultPage(tab = "draw_speech") {
   };
 }
 
+// The Draw speech tab's starting word at `duration`, stretched from its own
+// 0.6 s as any change of duration would.
+function defaultSpeechSection(duration) {
+  const word = drawSpeech.defaultDocument();
+  const { mode, params } = word.duration === duration ? word : drawSpeech.stretch(word, duration);
+  return { mode, params };
+}
+
 // The Draw a voice tab's starting voice, made for START_DURATION, stretched
 // to `duration` as any change of duration would stretch it.
 const voiceAt = (duration) => (duration === START_DURATION ? drawVoice.defaultSection() : drawVoice.stretchSection(drawVoice.defaultSection(), START_DURATION, duration));
@@ -113,9 +121,12 @@ export function upgrade(opened) {
   if (opened?.app !== APP || opened.version !== VERSION) {
     throw new Error(`not a sonore-sketch document of version ${VERSION}, or a TrackDraw document of format ${drawSpeech.FORMAT}`);
   }
-  // A tab added since the document was saved starts from its default.
+  // A tab added since the document was saved, or left out of a link, starts
+  // from its default; Draw speech's word is stretched to the duration, as
+  // the starting page's is on every other tab.
   return {
     ...opened,
+    draw_speech: opened.draw_speech ?? defaultSpeechSection(opened.duration),
     draw_spectrogram: opened.draw_spectrogram ?? drawSpectrogram.defaultSection(),
     draw_modulation: opened.draw_modulation ?? drawModulation.defaultSection(),
     erase_modulation: opened.erase_modulation ?? eraseModulation.defaultSection(),
@@ -123,7 +134,7 @@ export function upgrade(opened) {
     draw_path: opened.draw_path ?? drawPath.defaultSection(),
     scatter_events: scatterEvents.withDefaults(opened.scatter_events ?? {}),
     quilt_sound: opened.quilt_sound ?? quiltSound.defaultSection(),
-    match_texture: opened.match_texture ?? matchTexture.defaultSection(),
+    match_texture: matchTexture.withGroups(opened.match_texture ?? matchTexture.defaultSection()),
     draw_voice: opened.draw_voice ?? voiceAt(opened.duration),
     draw_room: opened.draw_room ?? drawRoom.defaultSection(),
     draw_harmonics: opened.draw_harmonics ?? drawHarmonics.defaultSection(),
@@ -224,9 +235,22 @@ export function withTabState(page, tab, state) {
 }
 
 // The document as a link holds it: without a recording (erase_modulation.md, E1).
+// A link carries the tab shown and the tabs whose sound it takes as its
+// source (and theirs), not every tab: with every tab the starting page's
+// link was 10,751 characters and grew with each tab drawn on (Cho,
+// 2026-12-30, app.md D8; #142). The tabs left out open at their defaults.
+// The recording never goes in a link.
 export function forLink(page) {
   const { recording: _recording, ...rest } = page;
-  return rest;
+  const kept = new Set();
+  const visit = (tab) => {
+    if (kept.has(tab) || !(tab in rest)) return;
+    kept.add(tab);
+    const source = rest[tab]?.source;
+    if (TABS.includes(source)) visit(source);
+  };
+  visit(rest.tab);
+  return Object.fromEntries(Object.entries(rest).filter(([key]) => !TABS.includes(key) || kept.has(key)));
 }
 
 // A recording opened in the page on `tab` (which takes it as its source),

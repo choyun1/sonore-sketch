@@ -549,11 +549,11 @@ def main() -> None:
                 assert page.evaluate(f"[...document.querySelector('#tab-match_texture canvas.{canvas_name}').getContext('2d').getImageData(120, 80, 1, 1).data].some((v) => v > 0)"), canvas_name
             page.fill("#tab-match_texture .iterations", "2")
             page.press("#tab-match_texture .iterations", "Enter")
-            page.uncheck("#tab-match_texture .keep[value=correlations]")
-            assert page_document_in(page)["match_texture"]["keep"] == ["marginals", "modulation"]
+            page.uncheck("#tab-match_texture .keep[value=c2]")
+            assert page_document_in(page)["match_texture"]["keep"] == ["marginals", "modulation", "correlation", "c1"]
             assert page_document_in(page)["match_texture"]["iterations"] == 2
             expect(status).to_contain_text("Made", timeout=120_000)
-            expect(page.locator("#tab-match_texture .texture-note")).to_contain_text("of the 6 classes imposed")
+            expect(page.locator("#tab-match_texture .texture-note")).to_contain_text("of the 8 classes imposed")
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
             print("Match a texture: the result, its source and the bars are drawn; iterations and the groups kept apply")
@@ -1050,7 +1050,8 @@ def main() -> None:
             page.wait_for_function("h => location.hash !== h", arg=before)
             expect(status).to_contain_text("Made", timeout=120_000)
             linked = page_document_in(page)
-            assert linked["duration"] == 1.5 and linked["erase_spectrogram"]["source"] == "file" and linked["erase_modulation"]["source"] == "draw_speech", (linked["erase_spectrogram"], linked["erase_modulation"]["source"])
+            # a link carries only the tab shown (app.md, D8; #142), so the other tabs are not in it
+            assert linked["duration"] == 1.5 and linked["erase_spectrogram"]["source"] == "file" and "erase_modulation" not in linked, linked["erase_spectrogram"]
             expect(page.locator("#tab-erase_spectrogram .recording-note")).to_contain_text("pulse.wav: 1.50 s")
             print("Erase spectrogram: a WAV file opened here is this tab's source, set the duration and was heard")
             # Record (streaming.md, L6), from Chromium's stand-in microphone (a tone)

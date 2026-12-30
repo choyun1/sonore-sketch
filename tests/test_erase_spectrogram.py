@@ -97,7 +97,7 @@ def test_a_link_without_the_recording_says_to_open_it_again():
 
 @pytest.mark.parametrize(
     "change, message",
-    [({"source": "radio"}, "'source'"), ({"rows": 128}, "256 rows"), ({"window": 0.005}, "window"), ({"levels": "AAAA"}, "deflated")],
+    [({"source": "radio"}, "'source'"), ({"rows": 128}, "256 rows"), ({"window": 0.01}, "window"), ({"levels": "AAAA"}, "deflated")],
 )
 def test_bad_states_say_what_is_wrong(change, message):
     with pytest.raises(ValueError, match=message):
@@ -129,3 +129,22 @@ def test_the_syllable_trains_pitch_keeps_its_seconds_whatever_the_duration():
         heard.append(np.interp(0.55, times, f0))
     assert np.allclose(heard, 119.0)
     assert sources._syllable_f0(2.0) == [[0.0, 2.0], [130.0, 90.0]]  # as measured, at 2 s
+
+
+def test_the_short_window_erases_a_moment_the_long_one_cannot():
+    # Cho, 2026-12-30 (#144): a 15.6 ms gap cut in 2 s of noise came out at -15 dB
+    # with the 32 ms window; with 5 ms it is far deeper (the review's c.py: silent)
+    fs, duration = 16000, 2.0
+    grid = np.zeros((erase_spectrogram.ROWS, erase_spectrogram.COLUMNS))
+    grid[:, 127:129] = -erase_spectrogram.FLOOR_DB  # 2 of 256 columns: 15.6 ms at 2 s, centered on 1 s
+    state = {**STATE, "duration": duration, "source": "file", "recording": noise_file(duration), "levels": erase_spectrogram.encode(grid)}
+    gap = slice(int(0.998 * fs), int(1.002 * fs))  # the gap's middle 4 ms, as the review measured
+
+    def gap_db(window):
+        sound = erase_spectrogram.synthesize({**state, "window": window})
+        return 10 * np.log10(max(np.mean(sound.data[gap, 0] ** 2), 1e-30) / np.mean(sound.data[:, 0] ** 2))
+
+    long, short = gap_db(0.032), gap_db(0.005)
+    assert long > -25 and short < -40
+    with pytest.raises(ValueError, match="'window'"):
+        erase_spectrogram.check({**state, "window": 0.01})
