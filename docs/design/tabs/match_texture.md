@@ -1,11 +1,11 @@
 # The Match a texture tab
 
-A ninth tab: pick a sound, choose which of its statistics to keep, and hear
-noise pushed until it has those statistics and nothing else. This is the
-experiment of McDermott & Simoncelli (2011). If a sound is a texture (rain,
-applause, a stream), its statistics are enough to make something that
-sounds like it. If it is not (speech, a melody), they are not. Each group of
-statistics you switch on adds something you can hear. The sound comes from
+This tab, the ninth, lets the reader pick a sound, choose which of its statistics
+to keep, and hear noise adjusted until it has those statistics and nothing
+else. This is the experiment of McDermott & Simoncelli (2011). In that paper,
+the statistics of a texture (rain, applause, a stream) were enough
+to make something that listeners judged to sound like it, and those of other sounds (speech,
+a melody) were not. The paper reports that each group of statistics added changes what is heard; that has not been checked by a listening test here [untested]. The sound comes from
 `sonore.texture.synth.synthesize`, and the tab follows sonore's
 [Sound textures](https://choyun1.github.io/sonore/gallery/textures.html)
 gallery page, with the reader choosing the statistics.
@@ -29,9 +29,9 @@ distributed, how fast they fluctuate, and how bands move together). For
 sounds such as rain, the result sounded like the original; for others, such
 as speech, it did not, although the statistics matched.
 
-What was built: a tab that measures a source's 1515 statistics with sonore,
-lets the reader keep the spectrum plus any of three groups (envelope
-marginals, modulation power, correlations), and runs sonore's synthesis one
+The tab that was built measures a source's 1515 statistics with sonore, lets
+the reader keep the spectrum plus any of five classes (envelope marginals,
+modulation power, band correlation, C1, and C2; three groups until #137), and runs sonore's synthesis one
 iteration at a time from seeded noise, at the page's duration. It shows the
 source's and result's spectrograms and a bar per statistic class giving how
 closely the result matches the source in dB. The tab starts on a rain made
@@ -66,14 +66,14 @@ here. Its browser run time has not been measured.
 
 ## Why
 
-Every other tab starts from a picture of one sound: a spectrogram, tracks,
-a modulation spectrum, a path. This one starts from a summary that throws
-away all of the sound's timing except its averages. The question it lets
-the reader answer by ear is: *what does the auditory system keep?* The
-ladder in the paper's Figure 3 is the lesson. With the spectrum alone, rain
-is a hiss. Add the envelope marginals and it crackles. Add modulation power
-and the crackle gets its rhythm. Add the correlations between bands and the
-drops become drops, because each one now hits many bands at once.
+The other tabs start from a picture of one sound, such as a
+spectrogram, tracks, a modulation spectrum, or a path. This one starts from a
+summary that keeps only averages over time, so the reader can hear which
+of a sound's properties those averages carry. The paper builds a ladder of
+syntheses (its Figure 5A, conditions 1 to 8): it reports that rain made from the spectrum alone sounds like
+a hiss, that adding the envelope marginals adds a crackle, that adding modulation
+power gives the crackle a rhythm, and that adding the correlations between bands
+makes the drops sound like drops, because each one then reaches many bands at once.
 
 (2026-12-30: the ladder is the paper's Figure 5A, conditions 1 to 8;
 Figure 3 shows measured modulation power and correlation statistics.
@@ -125,9 +125,9 @@ sonore release.
 
 ## Measurements
 
-**V1. One iteration costs about 0.4 s per second of sound.** [measure]
-Natively, on one core: 0.77 to 0.88 s per iteration for 2 s (median); 0.40,
-0.78 and 1.46 s for 1, 2, and 4 s with sonore's 20 kHz model; 0.46, 0.69 and
+**V1. Time per iteration.** [measure] Natively, on one core: 0.77 to 0.88
+s per iteration for 2 s (median); 0.40, 0.78, and 1.46 s for 1, 2,
+and 4 s with sonore's 20 kHz model; 0.46, 0.69, and
 1.24 s with the model at the page's 16 kHz. Measuring the source takes 0.1
 to 0.3 s. In the browser this is about 1.0 to 1.5 s per iteration for 2 s
 [estimate: by the factor of 1.3 to 1.7 in `../app.md`, M2]. Ten iterations
@@ -148,7 +148,7 @@ natively on one core, at 0.81 to 0.85 s per iteration for 2 s but 15.5 to
 one speech call and may not carry over [estimate], that is about 3.4 to 7.8
 minutes. Filed as #127, with timing in the browser as #123.
 
-**V2. Ten iterations get most of the way.** [measure] The average SNR over
+**V2. Average match after 1 to 30 iterations.** [measure] The average SNR over
 the eight classes, after 1, 2, 5, 10, 15, 20, and 30 iterations:
 
 | source | 1 | 2 | 5 | 10 | 15 | 20 | 30 |
@@ -171,7 +171,7 @@ statistics match, not whether a sound is a texture. The lower SNR of the
 syllables at 10 iterations (19.2 against 26.9 dB) is a smaller, separate
 observation.
 
-**V3. Each step of the ladder fixes the classes it adds, and only those.**
+**V3. Match of every class at each step of the ladder.**
 [measure] SNR in dB of every class after 20 iterations, rain:
 
 | imposed | mean | var | skew | kurt | env corr | mod power | C1 | C2 | spectrum |
@@ -196,7 +196,7 @@ not-imposed env mean at 23.8 dB, above the page's 20 dB line. The title
 holds for what the step adds (each class rises when imposed), not for the
 classes left out.
 
-**V4. The tab can stop between iterations at little cost.** [measure] The
+**V4. Cost of stepping one iteration at a time.** [measure] The
 page reports progress between steps (`shared.Step`), but `synthesize` runs
 all its iterations in one call. Ten calls of one iteration, each starting
 from the last (`init=`), against one call of ten: 8.8 s against 7.3 s (rain)
@@ -375,7 +375,7 @@ seed (`app/seed.js`), as Scatter events and Quilt a sound do.
 **T9. What is saved.** `{"match_texture": 1, "sonore": "0.8.0", "duration",
 "fs", "source", "keep": ["marginals", "modulation", "correlations"],
 "iterations": 10, "seed"}` plus the source's own section (`draw_speech`,
-`recording` or `drawing`), as Quilt a sound saves it.
+`recording`, or `drawing`), as Quilt a sound saves it.
 *Recommended:* as stated.
 
 *Decided (2026-10-28):* as recommended.
@@ -413,7 +413,7 @@ seed (`app/seed.js`), as Scatter events and Quilt a sound do.
   classes' match (V3); `tests/test_fingerprints.py` pins a 1 s case.
   (2026-12-30: the group test checks only env skew and kurtosis
   (marginals) and modulation power; no test checks the Correlations group,
-  the env mean or the env var. The fingerprint case is the syllables at
+  the env mean, or the env var. The fingerprint case is the syllables at
   1 s, 2 iterations.)
 - Not yet timed in the browser: V1's browser figures are still an estimate.
 
@@ -428,7 +428,7 @@ seed (`app/seed.js`), as Scatter events and Quilt a sound do.
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is still
 Claude checking Claude, and it does not replace review by Cho.
 
@@ -443,7 +443,7 @@ Fixed in this document:
   answered by V1's 2026-12-30 line, which marks them unsourced.
 - V2 and V3 were measured on an older rain, and the version labels are
   stale: answered by the dated notes under "How the claims are verified",
-  "What sonore provides" and T9.
+  "What sonore provides", and T9.
 - V4's timings did not reproduce in direction, and stepping restarts the
   conjugate-gradient count: answered by V4's 2026-12-30 line.
 - The tests check less than "As built" says: answered by the dated note in
@@ -462,7 +462,7 @@ Filed as issues:
   20 dB is on the average (`app/match_texture/tab.js`): part of #137; the
   dated note in "As built" records it.
 
-Not taken up: none.
+The headings of V1 to V4 and the opening of "Why" were reworded on 2026-12-30 to say what each measures, under Cho's rule on plain headings; they read "One iteration costs about 0.4 s per second of sound", "Ten iterations get most of the way", "Each step of the ladder fixes the classes it adds, and only those" (which V3's dated line shows is not true of the classes left out), and "The tab can stop between iterations at little cost". Not taken up: none.
 
 ## References
 

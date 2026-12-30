@@ -31,7 +31,7 @@ tab that takes a recording, with the recording's spectrogram drawn while it
 records (L6); on Draw a voice, the recording's pitch tracked while it
 records, so "Take from a sound" skips its pitch step (L7); and a README link
 to sonore's own live page instead of a live-analysis tab (L8). Playback
-before synthesis finishes (L2), a change to the start-up wait (L3) and
+before synthesis finishes (L2), a change to the start-up wait (L3), and
 hearing Erase modulation's iterations as they come (L5) were decided
 against.
 
@@ -65,7 +65,7 @@ against.
 [read] From sonore's CHANGELOG (0.10.0, 2026-10-29) and `sonore/core/stream.py`:
 
 - **Streams are analysis, not synthesis.** A view that streams has
-  `start(fs)`, `step(state, block)` and `finish(state)`; `so.stream(view,
+  `start(fs)`, `step(state, block)`, and `finish(state)`; `so.stream(view,
   blocks)` runs them over any blocks, and the parts joined (`concatenate`)
   equal the batch analysis of the whole sound bit for bit. What streams:
   the STFT (`GaborFrame`), cepstrum and MFCCs (with a fixed `reference=`),
@@ -82,7 +82,7 @@ against.
   newest sample by 0.110 s at every block, measured with the 2026-12-30 review's
   scratch script `docs/design/reviews/2026-12-30/streaming/f0_delay.py`.)
 - **A part of a stream cannot be resynthesized.** `STFT.is_whole` is false
-  for a part, and `to_sound`, `griffin_lim`, `synthesize` and `adjoint`
+  for a part, and `to_sound`, `griffin_lim`, `synthesize`, and `adjoint`
   refuse it. Nothing in sonore makes a sound one block at a time.
 - `live_blocks(fs, size)` reads a sound card through python-sounddevice
   (the new `live` extra). That is for a native Python; in a browser the
@@ -108,7 +108,7 @@ under 0.10.0 (PR #100).
 
 **V2. Startup is unchanged.** [measure] `import sonore`, fresh interpreter:
 0.9.0 1.05 s, 0.10.0 1.11 s. In the browser the import is about 3 s of the
-~5 s wait (sonore-sketch-load-time notes, PR #54), nearly all of it
+~5 s wait (app.md, M1; PR #54), nearly all of it
 `scipy.signal`; 0.10 adds modules but not that cost.
 
 **V3. The pictures hold back the sound on two tabs.** [measure] Each tab's
@@ -188,7 +188,7 @@ whole track), and sonore refuses to resynthesize a part of a stream
 algorithms (iterations over the whole envelope, least squares over the
 whole frame) have no causal form to stream.
 
-**The ~5 s start.** Unchanged (V2). The time is Pyodide, the packages and
+**The ~5 s start.** Unchanged (V2). The time is Pyodide, the packages, and
 `scipy.signal`; streams do not touch any of it.
 
 **The slow tabs.** Erase modulation and Match a texture spend their time
@@ -202,7 +202,7 @@ round trip.
 
 ## Decisions
 
-**L1. Upgrade to sonore 0.10.0.** Pin `>=0.10,<0.11`, the worker's wheel
+**L1. Upgrade to sonore 0.10.0.** Pin `>=0.10,<0.11`, the worker's wheel,
 and the version stamps. *Recommended:* yes, as PR #100 (V1: no sound
 changes; Draw a voice's "Take from a sound" gets faster, V5).
 
@@ -328,8 +328,8 @@ live page from the README.
 Not about streaming, but measured on the way: Draw a voice's starting
 drawing takes 0.8 s at 2 s and 94 s at 30 s natively (V3), far more than
 in proportion (15 times the duration, about 115 times the time). Every
-other tab grows about in proportion. Worth its own look before L7 adds
-recordings to Draw a voice.
+other tab grows about in proportion. The cause should be found before L7 adds
+recordings to Draw a voice (filed as #153 on 2026-12-30).
 
 (2026-12-30: V3's table as printed does not show "about in proportion":
 Draw spectrogram grows 45 times and Draw modulation 40 times for 15 times
@@ -348,7 +348,7 @@ the duration. The review's clean reruns do support it, about 20 times and
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0 (with 0.9.0 and 0.10.0 installed beside it to rerun the
 measurements), given only the document and what it cites. This is still
 Claude checking Claude and does not replace review by Cho.
@@ -395,7 +395,7 @@ Not taken up:
 **L4** (2026-10-29). `page.MEASURED_AFTER` names the tabs whose pictures
 take a while after the sound (Draw modulation, Erase modulation, Draw a
 room); on those, `page.handle_steps` yields one step with the sound alone
-(`shared.SoundStep`: the result's `fs`, samples, spectrogram and
+(`shared.SoundStep`: the result's `fs`, samples, spectrogram, and
 `synthesis_s`). The worker posts it as a `sound` message, the Pyodide
 engine hands it to `onSound`, and the page shows and plays it ("Made 10 s
 in 11.79 s; measuring it…") and draws the pictures when the whole result

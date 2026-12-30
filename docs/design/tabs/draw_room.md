@@ -65,16 +65,15 @@ because the method cannot follow every drawing (V3).
 Every other tab draws a sound, or where a sound is. This one draws the
 space the sound is in. Traer & McDermott found that listeners hear
 reverberation through a few statistics: the decay is exponential, and
-mid frequencies ring longest while lows and highs die sooner. Change
-those and the same sound is heard in a room that cannot exist. sonore's
+mid frequencies ring longest while lows and highs die sooner. With
+those changed, the room may no longer sound like a real one, which is what the tab lets a reader try [untested]. sonore's
 `synth_ir` already has the paper's atypical rooms as named options
 (`rt60_profile="inverted"` and others), but a drawn curve lets the reader
 find the edge for themselves: flatten the curve, make the highs ring
 longest, carve a notch at 1 kHz, and listen.
 
 It also pairs with Draw path, whose room is a fixed living room (RT60
-0.6 s). That tab is about where the sound is; this one is about where the
-listener is.
+0.6 s).
 
 ## How the claims are verified
 
@@ -82,7 +81,7 @@ Every number is tagged **[measure]** (printed by
 `tools/measure_draw_room.py`, which runs sonore 0.8.0 natively on one core,
 as Pyodide has none to spare, on a 4-core Linux cloud container, one run
 of best-of-3 timings; it is not an independent check), **[read]** (read
-from sonore's source, named) or **[estimate]** (basis given). Nothing here
+from sonore's source, named), or **[estimate]** (basis given). Nothing here
 was timed in a browser. (2026-12-30: the tab now runs on sonore 0.11.0,
 the pin in `pyproject.toml` and `SONORE_VERSION` in `app/worker.js`; the
 script printed `sonore 0.11.0` when the review reran it, and V3 and V4
@@ -125,7 +124,7 @@ about that.
 
 ## Measurements
 
-**V1. Making the IR is fast.** [measure] `synth_ir` at 16 kHz, one core:
+**V1. Time to make the IR.** [measure] `synth_ir` at 16 kHz, one core:
 
 | RT60 | IR length | mono | two channels |
 |---|---|---|---|
@@ -139,7 +138,7 @@ about that.
 The IR is as long as its slowest band takes to fall 60 dB, which is
 longer than the broadband RT60 because the middle bands ring longest.
 
-**V2. Applying it is faster still.** [measure] Convolving a two-channel IR
+**V2. Time to apply the IR, and the tab's whole time.** [measure] Convolving a two-channel IR
 with a 2 s source takes 0.002 to 0.012 s; with a 30 s source, 0.025 to
 0.04 s, whatever the RT60. With `measure_rt60` for the check plot (R9,
 0.02 s at 0.6 s, 0.4 s at 8 s), the whole tab at RT60 1 s costs about
@@ -169,7 +168,7 @@ by band, over three seeds:
 The worst bands are below about 300 Hz, where the bands are wide enough
 that a slow band rings into a fast neighbor (the bright room's 195 Hz band
 measures 33 % long; 2026-12-30: that is the mean over the three seeds,
-which give +62 %, +22 % and +16 % for the 196 Hz band, by
+which give +62 %, +22 %, and +16 % for the 196 Hz band, by
 `docs/design/reviews/2026-12-30/draw_room/r8.py`), and in very short rooms, where a 20 dB fall lasts only
 a few hundredths of a second and the fit has little to go on. On the real-room
 curve the prototype is sonore's own `synth_ir` (V4), and it misses by as
@@ -318,7 +317,7 @@ the Draw speech tab's sound and the other drawn tabs' sounds, a file),
 with "A clap" added at the top: one short click, so the room is heard
 alone; (b) the same list without a clap.
 *Recommended:* (a), starting on the syllable train. Speech is where
-listeners know reverberation best, and its gaps let the tail be heard.
+listeners know reverberation best [untested], and its gaps let the tail be heard.
 The clap answers "what does this room sound like" in one second.
 
 *Decided (2026-10-28):* as recommended.
@@ -342,7 +341,7 @@ second curve and a second sonore change, not worth it now.
 *What came of it (2026-10-28):* built as recommended, -20 to +20 dB,
 default 0 dB (`move_sound`'s `drr_db` does default to 0.0).
 `test_a_louder_direct_sound_makes_less_room` checks that a louder direct
-sound leaves less of the tail; the measured dots are the same at -20, 0
+sound leaves less of the tail; the measured dots are the same at -20, 0,
 and +20 dB, because the direct sound is taken out first. No one has yet
 listened to check that 0 dB leaves the source clear.
 
@@ -418,7 +417,7 @@ different seeds sound the same has not been checked by listening.
 
 **R11. What is saved.** `{"draw_room": 1, "sonore": "0.9.0", "duration",
 "fs", "source", "rt60": [64 numbers, s], "drr_db": 0, "seed"}` plus the
-source's own section (`draw_speech`, `recording` or `drawing`), as Quilt a
+source's own section (`draw_speech`, `recording`, or `drawing`), as Quilt a
 sound saves it. The 64 frequencies are fixed (R3), so only the RT60s are
 saved.
 *Recommended:* as stated.
@@ -483,7 +482,7 @@ with `"sonore": "0.11.0"`.)
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude and does not replace review by Cho. It found
 no serious problem with the core method: V3 and V4 reproduce, and the
@@ -498,7 +497,7 @@ Fixed in this document:
   [untested] marks in R6, R7, and R10, and R7's 2026-12-30 line.
 - The description of sonore no longer matches 0.11.0 (versions, onset
   levels, R2's median). Answered by the notes in "How the claims are
-  verified" and "What sonore provides", R2's 2026-12-30 line and the
+  verified" and "What sonore provides", R2's 2026-12-30 line, and the
   dated item in "As built".
 - `measure_rt60` covers 82 Hz to 7.1 kHz, not 50 Hz to 8 kHz. Answered by
   the note in "What sonore provides" and R3's 2026-12-30 line.
@@ -515,6 +514,10 @@ Filed as issues:
 - `tools/measure_draw_room.py`'s docstring still describes sonore 0.8's
   `synth_ir` (part of the review's finding 4): corrected in the same pull request
   as this section.
+
+The headings of V1 and V2 were reworded on 2026-12-30 to say what each
+measures; they read "Making the IR is fast" and "Applying it is faster
+still".
 
 Not taken up: none.
 

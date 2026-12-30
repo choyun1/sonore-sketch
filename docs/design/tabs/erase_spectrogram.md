@@ -69,8 +69,7 @@ default, the Draw speech tab's sound, or a recording the page holds.
 
 ## Why
 
-Erasing part of a spectrogram and hearing the result is the most direct
-demonstration of what a spectrogram is, and of its limits: a short-time
+Erasing part of a spectrogram and hearing the result is a direct demonstration of what a spectrogram is, and of its limits: a short-time
 Fourier transform cannot be edited freely, because neighboring
 coefficients overlap, so the sound that comes back is the closest sound to
 the edited picture, not the picture itself. Showing the result's own
@@ -99,13 +98,13 @@ label above is out of date.)
   needed.
 - `so.load(path)` reads audio files in Python, but in the browser the file
   is decoded by the browser (Web Audio's `decodeAudioData`), which reads
-  WAV, MP3, OGG and, in most browsers, M4A, and the samples are sent to
+  WAV, MP3, OGG, and, in most browsers, M4A, and the samples are sent to
   the worker [estimate: browser support, not tested here].
 
 ## Measurements
 
-**F-M1. Speed is no concern.** [measure] Analysis, masking and
-resynthesis of noise, hop a quarter window:
+**F-M1. Native times of analysis, masking, and resynthesis.** [measure]
+Analysis, masking, and resynthesis of noise, hop a quarter window:
 
 | Window | 1 s | 3 s | 10 s |
 |---|---|---|---|
@@ -122,7 +121,7 @@ which the table leaves out; so "no concern" in the browser is an
 5 ms, 1 s: 0.062 s cold, 0.078 s warm, warm 26 % slower; the other rows
 were within 10 %.)
 
-**F-M2. Only a long window lets a painted cut come out as painted.**
+**F-M2. The depth of a painted cut with each window.**
 [measure] A band of noise (1–2 kHz, 0.4 s) painted down; its level in the
 result against the same band elsewhere:
 
@@ -157,7 +156,7 @@ height * 256` in `app/erase_spectrogram/tab.js`), so a harmonic painted
 with it is in practice removed in full. Whether the half-bin offset is
 wanted has not been decided.)
 
-**F-M4. A mask fits easily in a link.** [measure] 256 × 256 cells
+**F-M4. The length of a mask in a link.** [measure] 256 × 256 cells
 quantized to whole dB, deflated, and base64-encoded: 112 characters with
 nothing removed, 176 with a band and a harmonic removed. The recording
 itself does not fit (F-M5).
@@ -274,8 +273,8 @@ and Erase modulation.)
 
 `src/sonore_sketch/erase_spectrogram.py`, `synthesize(state) -> so.Sound`, as the other
 tabs: it takes the source from `sources.source` (the syllable train, the
-Speech tab's sound or the recording), analyzes it with a `GaborFrame`, applies the
-gains and resynthesizes. Tests: removing a band comes out at its painted
+Speech tab's sound, or the recording), analyzes it with a `GaborFrame`, applies the
+gains, and resynthesizes. Tests: removing a band comes out at its painted
 depth (F-M2, as a test); a blank mask gives back the source (an
 unmodified STFT resynthesizes exactly [read: `STFT`'s docstring]); a
 saved document gives the same samples in Python and from the page.
@@ -312,7 +311,7 @@ the syllable train as the default;
 (c) (b) with the Speech tab as the default.
 *Recommended:* (b). The Speech tab's default is a single 0.6 s word, so
 there is little to erase on it; the syllable train has formants moving,
-gaps and harmonics to take out, and the two recording tabs then work the
+gaps, and harmonics to take out, and the two recording tabs then work the
 same way.
 
 *What came of it (2026-10-06):* built as (b): the source is one of
@@ -396,11 +395,11 @@ and drag and drop follow for both recording tabs together (F1).
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude and does not replace review by Cho. It
-confirmed F-M2, F-M3, F-M4 (for the shapes measured) and F-M5's
-arithmetic, the docstring quote, the grid, the blank-mask result and
+confirmed F-M2, F-M3, F-M4 (for the shapes measured), and F-M5's
+arithmetic, the docstring quote, the grid, the blank-mask result, and
 `span`; the Python and JS tests of this tab passed (13 and 5).
 
 Fixed in this document:
@@ -416,7 +415,7 @@ Fixed in this document:
   note there states what they check and points to #136.
 - Stale names (`"speech"`, the missing `span` field, `mask.py`, the Speech
   and Edit modulation tab names, sonore 0.5.0); dated notes under the data
-  model, "Order of work" and "How the claims are verified".
+  model, "Order of work", and "How the claims are verified".
 - F-M1 was timed natively only, and the 10 % sentence did not reproduce for
   one row; the dated note under F-M1 marks the browser claim an estimate.
 - F4's straight horizontal stroke holds only for a steady F0; the second
@@ -426,6 +425,11 @@ Filed as issues:
 - The syllable train's F0 glide stretches with the duration, so erasures
   that keep their seconds miss its harmonics: #135 (dated note under "The
   grid").
+
+The headings of F-M1, F-M2, and F-M4 were reworded on 2026-12-30 to say
+what each measures; they read "Speed is no concern", "Only a long window
+lets a painted cut come out as painted", and "A mask fits easily in a
+link".
 
 Not taken up: none.
 

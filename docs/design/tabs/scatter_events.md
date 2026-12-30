@@ -24,14 +24,14 @@ drafted by Claude (Claude Code), for Cho to review.
 ## In short
 
 A sound texture, such as rain or applause, is many similar events heard
-together. The clearest way to hear what that means is to start from one
+together. One way to hear what that means is to start from one
 short event and add copies until the single events disappear, and to hear
 separately what the rate, the regularity of the timing, and the spread of
 the copies' levels and pitches each do. sonore's `so.event_train` makes such
 a sound, but only from code.
 
 What was built (2026-10-14 and 2026-10-15): a tab, Scatter events, where
-the reader picks one of four events (a chirp, a tone pip, or harmonic
+the reader picks one of four events (a chirp, a tone pip or harmonic
 complex, a band of noise, or a lowpass-filtered impact), draws the rate as
 a track from 1 to 1000 events per second, and sets three sliders: how
 regular the timing is, and how much each copy's level and pitch vary. The
@@ -75,11 +75,11 @@ spectrogram the same day.
 
 The other tabs draw a picture of a sound. This one has no picture to draw
 beyond the rate: its point is what a few distributions do to a sound. A
-texture is "many similar events", and the clearest way to hear that is to
-start from one event and add more until single events disappear. The rate,
+texture is "many similar events", and one way to hear that is to start
+from one event and add more until single events disappear. The rate,
 the regularity of the timing, and the spread of levels and pitches each
 change the sound in a different way, and each changes a different statistic.
-Sliders are the quickest way to hear which.
+A slider for each lets the reader change one at a time [untested: no listener named].
 
 ## How the claims are verified
 
@@ -89,7 +89,7 @@ Linux cloud container; it is not an independent check) or **[estimate]**.
 
 (2026-12-30: `tools/measure_scatter_events.py` prints only V1, V2, and V3.
 The numbers tagged [measure] in "As built", "Changes after the first
-build" and "One window for every modulation rate" came from one-off runs
+build", and "One window for every modulation rate" came from one-off runs
 whose scripts were not kept, so they have no script to rerun. Some are
 pinned by tests in `tests/test_scatter_events.py` (the window's rates, the
 0.5 to 2.5 s valid span at 3 s, no invalid band cells, the 0.15 dB match);
@@ -131,7 +131,7 @@ this project's pin to it (E10).
 
 ## Measurements
 
-**V1. Every setting renders fast enough to follow the sliders.** [measure]
+**V1. Render and statistics times for each event.** [measure]
 With PR #195, render plus statistics for 5 s, by event:
 
 | settings | chirp | tone pip | noise burst | impact |
@@ -299,7 +299,7 @@ superseded; the sparsity computation is no longer in
 in `tests/test_scatter_events.py` (`test_the_modulation_*`).
 
 **E8. What is saved.** The event and its knobs, the track's breakpoints,
-the three sliders and the seed, with the sonore version, as the other tabs
+the three sliders, and the seed, with the sonore version, as the other tabs
 save their state. *Recommended:* this.
 
 *What came of it (2026-10-14):* built as recommended; the saved state is
@@ -319,7 +319,7 @@ so the README never describes a tab that is not there.
 sonore's sound synthesis.", changed in the PR that builds the tab.
 
 *What came of it (2026-10-14):* the README opens with that tagline. Its
-tab count has since grown with later tabs (twelve on 2026-12-30).
+tab count has since grown with later tabs (twelve on 2026-12-30). *What came of it (2026-12-30, later):* the tagline was taken out of the README in pull request #150, under Cho's rule that public text is written in full sentences; the README now opens with a paragraph that says what the page is.
 
 **E10. The sonore release.** The tab needs a sonore release with PR #195
 (E3's track uses `rate_scale`, already in 0.6; the speed needs #195).
@@ -373,7 +373,7 @@ and #67), so E10 needed nothing more here.
   of the band sparsity over the event's own bands, those where Gaussian
   noise filtered by the event comes within 10 dB of its strongest band
   [estimate: a threshold chosen to pick the chirp's 2 to 6 kHz; it gave
-  6 of 28 bands for the chirp, 2 for the 1 kHz pip, 20 for the noise burst
+  6 of 28 bands for the chirp, 2 for the 1 kHz pip, 20 for the noise burst,
   and 16 for the impact]. Only bands under 0.45 times the sampling rate are
   plotted: the texture model runs at 20 kHz, and above the page's 8 kHz
   there is nothing to measure.
@@ -384,7 +384,7 @@ and #67), so E10 needed nothing more here.
   settings.
 - Tested in `tests/test_scatter_events.py` and `tests/js/scatter_events.test.mjs`, and in
   the page check (`tools/check_page.py`: a rate stroke, a slider, New draw,
-  Clear and the impact, each made and heard).
+  Clear, and the impact, each made and heard).
 
 ## Changes after the first build (Cho, 2026-10-14)
 
@@ -423,7 +423,7 @@ decision card (the plots), the rest were asked for directly.
   are scaled to the same power. Without a pitch spread the sound is
   unchanged.
   (2026-12-30: the 0.15 dB match is tested only for a 2 to 6 kHz chirp, a
-  1 kHz pip and a 300 Hz harmonic complex. Near the Nyquist frequency the
+  1 kHz pip, and a 300 Hz harmonic complex. Near the Nyquist frequency the
   two differ more, because sonore's resampling sinc rolls off above about
   0.42 fs while the tab keeps a tone or chirp up to fs/2. The adversarial
   review's `docs/design/reviews/2026-12-30/scatter_events/nyq.py` gave, for one copy against
@@ -433,15 +433,15 @@ decision card (the plots), the rest were asked for directly.
   harmonics at +500 cents. The tab also cuts harmonics and noise at
   0.45 fs but tones and chirps at fs/2, so the events do not share one
   ceiling. Issue #126.)
-  What came of it (2026-12-30, later): #126. The ceiling is one constant,
+  *What came of it (2026-12-30, later):* #126. The ceiling is one constant,
   `CEILING` (0.45 fs). A noise band wholly above it is refused with a
   message naming the ceiling, instead of playing silence; the sliders keep
-  their ranges, so files saved with 7500 Hz still open, and the From, To
+  their ranges, so files saved with 7500 Hz still open, and the From, To,
   and Cutoff tooltips say that settings above the ceiling sound the same.
   Tones and chirps still go up to fs/2, and the 0.15 dB match above still
   holds only for the cases named.
   (2026-12-30: at the default 2 s, the slowest case is the noise burst,
-  not the chirp. At 1000/s, 500 ms and 1200 cents, the review's `speed.py`
+  not the chirp. At 1000/s, 500 ms, and 1200 cents, the review's `speed.py`
   gave 4.2 s natively for 2 s of noise bursts, against 1.2 s for the
   chirp, one run each, so about 5 to 7 s in the browser [estimate: by the
   factor of 1.3 to 1.7 in `../app.md`, M2]. For 30 s of noise bursts it
@@ -507,13 +507,13 @@ rate picture shows the nearest window that was measured.
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites; its scratch
 scripts were in `docs/design/reviews/2026-12-30/scatter_events/`. This is still Claude
 checking Claude and does not replace review by Cho. It confirmed, among
 other things, the copies' power scaling, the 30 s chirp timings, the 3 s
 window and its valid span, the band widths, the Ding et al. (2017)
-citation and the regularity tooltip.
+citation, and the regularity tooltip.
 
 Fixed in this document:
 
@@ -539,6 +539,9 @@ Filed as issues:
 - The impact's cutoff above 7.2 kHz and the noise band's top above 7.2 kHz
   do nothing, and a noise band wholly above 7.2 kHz is silent: #126, with
   E2's second line and a note at the noise burst's default.
+
+The heading of V1 was reworded on 2026-12-30 to say what it measures; it
+read "Every setting renders fast enough to follow the sliders".
 
 Not taken up: none.
 

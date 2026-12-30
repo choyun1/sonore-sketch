@@ -3,7 +3,7 @@
 This script runs sonore to measure it; it is not an independent check. The
 Draw modulation tab applies the bands last, as a time-varying filter on the
 finished sound (docs/design/tabs/bands.md, K1), so the bands always hold and
-the blobs pay: the measured plane within the bands (``blobs.measured``) is
+the blobs pay: the measured plane within the bands (``draw_modulation.measured``) is
 a few dB less like the drawing than with no bands (K-M2, K-M4). The
 question is whether alternating between the two constraints, as Griffin &
 Lim do, gets some of that back. Three ways to spend ``n`` iterations:
@@ -14,9 +14,9 @@ Lim do, gets some of that back. Three ways to spend ``n`` iterations:
   on the whole range (keep the fine structure and modulation phase,
   impose the drawn magnitudes), then the bands again;
 * ``within``: the bands, then ``n`` times: the same step taken on the
-  envelopes *relative to the bands' gain* (as ``blobs.measured`` reads
-  them), multiplied by the gain again, then the bands again. The band's own
-  shape and motion stay out of what the blobs are imposed on.
+  envelopes *relative to the bands' gain* (as ``draw_modulation.measured`` reads
+  them), then the bands again, which give the gain back once. (Before #129
+  was fixed the step also multiplied by the gain, so the gain was applied twice.) The band's own shape and motion stay out of what the blobs are imposed on.
 
 The script prints, per band case and iteration count:
 

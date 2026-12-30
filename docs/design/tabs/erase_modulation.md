@@ -71,10 +71,10 @@ iterations, 2.5 dB without), and that boosting barely works.
 
 The Modulation tab builds a sound from modulation alone. This tab goes the
 other way: it starts from a sound people know and takes modulation out.
-Remove every rate above 4 Hz from speech and it blurs into a murmur that
-keeps its syllable rhythm. Remove the downward sweeps and the formant
-transitions change. It is the most direct way to hear which parts of a
-modulation spectrum a sound depends on.
+With every rate above 4 Hz removed, speech is expected to blur into a murmur
+that keeps its syllable rhythm, and with the downward sweeps removed
+its formant transitions should change. The tab lets a reader hear which parts of
+a modulation spectrum a sound depends on.
 
 (2026-12-30: the murmur, the syllable rhythm, and the change in formant
 transitions above are [untested]: no listen is recorded. The syllable
@@ -89,12 +89,12 @@ train; issue #133).)
 As in the other tab documents, every number is tagged **[measure]**
 (printed by `tools/measure_erase_modulation.py`, which runs sonore 0.5.0 natively at
 16 kHz, 100–6400 Hz, on a 4-core Linux cloud container, so it is not an
-independent check), **[read]** (read from sonore's source, file named) or
+independent check), **[read]** (read from sonore's source, file named), or
 **[estimate]** (basis given).
 
 (2026-12-30: the tab now pins sonore 0.11 (`sonore>=0.11,<0.12`). The
 2026-12-30 review reran `tools/measure_erase_modulation.py` on sonore
-0.11.0. E-M2, the source rows of E-M3, the source values of E-M4 and all
+0.11.0. E-M2, the source rows of E-M3, the source values of E-M4, and all
 of E-M5 came out the same. Four numbers moved: tones at 0 iterations
 11.8 dB (was 11.3), tones at 5 iterations 12.4 dB (was 12.1), noise
 2.3 dB (was 2.2), and sweeps removed on tones −11.6 dB (was −10.7). The
@@ -103,7 +103,7 @@ E-M1 timings could not be rechecked because the machine was loaded.)
 There is no recording in the repository, so the measurements use a Klatt
 "syllable train" made with the Speech tab's own Python. It has 4.5
 syllables per second, formants moving from syllable to syllable, and F0
-falling from 130 to 90 Hz. A real sentence will differ in the numbers,
+falling from 130 to 90 Hz (over its first 2 s and then held, since 2026-12-30, #135). A real sentence will differ in the numbers,
 but probably not in which way they point [estimate].
 
 ## What sonore provides
@@ -135,8 +135,7 @@ All in `sonore/views/modulation.py` [read]:
 
 ## Measurements
 
-**E-M1. Speed: the sound's own fine structure is slower than tones, and
-iterations multiply it.** [measure] Warm median of three:
+**E-M1. Native times of analysis and synthesis on each carrier.** [measure] Warm median of three:
 
 | Case | 1 s | 3 s | 10 s |
 |---|---|---|---|
@@ -146,7 +145,7 @@ iterations multiply it.** [measure] Warm median of three:
 | gain, on tones, 0 iterations | 0.34 s | 0.75 s | 2.49 s |
 | gain, on noise, 0 iterations | 0.65 s | 1.32 s | 3.31 s |
 
-By the Pyodide factor of 1.3–1.7 (`../app.md`, M1) [estimate], 5
+By the Pyodide factor of 1.3–1.7 (`../app.md`, M2) [estimate], 5
 iterations take about 5–7 s at 1 s and 25–32 s at 10 s in the browser.
 
 (2026-12-30: the tab's own advisory (`app/erase_modulation/tab.js`, lines
@@ -156,11 +155,11 @@ Neither figure was measured in Pyodide, and E-M1 stops at 10 s although
 recordings may be 30 s long (E1). Both are estimates until the tab is
 timed on an idle machine and in the browser.)
 
-**E-M2. Doing nothing gives the sound back, closely.** [measure] At 3 s,
+**E-M2. The unedited sound rebuilt on its own fine structure.** [measure] At 3 s,
 the unedited spectrum on the source's own fine structure correlates 0.982
 with the source (the error is 14.4 dB below it).
 
-**E-M3. On the source, an edit needs iterations to be heard fully.**
+**E-M3. How much an edit removes on each carrier, with and without iterations.**
 [measure] Removing every rate above 4 Hz (3 s), how much less power the
 result has at 6–40 Hz and 0–4 cyc/oct than the source:
 
@@ -185,7 +184,7 @@ iterations still matches.)
 (2026-12-30: the gains measured in E-M3 and E-M4 are idealized: the script
 cuts with `abs(r) <= 4` and `r * d <= 0`, while the tab reads its byte mask
 bilinearly in dB, so at exactly 4 Hz the tab's gain is 0.032, not 1
-(gains 1.0, 0.0316, and 0.0 at 3.667, 4.0 and 4.333 Hz, from
+(gains 1.0, 0.0316, and 0.0 at 3.667, 4.0, and 4.333 Hz, from
 the 2026-12-30 review's scratch script `checks.py`, in `docs/design/reviews/2026-12-30/erase_modulation/`). With the tab's own mask the
 first synthesis clips 14.0% of envelope values, against 15.8% for the hard
 gain. Reads beyond 64 Hz hold the edge column (the `gain` docstring: "the
@@ -198,11 +197,11 @@ upward sweep power at 2–16 Hz and 0.5–4 cyc/oct is +1.4 dB in the source.
 After removing downward sweeps it is −4.2 dB on the source with 0
 iterations, −14.5 dB with 5, and −10.7 dB on tones.
 
-**E-M5. Boosting barely works; cutting does.** [measure] A gain of ×2
+**E-M5. Boosting and cutting a band of rates.** [measure] A gain of ×2
 (+6 dB) at 2–8 Hz gives +1.4 dB there, and ×4 (+12 dB) gives +2.0 dB, with
 36% and 46% of envelope values clipped. Cutting the static ripple
 (|rate| < 1 Hz, density above 0.5) lowers it by 5.5 dB. Every hard-edged
-edit above was clipped by sonore by 15–31%. Its warning is worth showing.
+edit above was clipped by sonore by 15–31%, so the tab shows sonore's warning (E9).
 
 ## Proposed design
 
@@ -346,7 +345,7 @@ cells, deflated, and in base64 in the `levels` field, separate from
 the 2026-12-30 review).
 
 **E5. Carrier and iterations.**
-*Recommended:* the source's own fine structure (default), tones or noise,
+*Recommended:* the source's own fine structure (default), tones, or noise,
 and iterations from 0 to 20, default 5. E-M3 shows 5 iterations are what
 make an edit audible on the source (11.6 dB vs 2.5 dB without). They cost
 time (E-M1), so long sounds play on Play, with a "working" note and a
@@ -388,16 +387,16 @@ phase, as before.
 - the Spectrogram tab's brush (size, softness, cut level, paint and
   erase);
 - three presets: "keep rates below N Hz" (N in a field, default 4),
-  "remove downward sweeps" and "remove upward sweeps";
+  "remove downward sweeps", and "remove upward sweeps";
 - Clear.
 
-The presets are the classic demonstrations and the measured ones
-(E-M3, E-M4); the brush handles anything else. A preset replaces the
+The presets are the edits measured in E-M3 and E-M4;
+the brush handles anything else. A preset replaces the
 mask, and Undo brings the old one back.
 
 *What came of it (2026-10-06):* built as recommended: the brush (Size,
 Softness, Depth; a left drag paints, a right drag erases), "Keep below
-N Hz" (N from 1 to 64, default 4), "No ↓ sweeps", "No ↑ sweeps", Clear and
+N Hz" (N from 1 to 64, default 4), "No ↓ sweeps", "No ↑ sweeps", Clear, and
 Undo. Checked by the JS tests "the starting mask and the presets are the
 Python half's" and "a downward-sweep cut is the right side above density
 0", and by `tools/check_page.py`. The 2026-12-30 review confirmed that a
@@ -412,8 +411,8 @@ side that "No ↓ sweeps" cuts is the right one
   log-frequency spectrogram.
 
 Measuring the result costs one analysis (0.3–1.2 s natively, E-M1) after
-each sound is made. Seeing that an edit came out weaker than painted is
-the lesson of E-M3.
+each sound is made. The picture shows when an edit came out weaker than
+painted, as E-M3 measured.
 
 *What came of it (2026-10-06):* built as recommended: the result's
 measured modulation spectrum, its spectrogram, and its waveform are drawn
@@ -448,10 +447,10 @@ estimate.
 only. sonore's `iterate` clips without a warning, so `clipped_fraction`
 sees only the 0-iteration pass. On the tab's starting state (3 s, source
 carrier) the first synthesis clips 14% and iterations 1–5 clip 19.0%,
-20.9%, 21.7%, 22.0% and 22.1%, so the page shows 14% for a sound whose
+20.9%, 21.7%, 22.0%, and 22.1%, so the page shows 14% for a sound whose
 envelopes were 22% clipped (the 2026-12-30 review's scratch script `clip_iter.py`, in `docs/design/reviews/2026-12-30/erase_modulation/`).
 Issue #132.
-What came of it (2026-12-30, later): #132. The note keeps the first
+*What came of it (2026-12-30, later):* #132. The note keeps the first
 synthesis's figure and now says so, adding that the iterations clip
 quietly and can clip more. Reporting the last pass instead was tried and
 dropped: with nothing erased, one iteration rebuilds 10.9% of the
@@ -479,7 +478,7 @@ saved drawings.
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude, and it does not replace review by Cho.
 
@@ -503,9 +502,15 @@ Fixed in this document:
 Filed as issues:
 - Tones and noise draw a new modulation phase, so they lose the source's
   timing, and tones with the source's phase were not measured: #133 (notes
-  under "What sonore provides", "Why" and E5).
+  under "What sonore provides", "Why", and E5).
 - The clipping note reports the first synthesis only, while iterations
   clip more (14% shown, 22% after 5 iterations): #132 (note under E9).
+
+The headings of E-M1, E-M2, E-M3, and E-M5 were reworded on 2026-12-30 to
+say what each measures; they read "Speed: the sound's own fine structure
+is slower than tones, and iterations multiply it", "Doing nothing gives
+the sound back, closely", "On the source, an edit needs iterations to be
+heard fully", and "Boosting barely works; cutting does".
 
 Not taken up: none.
 

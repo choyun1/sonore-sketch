@@ -103,13 +103,13 @@ Every tab has the same parts:
    background worker.
 4. **A picture of the result**, made by sonore from the sound that came
    out: its spectrogram always, and the tab's own view of it where that
-   means something. Seeing the drawn target beside what the sound actually
-   has is part of the lesson (for a modulation spectrum, a noise carrier
-   adds modulation of its own; `to_sound`'s docstring measures it).
+   means something. The drawn target is shown beside what the sound
+   actually has, so the reader can see where they differ (for a modulation
+   spectrum, a noise carrier adds modulation of its own; `to_sound`'s docstring measures it).
 
 The shell around the tabs is shared: play and stop, a level meter, the
 waveform and spectrogram of the last result, A/B against a loaded
-recording, undo, save, and open, export WAV, and a progress note while sonore
+recording, undo, save and open, export WAV, and a progress note while sonore
 loads.
 
 ### Candidate tabs
@@ -137,7 +137,7 @@ in issues, not here. The table's last column describes sonore 0.4.0; the
 page now pins `sonore>=0.11,<0.12` (`pyproject.toml`), which has every
 call in the table. Built: all five tabs above, under the names Draw speech
 (Tracks), Draw spectrogram (Painted), Erase spectrogram (Mask), Draw
-modulation (Blobs) and Erase modulation (Edit); texture statistics, as
+modulation (Blobs), and Erase modulation (Edit); texture statistics, as
 Match a texture (2026-10-28), slower than the other tabs as predicted
 (its time under Pyodide is #123). Not built, with the issue that holds each:
 sine-wave speech on the Tracks tab, #112; a long-term spectrum drawn as a
@@ -145,19 +145,19 @@ curve, #121; parametric moving ripples, #122. The F0 contour resynthesized
 with WORLD is #143; Draw a voice draws a pitch line but makes the
 voice with `source_filter_synthesize`, not WORLD over a recording. Tab
 ideas raised later are #113 and #114 (a recording as carrier, looping),
-#116 (an FM synthesizer) and #117–#120 (Shepard tones, a morph between two
+#116 (an FM synthesizer), and #117–#120 (Shepard tones, a morph between two
 sounds, pitch from noise, the differences between the ears).
 
 ## Measurements
 
-**M1. Synthesis in the browser is fast enough; loading is the cost.**
+**M1. Synthesis and load times under Pyodide.**
 [measure] Cho's run of `tools/measure_pyodide_latency.py` (2026-10-03,
 Pyodide 314.0.7, details in `tabs/draw_speech.md`, M6): 1 s of Klatt speech in
 0.13–0.22 s and 3 s in 0.36–0.48 s, but 16 s to load on a first visit and
 9 s on a reload, of which about 4 s is `import sonore` each time.
 [measure] 2026-10-13, `tools/measure_load.py` on a GitHub Actions runner
 (fast network, same profile reopened between visits): about 5.7 s on every
-visit before this change and 5.2 s after it (loading only NumPy, SciPy and
+visit before this change and 5.2 s after it (loading only NumPy, SciPy, and
 sonore's wheel, not micropip and sonore's matplotlib and soundfile); first
 and later visits differ by under a second there, so the wait is starting
 Python, not downloading. Split: Pyodide 1.1 s, packages 1.1 s (unpacking and
@@ -168,7 +168,7 @@ natively), which sonore needs.
 `app/worker.js`; the review's rerun of `python -X importtime -c "import
 sonore"` on sonore 0.11.0 put 76–80% of the import in `scipy.signal`.)
 
-**M2. The other tabs' calls are as fast or faster, natively, up to 10 s.**
+**M2. Native times of the other tabs' calls, up to 10 s.**
 [measure] `tools/measure_tab_synthesis.py` and
 `tools/measure_pyodide_latency.py --native`, 16 kHz, cold (first call)
 and warm (median of the next three), sonore's main branch at 451f99a:
@@ -189,8 +189,8 @@ blobs on noise, cold. That is fine behind a Play button, but too slow to
 play automatically after every stroke (D10). The Pyodide script now also
 times 10 s, so Cho can replace this estimate by re-running it.
 
-*Corrections (2026-12-30):* M2's headline and two of its sentences say
-more than its table shows. (1) The other calls are within about 2 times of
+*Corrections (2026-12-30):* M2's headline (until 2026-12-30, "The other tabs' calls
+are as fast or faster, natively, up to 10 s") and two of its sentences say more than its table shows. (1) The other calls are within about 2 times of
 Klatt, not all as fast or faster: at 10 s cold, blobs on tones take
 1.526 s and blobs on noise 1.777 s against Klatt's 0.936 s (1.6 and 1.9
 times), and at 1 s blobs on noise take 0.269 s against 0.086 s (3.1
@@ -338,13 +338,13 @@ machine, and no use offline. It is off: `SYNTH_SERVER = ""` in
 `app/engine.js`. Whether to turn it on or take it out is #115.
 
 **D5. Which sonore, and when.**
-The Blobs and Edit tabs need `ModulationSpectrum.from_blobs`, `with_gain`
+The Blobs and Edit tabs need `ModulationSpectrum.from_blobs`, `with_gain`,
 and `to_sound`, which are on sonore's main branch but not in a release
 (sonore's CHANGELOG, "Unreleased"). The page installs sonore from PyPI with
 micropip, so those tabs need a release (0.5.0, by sonore's versioning rule
 for new behavior).
 *Recommended:* pin `sonore>=0.5,<0.6` once 0.5.0 exists, and build Tracks,
-Painted and Mask on 0.4.0 until then. Each upgrade is a PR that bumps the
+Painted, and Mask on 0.4.0 until then. Each upgrade is a PR that bumps the
 pin and re-runs the tests comparing the app's samples with Python's.
 Whether sonore's README links to the app is a sonore PR and Cho's call.
 *What came of it (2026-10-06):* the first three tabs were built on sonore
@@ -353,7 +353,7 @@ Whether sonore's README links to the app is a sonore PR and Cho's call.
 0.5.0). The pin has moved with each release since, and is now
 `sonore>=0.11,<0.12` (`pyproject.toml`).
 *Corrections (2026-12-30):* (1) The page no longer installs sonore from
-PyPI with micropip: since 2026-10-13 (M1) the worker loads NumPy, SciPy
+PyPI with micropip: since 2026-10-13 (M1) the worker loads NumPy, SciPy,
 and sonore's wheel with `pyodide.loadPackage` (`app/worker.js`, line 119).
 (2) No test compares the page's samples with Python's. The tests run the
 same Python natively: `tests/test_fingerprints.py` against a stored
@@ -405,7 +405,7 @@ working 31.5 MB boot snapshot.
 *Recommended:* in order of rising abstraction, as Cho asked (2026-10-04):
 Tracks, then the two spectrogram tabs (Painted, Mask), then the two
 modulation tabs (Blobs, Edit). This also suits sonore's releases: Tracks,
-Painted and Mask need only 0.4.0, and by the time the modulation tabs are
+Painted, and Mask need only 0.4.0, and by the time the modulation tabs are
 reached, 0.5.0 can be out (D5). Painted and Mask share the Paint
 primitive. Edit is last because it combines a recording, a view, and a
 painted mask.
@@ -451,7 +451,7 @@ and that it opens). A saved file still holds every tab.
 **D9. Generality.**
 Build the three primitives and the tab contract, and nothing more general
 ("add generality when an experiment needs it"). A new tab is a new state, a
-new sonore call and a choice of primitives.
+new sonore call, and a choice of primitives.
 *What came of it (2026-10-06):* the three primitives and the tab contract
 were built for the first five tabs. Later tabs added surfaces of their own
 where a view needed one (bars on Draw harmonics, a path seen from above on
@@ -551,24 +551,24 @@ After the decisions, each step a PR for Cho:
 Blobs and Edit tabs as Draw modulation and Erase modulation. Seven tabs
 were added since, each from its own design document in `tabs/`: Draw path
 and Scatter events (2026-10-14), Quilt a sound (2026-10-17), Match a
-texture, Draw a voice, and Draw a room (2026-10-28) and Draw harmonics
+texture, Draw a voice, and Draw a room (2026-10-28), and Draw harmonics
 (2026-12-22), dates from `git log`. Work not started is held in issues,
 not in this list: #112 (sine-wave speech), #113 (a recording as carrier
 on Draw modulation), #114 (loop playback), #115 (the synthesis server),
 #116 (an FM synthesizer tab), #117–#122 (tab ideas: Shepard tones, a morph
 between two sounds, pitch from noise, the differences between the ears, a
-long-term spectrum, moving ripples) and #123 (timing Match a texture and
+long-term spectrum, moving ripples), and #123 (timing Match a texture and
 Draw a voice under Pyodide).
 
 ## Adversarial review (2026-12-30)
 
-A fresh Claude agent reviewed this document against its code, its sources
+A fresh Claude agent reviewed this document against its code, its sources,
 and sonore 0.11.0, given only the document and what it cites. This is
 still Claude checking Claude and does not replace review by Cho. The
 review confirmed M1's load and synthesis ranges against
 `docs/design/measurements/pyodide-2026-10-03.json`, M2's arithmetic, the
 snapshot result in D6, the 30 s limit, the starting durations, the
-quotations and the Assmann et al. (1994) citation.
+quotations, and the Assmann et al. (1994) citation.
 
 Fixed in this document:
 
