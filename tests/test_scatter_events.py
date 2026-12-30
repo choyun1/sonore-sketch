@@ -32,7 +32,7 @@ def test_the_impacts_cutoff_sets_its_color():
         power = np.abs(np.fft.rfft(x, 8192)) ** 2
         return np.sum(np.fft.rfftfreq(8192, 1 / 16000) * power) / np.sum(power)
 
-    # about 300, 950 and 2600 Hz (scatter_events.md, V3)
+    # about 300, 950, and 2600 Hz (scatter_events.md, V3)
     assert centroid(500.0) < 500 < centroid(2000.0) < 2000 < centroid(6000.0)
 
 

@@ -89,7 +89,7 @@ export function createScatterEventsTab(root, { commit }) {
         </fieldset>
         <fieldset><legend>Copies</legend>
           ${COPY_KNOBS.map(knobField).join("")}
-          <button type="button" class="draw" title="Draw new times, levels and pitches with the same settings, and hear them">New draw</button>
+          <button type="button" class="draw" title="Draw new times, levels, and pitches with the same settings, and hear them">New draw</button>
           <button type="button" class="flat" title="Set the rate back to ${DEFAULT_RATE} events per second throughout">Rate back to ${DEFAULT_RATE}/s</button>
         </fieldset>
         <p class="hint">Drag on the rate track to draw how many events come each second. The sliders apply when you let go. Space plays.</p>

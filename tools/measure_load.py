@@ -1,7 +1,7 @@
 """Time how long the page takes to get ready, on a first visit and on later ones.
 
 It opens the page (Pyodide engine) in a headless Chromium with its own
-profile, waits until it is ready, closes the browser and opens it again in
+profile, waits until it is ready, closes the browser, and opens it again in
 the same profile, so each later visit has the HTTP cache a returning visitor
 has and nothing else. It prints, for each visit, the seconds until Play works
 (the starting sound, made ahead of time) and until Python is ready for the

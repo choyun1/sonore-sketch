@@ -1,7 +1,7 @@
 """Try Pyodide's experimental memory snapshot for the page's start-up.
 
 An experiment, not a test: it answers whether a returning visitor could skip
-loading NumPy, SciPy and sonore by restoring a snapshot of Pyodide's memory
+loading NumPy, SciPy, and sonore by restoring a snapshot of Pyodide's memory
 saved on an earlier visit (loadPyodide's ``_makeSnapshot`` / ``_loadSnapshot``
 options, which Pyodide marks private).
 
@@ -40,7 +40,7 @@ PYODIDE = re.search(r'PYODIDE_VERSION = "([^"]+)"', WORKER).group(1)
 WHEEL = re.search(r'SONORE_WHEEL =\s*"([^"]+)"', WORKER).group(1)
 FILES = json.loads((ROOT / "src" / "sonore_sketch" / "files.json").read_text())
 
-# One synthesis that goes through sonore, NumPy and SciPy's compiled code.
+# One synthesis that goes through sonore, NumPy, and SciPy's compiled code.
 RUN = """
 from sonore_sketch import page, draw_modulation
 state = {"draw_modulation": 1, "duration": 0.5, "fs": 16000, "f_lo": 100, "f_hi": 6400, "bands_per_octave": 12,

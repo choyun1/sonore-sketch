@@ -31,7 +31,7 @@ the copies' levels and pitches each do. sonore's `so.event_train` makes such
 a sound, but only from code.
 
 What was built (2026-10-14 and 2026-10-15): a tab, Scatter events, where
-the reader picks one of four events (a chirp, a tone pip or harmonic
+the reader picks one of four events (a chirp, a tone pip, or harmonic
 complex, a band of noise, or a lowpass-filtered impact), draws the rate as
 a track from 1 to 1000 events per second, and sets three sliders: how
 regular the timing is, and how much each copy's level and pitch vary. The
@@ -87,7 +87,7 @@ Every number is tagged **[measure]** (printed by `tools/measure_scatter_events.p
 which runs sonore natively at 16 kHz, 5 s renders, one run each, on a 4-core
 Linux cloud container; it is not an independent check) or **[estimate]**.
 
-(2026-12-30: `tools/measure_scatter_events.py` prints only V1, V2 and V3.
+(2026-12-30: `tools/measure_scatter_events.py` prints only V1, V2, and V3.
 The numbers tagged [measure] in "As built", "Changes after the first
 build" and "One window for every modulation rate" came from one-off runs
 whose scripts were not kept, so they have no script to rerun. Some are

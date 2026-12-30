@@ -40,7 +40,7 @@ import {
   withSpeed,
 } from "./model.js";
 
-const TOP_MARGIN = 22; // px around the top view, for the words front, back, left and right
+const TOP_MARGIN = 22; // px around the top view, for the words front, back, left, and right
 const TRACK_MARGIN = { left: 52, right: 10, top: 8, bottom: 22 };
 const RINGS = [0.5, 1, 2, 3, 4]; // m
 const LABEL_ANGLE = Math.PI / 6; // where the rings are labeled, below the horizontal
@@ -185,7 +185,7 @@ export function createDrawPathTab(root, { commit, hasRecording }) {
       context.beginPath();
       context.arc(cx, cy, radius * plot.scale, 0, 2 * Math.PI);
       context.stroke();
-      // labeled below and to the right, out of the way of the words front, back, left and right
+      // labeled below and to the right, out of the way of the words front, back, left, and right
       context.fillStyle = muted;
       context.textAlign = "left";
       context.textBaseline = "top";

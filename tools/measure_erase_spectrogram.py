@@ -7,7 +7,7 @@ to Nyquist), read bilinearly onto an STFT's coefficients; the sound is
 ``(stft * mask).to_sound()``, sonore's least-squares resynthesis. The script
 prints:
 
-1. Speed: analysis, masking and resynthesis of 1, 3 and 10 s of noise, for a
+1. Speed: analysis, masking, and resynthesis of 1, 3 and 10 s of noise, for a
    wideband (5 ms) and a narrowband (32 ms) Hann window, hop a quarter window.
 2. Depth: a band of noise (1-2 kHz, 0.8-1.2 s of 2 s) painted at -20 dB,
    -40 dB and -60 dB; the band's level in the result relative to the same
@@ -79,7 +79,7 @@ def timed(function):
 print(f"sonore {so.__version__}, numpy {np.__version__}")
 print(f"mask {N_ROWS} rows (0-{FS // 2} Hz, {FS / 2 / N_ROWS:g} Hz each) x {N_COLUMNS} columns, fs {FS} Hz")
 
-print("\n1. speed of analysis, masking and resynthesis (noise)")
+print("\n1. speed of analysis, masking, and resynthesis (noise)")
 print(f"  {'window':<7s} {'sound':>6s} {'cold':>8s} {'warm':>8s}")
 grid = np.zeros((N_ROWS, N_COLUMNS))
 grid[rows(1000, 2000), 100:150] = -40

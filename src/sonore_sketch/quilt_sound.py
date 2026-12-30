@@ -13,7 +13,7 @@ went on, joined with cross-fades: a sound quilt (Overath et al., 2015)::
 The source is one of the Erase tabs' (``sources.source``: a Klatt syllable
 train, the Draw speech tab's sound, or the page's recording), rain made
 here (``sources.rain``), or the sound
-of the Draw spectrogram, Draw modulation or Scatter events tab, made from
+of the Draw spectrogram, Draw modulation, or Scatter events tab, made from
 its drawing as that tab makes it, all at the page's duration. The quilt is ``sonore.quilt`` of it, with sonore's defaults for
 everything but the segment length and the seed: it uses each segment at
 most once and needs one to spare, so it is made of all but one of the

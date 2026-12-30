@@ -5,9 +5,9 @@ the page's 16 kHz, on one core (as in Pyodide, which has no threads):
 
 1. Synthesis time: ``so.source_filter_synthesize`` on a drawn voice (an F0
    line, a spectral envelope drawn as curves at a few moments, a drawn
-   breathiness) for 0.6, 2, 10 and 30 s, cold and warm, on two grids for
+   breathiness) for 0.6, 2, 10, and 30 s, cold and warm, on two grids for
    the noise (512- and 1024-point FFT, a 5 ms hop).
-2. Analysis time: F0 track, CheapTrick envelope and the two aperiodicities
+2. Analysis time: F0 track, CheapTrick envelope, and the two aperiodicities
    (D4C and sonore's harmonic residual) of the Draw speech tab's sound and
    of the Klatt syllable train, for starting a drawing from a sound.
 3. Does the sound follow the drawing? Steady vowels, harmonics alone and

@@ -1,7 +1,7 @@
 """The sound the two Erase tabs erase from (docs/design/tabs/erase_modulation.md, E1;
 docs/design/tabs/erase_spectrogram.md, F2): a Klatt syllable train made here at the
 page's duration, the Draw speech tab's sound, or a recording opened in the
-page (its ``recording``: name, rate and 16-bit samples as base64).
+page (its ``recording``: name, rate, and 16-bit samples as base64).
 """
 
 from __future__ import annotations

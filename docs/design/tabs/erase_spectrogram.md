@@ -11,7 +11,7 @@ On 2026-10-06 Cho renamed the tab "Erase spectrogram" on the page; this document
 keeps its first name, "Filter recording".
 
 Status: decided 2026-10-06. Cho accepted every recommendation (F2 (b),
-F4 (a), F5 (a)); F1, F3 and F6 were settled by the Edit modulation tab,
+F4 (a), F5 (a)); F1, F3, and F6 were settled by the Edit modulation tab,
 which built recordings in PR #33. Built in one PR.
 
 Open issues: #136. (#135 was fixed and #144 answered and built 2026-12-30.)
@@ -86,7 +86,7 @@ source or docstrings; **[estimate]** gives its basis.
 
 (2026-12-30: the pin is now `sonore>=0.11,<0.12` (`pyproject.toml`). The
 adversarial review reran `tools/measure_erase_spectrogram.py` on sonore
-0.11.0 and got F-M2, F-M3 and F-M4 exactly as below; only the version
+0.11.0 and got F-M2, F-M3, and F-M4 exactly as below; only the version
 label above is out of date.)
 
 ## What sonore provides
@@ -158,7 +158,7 @@ with it is in practice removed in full. Whether the half-bin offset is
 wanted has not been decided.)
 
 **F-M4. A mask fits easily in a link.** [measure] 256 × 256 cells
-quantized to whole dB, deflated and base64-encoded: 112 characters with
+quantized to whole dB, deflated, and base64-encoded: 112 characters with
 nothing removed, 176 with a band and a harmonic removed. The recording
 itself does not fit (F-M5).
 
@@ -200,7 +200,7 @@ link holds.)
   what should remain. The result's spectrogram below shows what did.
 - Erase paints a cut down to its Depth (default −60 dB, removed);
   Restore paints 0 dB, and right-drag restores, as on Edit modulation.
-  The brush, undo, Clear and the grid are the Paint primitive's.
+  The brush, undo, Clear, and the grid are the Paint primitive's.
 
 ### The grid
 
@@ -237,7 +237,7 @@ train at other durations on every tab that uses it, CHANGELOG.md.)
 
 Built in PR #33 for Edit modulation, and reused unchanged: the page keeps
 one `recording`, shared by the tabs that use one. The browser decodes the
-file at the page's sampling rate, mixed to mono and cut to 30 s, and
+file at the page's sampling rate, mixed to mono, and cut to 30 s, and
 opening it sets the page's duration to its length (the other tabs'
 drawings stretch). It goes in saved files and never in links; a link whose
 source was a file opens with a note asking for it again. Opening a file

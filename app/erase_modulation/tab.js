@@ -137,7 +137,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
   async function commitBytes(next) {
     const before = state;
     const levels = await cache.encode(next);
-    // an undo, redo or opened file while encoding wins: the stroke was made on what it replaced
+    // an undo, redo, or opened file while encoding wins: the stroke was made on what it replaced
     if (state === before) commit({ ...state, levels });
   }
 
@@ -150,7 +150,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
     }
   }
 
-  // The source's identity: its spectrum is kept while only the mask, the carrier or the iterations change.
+  // The source's identity: its spectrum is kept while only the mask, the carrier, or the iterations change.
   const sourceKey = (tabState) =>
     JSON.stringify([
       tabState.source, tabState.duration, tabState.fs, tabState.f_lo, tabState.f_hi, tabState.bands_per_octave,
@@ -187,7 +187,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
 
   // The plane's plot on `target` (the design plane, or the measured one
   // below): x0 to x1, y0 to y1, the strip around xc, and `half` the width of
-  // each side; pixels to and from rate, density and the mask's cells.
+  // each side; pixels to and from rate, density, and the mask's cells.
   function geometry(target = canvas, margin = MARGIN) {
     const width = target.clientWidth || 600;
     const height = target.clientHeight || 300;
@@ -286,7 +286,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
     drawMaskOutline(context, mask, ROWS, COLUMNS, OUTLINE_DB, plot.columnX, rowY);
   }
 
-  // The plane's border, gridlines and labels, as on the Draw modulation tab
+  // The plane's border, gridlines, and labels, as on the Draw modulation tab
   // (`densities`: the ones labeled; `words`: the rate axis's name and directions).
   function axes(context, target, plot, densities, words) {
     drawBorder(context, target, plot);

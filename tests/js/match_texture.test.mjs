@@ -11,7 +11,7 @@ function python(code) {
   return execFileSync("python", ["-c", `import sys; sys.path.insert(0, "src")\nfrom sonore_sketch import match_texture\n${code}`], { encoding: "utf8" }).trim();
 }
 
-test("the groups, bars, ranges and sources are the Python half's", () => {
+test("the groups, bars, ranges, and sources are the Python half's", () => {
   const theirs = JSON.parse(python(
     "import json; print(json.dumps([{k: list(v) for k, v in match_texture.GROUPS.items()}, list(match_texture.BARS), list(match_texture.ITERATION_RANGE), list(match_texture.SNR_RANGE), list(match_texture.SOURCES)]))",
   ));
@@ -64,7 +64,7 @@ test("a recording opened here becomes the source, and Clear leaves the settings 
 });
 
 test("a section saved with the three groups opens with the five boxes ticked as it imposed", () => {
-  // #137: "correlations" held the band correlation, C1 and C2
+  // #137: "correlations" held the band correlation, C1, and C2
   assert.deepEqual(withGroups({ keep: ["correlations", "marginals"] }).keep, ["marginals", "correlation", "c1", "c2"]);
   assert.deepEqual(withGroups({ keep: ["modulation"] }).keep, ["modulation"]);
   assert.throws(() => check({ ...withGroups({ source: "rain", keep: ["spectrum"], iterations: 1, seed: 1 }) }), /keep/);

@@ -99,7 +99,7 @@ def check(state: Mapping[str, Any]) -> None:
 def _check_band(band: Any, index: int, duration: float, f_lo: float, f_hi: float) -> None:
     name = f"band {index + 1}"
     if not isinstance(band, Mapping):
-        raise ValueError(f"{name} must be an object with points, width and level")
+        raise ValueError(f"{name} must be an object with points, width, and level")
     width, level = band.get("width"), band.get("level", 0)
     if not (number(width) and BAND_WIDTHS[0] - 1e-9 <= width <= BAND_WIDTHS[1]):
         raise ValueError(f"{name}'s width must be from 1/6 to {BAND_WIDTHS[1]:g} octaves, not {width!r}")

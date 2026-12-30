@@ -4,7 +4,7 @@
 This script runs the page to measure it; it is not an independent check.
 It opens the page with ``?engine=pyodide``, waits for sonore to load, and
 for the schwa (40 harmonics of about 100 Hz) and the heaviest setting (64
-equal harmonics of about 50 Hz) at 2, 10 and 30 s times three sounds each
+equal harmonics of about 50 Hz) at 2, 10, and 30 s times three sounds each
 from Play (or the edit, at 2 s, which plays by itself) to the sound, with
 the synthesis alone from the page's log. Each sound has a new F0 (0.1 Hz
 apart), so none was made before.

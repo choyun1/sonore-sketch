@@ -15,7 +15,7 @@ changing a harmonic complex's spectrum, like you'd do on an equalizer").
 The same day Cho asked for three changes to the first draft: no jump in
 loudness when the phase changes (H6 now plays the tab at one RMS), a schwa
 as the starting shape (H5), and instrument shapes: clarinet, violin,
-trumpet, flute and a typical organ diapason (H5, Q6). The decisions below
+trumpet, flute, and a typical organ diapason (H5, Q6). The decisions below
 (H1-H11) were all accepted as recommended on 2026-12-22, with the name
 changed in H1.
 
@@ -52,7 +52,7 @@ phases and levels do not change how loud it plays.
 - **RMS:** root mean square, the average level of a signal.
 - **Crest factor:** a signal's peak over its RMS, in dB.
 - **Starting phases:** where in its cycle each harmonic starts; cosine,
-  sine, alternating, random and Schroeder (Schroeder, 1970) are sonore's presets.
+  sine, alternating, random, and Schroeder (Schroeder, 1970) are sonore's presets.
 - **Schwa:** the neutral vowel, as in the first sound of "about".
 - **Formant (F1-F5):** a resonance of the vocal tract, a peak in a vowel's
   spectrum, in Hz.
@@ -64,7 +64,7 @@ phases and levels do not change how loud it plays.
 
 The harmonic complex is the most used stimulus in pitch and timbre
 research, and the first thing to do with one is to change its spectrum:
-take harmonics away, tilt the levels, boost one harmonic and hear it pop
+take harmonics away, tilt the levels, boost one harmonic, and hear it pop
 out. None of the eleven tabs does this simply. The nearest is Draw a voice,
 and it differs in three ways:
 
@@ -83,7 +83,7 @@ and it differs in three ways:
 
 Every number is tagged **[measure]** (printed by `tools/measure_draw_harmonics.py`,
 or for the instruments `tools/measure_instrument_spectra.py`, which run sonore 0.11.0 natively on one core, as Pyodide has none to spare,
-on a 4-core Linux cloud container with Python 3.13, NumPy 2.5 and SciPy
+on a 4-core Linux cloud container with Python 3.13, NumPy 2.5, and SciPy
 1.18, one run; it is not an independent check) or **[estimate]**.
 
 ## What sonore provides
@@ -106,7 +106,7 @@ sonore release.
 **Q1. Making the sound takes milliseconds.** [measure] On one core,
 warm, all harmonics below 8 kHz at level 0: 2 s takes 0.002 s at 1000 Hz
 (7 harmonics), 0.012 s at 200 Hz (39), 0.020 s at 100 Hz (79) and 0.055 s
-at 50 Hz (159); 30 s takes 0.05, 0.27, 0.46 and 0.89 s (cold up to 1.6 s
+at 50 Hz (159); 30 s takes 0.05, 0.27, 0.46, and 0.89 s (cold up to 1.6 s
 at 50 Hz). The tab itself stops at 64 harmonics. In the browser
 [measure: `tools/time_draw_harmonics.py`, Pyodide 314.0.8 in headless
 Chromium on this container, three new sounds each, 2026-12-22], from Play
@@ -127,7 +127,7 @@ the result included, as `app/main.js` times it; "to the sound" is therefore
 an upper bound. The adversarial review did not rerun the browser timings.)
 
 **Q2. The level set is the level heard, exactly.** [measure] Random levels
-from 0 to -60 dB on 7 to 40 harmonics at 100, 200, 440 and 1000 Hz, 2 s,
+from 0 to -60 dB on 7 to 40 harmonics at 100, 200, 440, and 1000 Hz, 2 s,
 each harmonic's level measured with a DFT over a whole number of periods
 (each harmonic on one bin): every harmonic within 0.001 dB of its slider,
 after removing the overall level. A harmonic switched off is gone
@@ -171,7 +171,7 @@ levels and phases, and is as loud as Match a texture's starting sound.
 (2026-12-30: the `sqrt(2N)` bound holds for the RMS of a whole number of
 periods, but sonore sets the RMS over the samples made. At short durations
 it fails by up to 0.4 dB: 64 equal harmonics in cosine phase at 50 Hz peak
-at -0.61 dBFS at 0.0595 s, -0.71 at 0.0795 s and -0.77 at 0.0995 s, against
+at -0.61 dBFS at 0.0595 s, -0.71 at 0.0795 s, and -0.77 at 0.0995 s, against
 -1.00 at 2 s, from the review's `docs/design/reviews/2026-12-30/draw_harmonics/short.py`,
 rerun on 2026-12-30. So the claim holds for whole periods, and for this
 worst case from about 0.1 s up. Nothing clips: `toPlayback` in
@@ -195,7 +195,7 @@ dB below the strongest harmonic, harmonics 1 to 30, "off" below -60:
 
 Each shows what it is known for: the clarinet's weak even harmonics in its
 low register (the 2nd 37 dB down) (2026-12-30: in this row only up to
-about the 8th; harmonics 2, 4, 6 and 8 are below their odd neighbors, but
+about the 8th; harmonics 2, 4, 6, and 8 are below their odd neighbors, but
 the 12th, -34 dB, is above the 11th and 13th, -41 and -42 dB, from the same
 row of `tools/measure_instrument_spectra.py`), the trumpet's peak near the 5th with a
 weak fundamental, the violin's uneven levels. The diapason is not measured
@@ -212,7 +212,7 @@ constants in `tools/measure_instrument_spectra.py`, not against the paper,
 which the adversarial review could not obtain.)
 
 **Q7. The schwa.** [measure] Draw speech's neutral vowel (F1-F5 at 500,
-1500, 2500, 3500 and 4500 Hz, its default bandwidths of 60 to 250 Hz),
+1500, 2500, 3500, and 4500 Hz, its default bandwidths of 60 to 250 Hz),
 made as Draw a voice makes its vowel curves (resonances in cascade, -6 dB
 per octave above 200 Hz), read at the harmonics of 100 Hz: harmonics 1-10
 at -12 -10 -11 -9 0 -12 -19 -23 -26 -28, the 15th (F2) at -17, the 25th
@@ -474,7 +474,7 @@ the F0 and levels it set.
   returns the RMS; `tests/js/draw_harmonics.test.mjs` checks the shapes,
   drawing across the bars and the playback gain; `tests/test_fingerprints.py`
   pins a case with random phases and a harmonic off; `tools/check_page.py`
-  draws, switches off, picks a shape, the phases, the F0 and the count, and
+  draws, switches off, picks a shape, the phases, the F0, and the count, and
   clears.
 - Timed in the browser under Pyodide (Q1), with `tools/time_draw_harmonics.py`.
 

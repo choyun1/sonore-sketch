@@ -8,10 +8,10 @@ the picture of what came out is the result's own
 ``so.ModulationSpectrum.octave``. The script prints:
 
 1. Speed: synthesis on tones and on noise, with 0 and 5 iterations, and the
-   analysis of the result, for 1, 3 and 10 s.
+   analysis of the result, for 1, 3, and 10 s.
 2. Where the energy lands: one blob at (4 Hz, 0 cyc/oct) and one at
    (8 Hz, 1 cyc/oct); the result's measured modulation spectrum, its peak
-   (rate, density) near each blob, for 0.6, 1, 3 and 10 s.
+   (rate, density) near each blob, for 0.6, 1, 3, and 10 s.
 3. How deep a drawing can go: the largest ``rms_depth`` that fits one draw
    (sonore's own refusal names it) for one and for three blobs.
 

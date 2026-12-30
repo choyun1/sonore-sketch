@@ -17,7 +17,7 @@ numbers are for docs/design/streaming.md. Four parts, each printed as a table:
    0.9.0 against 0.10.0, best of 3.
 
     python tools/measure_streaming.py --old /tmp/sonore09
-    python tools/measure_streaming.py --skip-tabs    # parts 1, 3 and 4 only
+    python tools/measure_streaming.py --skip-tabs    # parts 1, 3, and 4 only
 
 Pyodide timings are not here; they are left to tools/measure_load.py. How much
 slower the browser is varies by tab: the timings in docs/design/streaming.md

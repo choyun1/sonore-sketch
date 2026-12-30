@@ -68,7 +68,7 @@ merged.
   sound's power in the band and its skirts and now keeps 73.9%. Bands
   wider than 50 Hz are unchanged, and the fingerprints did not move.
 - **The syllable train** (a source on Erase spectrogram, Erase
-  modulation, Quilt a sound, Match a texture and Draw a room): its F0
+  modulation, Quilt a sound, Match a texture, and Draw a room): its F0
   falls from 130 to 90 Hz over its first 2 s and then holds, in seconds,
   instead of stretching the fall over the whole duration (#135). At 2 s,
   the default, it is the same sound. At other durations its pitch moves:

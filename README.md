@@ -21,7 +21,7 @@ streaming analyses on your microphone in the browser, one block of sound at
 a time.
 
 <table><tr>
-<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-speech"><img alt="The Draw speech tab: formant tracks over the spectrogram of sonore saying its name, with the F0 and voicing tracks below" src="docs/screenshots/draw-speech.png"></a><br><sub>On <b>Draw speech</b>, Klatt's synthesizer speaks the formant, F0, voicing and noise tracks you draw.</sub></td>
+<td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-speech"><img alt="The Draw speech tab: formant tracks over the spectrogram of sonore saying its name, with the F0 and voicing tracks below" src="docs/screenshots/draw-speech.png"></a><br><sub>On <b>Draw speech</b>, Klatt's synthesizer speaks the formant, F0, voicing, and noise tracks you draw.</sub></td>
 <td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-spectrogram"><img alt="The Draw spectrogram tab: &quot;sonore&quot; written by hand on a spectrogram, and the waveform of the sound it makes" src="docs/screenshots/draw-spectrogram.png"></a><br><sub>On <b>Draw spectrogram</b>, you hear a sound whose spectrogram is the painting.</sub></td>
 <td width="33%"><a href="https://choyun1.github.io/sonore-sketch/#tab=draw-path"><img alt="The Draw path tab: a path drawn round the listener, seen from above, from front left to front right, with its speed and elevation tracks below" src="docs/screenshots/draw-path.png"></a><br><sub>On <b>Draw path</b>, a sound moves round your head along the path you draw (use headphones).</sub></td>
 </tr><tr>
@@ -66,15 +66,15 @@ different sound from it.
 | **[Draw modulation](https://choyun1.github.io/sonore-sketch/#tab=draw-modulation)** | blobs on a modulation spectrum (rate × density), and optional frequency bands | a sound with that modulation (sonore's `ModulationSpectrum.from_blobs`), confined to the bands | built |
 | **[Erase modulation](https://choyun1.github.io/sonore-sketch/#tab=erase-modulation)** | erasures on a sound's modulation spectrum (a syllable train, the Draw speech tab's sound, or a recording) | the sound with that modulation taken out (sonore's `ModulationSpectrum.with_gain`) | built |
 | **[Draw path](https://choyun1.github.io/sonore-sketch/#tab=draw-path)** | a path around the listener on a view from above, its speed along the path, and its elevation over time | the sound moving along it, one channel per ear, for headphones (sonore's `move_sound`, through the MIT KEMAR HRIRs; Gardner & Martin, 1995) | built |
-| **[Draw a room](https://choyun1.github.io/sonore-sketch/#tab=draw-a-room)** | a room's RT60 (how long it rings) across frequency, from a real room, a flat one or an inverted one, and how loud the direct sound is | a sound in that room, its tail in each ear on its own, and the RT60 measured back from the room made (sonore's `synth_ir`; Traer & McDermott, 2016) | built |
-| **[Scatter events](https://choyun1.github.io/sonore-sketch/#tab=scatter-events)** | the rate of one short event over time (a chirp, a tone pip, a noise burst or an impact), with sliders for the timing's regularity and the spread of levels and pitches | the copies, from single events to a texture (sonore's `event_train`), and their modulation spectrogram, which follows the sound as it plays (sonore's `ModulationSpectrogram`; Atlas & Shamma, 2003) | built |
-| **[Quilt a sound](https://choyun1.github.io/sonore-sketch/#tab=quilt-a-sound)** | nothing: a sound (a syllable train, rain, a recording, or the sound of the Draw speech, Draw spectrogram, Draw modulation or Scatter events tab), the segment length and a seed | the sound's segments in a new order, each join chosen to change the sound as the sound itself changed (sonore's `quilt`; Overath et al., 2015) | built |
-| **[Match a texture](https://choyun1.github.io/sonore-sketch/#tab=match-a-texture)** | nothing: a sound (as on Quilt a sound), which classes of its texture statistics to keep, the iterations and a seed | noise made to have those statistics of the sound and nothing else (sonore's texture synthesis; McDermott & Simoncelli, 2011), and how well each class matches | built |
+| **[Draw a room](https://choyun1.github.io/sonore-sketch/#tab=draw-a-room)** | a room's RT60 (how long it rings) across frequency, from a real room, a flat one, or an inverted one, and how loud the direct sound is | a sound in that room, its tail in each ear on its own, and the RT60 measured back from the room made (sonore's `synth_ir`; Traer & McDermott, 2016) | built |
+| **[Scatter events](https://choyun1.github.io/sonore-sketch/#tab=scatter-events)** | the rate of one short event over time (a chirp, a tone pip, a noise burst, or an impact), with sliders for the timing's regularity and the spread of levels and pitches | the copies, from single events to a texture (sonore's `event_train`), and their modulation spectrogram, which follows the sound as it plays (sonore's `ModulationSpectrogram`; Atlas & Shamma, 2003) | built |
+| **[Quilt a sound](https://choyun1.github.io/sonore-sketch/#tab=quilt-a-sound)** | nothing: a sound (a syllable train, rain, a recording, or the sound of the Draw speech, Draw spectrogram, Draw modulation, or Scatter events tab), the segment length, and a seed | the sound's segments in a new order, each join chosen to change the sound as the sound itself changed (sonore's `quilt`; Overath et al., 2015) | built |
+| **[Match a texture](https://choyun1.github.io/sonore-sketch/#tab=match-a-texture)** | nothing: a sound (as on Quilt a sound), which classes of its texture statistics to keep, the iterations, and a seed | noise made to have those statistics of the sound and nothing else (sonore's texture synthesis; McDermott & Simoncelli, 2011), and how well each class matches | built |
 
 ## Using the page
 
 Each tab's starting drawing plays at once: its sound is made ahead of time.
-Your own drawings are made by Python, NumPy, SciPy and sonore in the browser,
+Your own drawings are made by Python, NumPy, SciPy, and sonore in the browser,
 which take several seconds to start on every visit even when the browser has
 them cached (about 3 s of it is `import sonore`); the first visit also
 downloads them. You can draw while they load. After that, a sound is made
@@ -88,7 +88,7 @@ These controls work the same way on every tab.
   Longer sounds take longer to make: 30 s takes about 3–20 s on most tabs
   in the browser, and about 3 minutes on Erase modulation with its 5
   iterations.
-- **Undo** and **Redo** (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y) cover every change.
+- **Undo** and **Redo** (Ctrl+Z, Ctrl+Shift+Z, or Ctrl+Y) cover every change.
   **Clear** blanks the tab you are on (Draw speech, which cannot be
   silent, goes to a steady neutral vowel, a schwa), keeping the duration.
   **Reset** puts the tab back as it was when the page opened, or when you
@@ -103,19 +103,19 @@ These controls work the same way on every tab.
   change that only turns the whole sound down is not heard; erasing a
   loud part makes the rest louder.
 - **Log** shows what the page did and any errors, with Python's traceback.
-  Its **Copy** puts the log, the versions and the current drawing on the
+  Its **Copy** puts the log, the versions, and the current drawing on the
   clipboard, for a bug report.
 
 **Draw speech.** Select a track with its button, by clicking its line, or with
-the keys 1–5 for F1–F5, 0 (or `` ` ``) for F0, and V, S, H and Z for AV, AF, AH and FNZ. The tools have keys too:
-P, L and F. **Point** adds a breakpoint or drags one;
+the keys 1–5 for F1–F5, 0 (or `` ` ``) for F0, and V, S, H, and Z for AV, AF, AH, and FNZ. The tools have keys too:
+P, L, and F. **Point** adds a breakpoint or drags one;
 double-click removes it. **Line** replaces a span with a straight line.
 **Freehand** draws a stroke, kept as the fewest breakpoints within a small
 tolerance (Douglas & Peucker, 1973). With any tool, dragging a breakpoint's circle up or down moves
 it; with Line or Freehand, dragging from a circle along time draws from it
 instead. **Bandwidths** shows a strip for the selected formant's bandwidth, and the **F0 axis** can be
 spaced in octaves (Log, from 20 to 800 Hz) or in Hz (Linear). **Spectrogram up to** sets the top of the spectrogram's frequency axis, and so how high formants can be drawn: 4 kHz
-(the most room for F1–F3), 5 kHz (the default, with F4 and F5) or 8 kHz, where most of the hiss of /s/ is. Unticking **Show formant tracks** hides
+(the most room for F1–F3), 5 kHz (the default, with F4 and F5), or 8 kHz, where most of the hiss of /s/ is. Unticking **Show formant tracks** hides
 F1–F5 to show the spectrogram under them; they still shape the sound, and selecting one shows them again.
 Draw speech starts with sonore saying its name. Its consonants come from three more tracks: **AF**
 (frication, the hiss of /s/, through the high formants) and **AH** (aspiration, breath) in the Noise
@@ -197,9 +197,9 @@ wide round 500 Hz. The **Design** panels are what you draw: click the plane to
 add a blob, drag it to move it, and drag its squares to change its width
 and height (up to 8 blobs). **Add band** confines the sound to a band of
 frequencies that you reshape on the spectrogram with Point, Line or
-Freehand (P, L, F); Delete removes the selected blob, band or breakpoint. The **Result** panels are measured from the sound that came out:
+Freehand (P, L, F); Delete removes the selected blob, band, or breakpoint. The **Result** panels are measured from the sound that came out:
 its own modulation spectrum and its waveform, beside what you drew. The
-carrier (tones, harmonic or noise), the modulation depth, and the seed
+carrier (tones, harmonic, or noise), the modulation depth, and the seed
 (**New draw** hears another random draw with the same spectrum) are below.
 
 **Erase modulation.** Choose a **source**: a syllable train made at the
@@ -212,11 +212,11 @@ center strip for rates under 1 Hz. Paint on it to erase that modulation
 (right-drag or **Restore** brings it back; E and R switch between them);
 **Erase**'s **Depth** goes down to -60 dB, which removes it. The presets replace the mask: keep the rates
 below some Hz, or remove the downward or upward sweeps. The **carrier** is
-the source's own fine structure, tones or noise; **Iterations** search for
+the source's own fine structure, tones, or noise; **Iterations** search for
 a sound whose own modulation comes closer to the edit, which the source's
 own fine structure needs to be heard well. The **Result** panels show the
 sound that came out: its own modulation spectrum, measured, with what was
-erased outlined over it, its spectrogram and its waveform. When an edit needs
+erased outlined over it, its spectrogram, and its waveform. When an edit needs
 envelopes below zero, sonore clips them and a note under the plane says how
 much. A recording is kept in saved files but never in links.
 
@@ -229,7 +229,7 @@ change how fast it goes along the path (the duration sets the average);
 drawn** goes back to the speed you drew. Drag on the **elevation** track to
 raise or lower it over time, from −40° to 90°; **Elevation back to 0°**
 puts the whole path at ear height. The **source** is noise, a syllable
-train, the Draw speech tab's sound or a recording, and the **room** is dry
+train, the Draw speech tab's sound, or a recording, and the **room** is dry
 or a room's reverberation. The head is MIT's KEMAR mannequin, measured at
 1.4 m (the dashed ring): nearer and farther change only the level and the
 delay, and height comes through weakly, since it is heard through the
@@ -272,7 +272,7 @@ sound as it plays (click the spectrogram to choose the moment).
 
 **Quilt a sound.** Choose a **source**: a syllable train or rain made at the
 page's duration, a recording (**Open audio file…**), or the sound of the
-Draw speech, Draw spectrogram, Draw modulation or Scatter events tab, made
+Draw speech, Draw spectrogram, Draw modulation, or Scatter events tab, made
 from what is drawn there (go back to that tab to change it). The source is cut into **segments** of
 30 to 960 ms, and the quilt puts them back in a new order, each used once.
 Short segments keep the sound's texture and lose its words; long ones keep
@@ -289,7 +289,7 @@ statistics are measured over the whole sound, and the result starts as
 noise and is pushed, one **iteration** at a time, until it has the
 statistics you **keep**. The spectrum is always kept, and you can add any of
 the paper's five classes: the envelope marginals (each band's envelope mean,
-variance, skew and kurtosis), the modulation power (how much each band's
+variance, skew, and kurtosis), the modulation power (how much each band's
 envelope moves at each rate), the correlation between bands' envelopes, and
 C1 and C2, two kinds of correlation between modulation bands. A
 texture such as rain or applause comes back from its statistics; speech
@@ -474,7 +474,7 @@ iterations are offered only with bands: without them the harmonics that
 share each band beat at F0 and pull the search away (K-M5b).
 
 **The Result panels** of both modulation tabs analyze the sound that came
-out the same way as the plane: the same filterbank, envelopes at 1 kHz and the 2-D transform.
+out the same way as the plane: the same filterbank, envelopes at 1 kHz, and the 2-D transform.
 With bands, each band's envelope is first divided by the bands' gain and
 weighted by it, so what is shown is the modulation inside the bands, the
 same quantity the blobs draw, and the two can be compared directly.
@@ -753,14 +753,14 @@ test commands on every pull request (`.github/workflows/test.yml`), and
 `main` is published to GitHub Pages (`.github/workflows/pages.yml`).
 
 The screenshots above are of each tab's example; retake them with
-`tools/make_screenshots.py` when the header, the toolbar or an example
+`tools/make_screenshots.py` when the header, the toolbar, or an example
 changes.
 
 Six things to keep in step:
 
 - The sonore version is pinned twice, in `pyproject.toml` and as
   `SONORE_VERSION` in `app/worker.js`.
-- The worker loads NumPy, SciPy and sonore's wheel itself rather than
+- The worker loads NumPy, SciPy, and sonore's wheel itself rather than
   sonore's dependency list (it leaves out matplotlib and soundfile), so a
   new sonore version needs `SONORE_WHEEL` in `app/worker.js` updated too,
   and any new dependency of sonore added to its `loadPackage` call
@@ -770,7 +770,7 @@ Six things to keep in step:
   whenever `src/sonore_sketch/` or the sonore version changes on `main`.
 - Each tab's starting sound is made ahead of time in `app/examples/`, by
   `python tools/make_examples.py`. Run it again when a tab's starting
-  drawing, its synthesis or the sonore version changes
+  drawing, its synthesis, or the sonore version changes
   (`tests/test_examples.py` fails until then).
 - `src/sonore_sketch/files.json` lists every module in
   `src/sonore_sketch/`, for the browser worker. A new module must be added
@@ -795,11 +795,11 @@ and the decisions Cho made.
 sonore-sketch is developed the same way as sonore, together with Claude,
 Anthropic's AI assistant (Claude Code), during 2026.
 
-**What Claude did.** Wrote most of the code, tests and documentation,
+**What Claude did.** Wrote most of the code, tests, and documentation,
 delivered as pull requests; drafted the design documents; and wrote and
 ran the measurement scripts in `tools/` behind them.
 
-**What Cho did.** Decided what the page is for, which tabs it has and how
+**What Cho did.** Decided what the page is for, which tabs it has, and how
 each one looks and behaves, chose among the options each design document
 put forward, and reviewed and merged each pull request.
 

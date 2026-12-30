@@ -1,4 +1,4 @@
-"""Check the page in a headless Chromium: it loads, draws, plays and undoes.
+"""Check the page in a headless Chromium: it loads, draws, plays, and undoes.
 
 This drives the real page (index.html) the way a person would, with
 Playwright, and fails on any error in the browser console. By default it uses
@@ -206,7 +206,7 @@ def main() -> None:
             assert page.locator(".panel-formants .tick").last.text_content() == "4k"
             page.locator('input[name="draw-speech-formant-top"][value="5000"]').check()
             assert page.locator(".panel-formants .tick").last.text_content() == "5k"
-            print("spectrogram up to: 8 kHz, 4 kHz and back to 5 kHz")
+            print("spectrogram up to: 8 kHz, 4 kHz, and back to 5 kHz")
             expect(status).to_contain_text("Made", timeout=60_000)
 
             # Formant tracks can be hidden: no lines, presses on the panel do
@@ -370,15 +370,15 @@ def main() -> None:
             page.click("#reset")
             expect(status).to_contain_text("Made", timeout=60_000)
             assert page_document_in(page)["draw_spectrogram"]["levels"] == example, "Reset did not bring the example painting back"
-            print("Draw spectrogram: Clear, Undo and Reset work")
+            print("Draw spectrogram: Clear, Undo, and Reset work")
             page.select_option("#tab-draw_spectrogram .carrier", "noise")
             expect(status).to_contain_text("Made", timeout=60_000)
             assert page_document_in(page)["draw_spectrogram"]["carrier"] == "noise"
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
             assert document_in(page) == default, "the Tracks drawing changed while painting"
-            print("Draw spectrogram: Clear, Undo, the noise carrier and switching tabs work")
-            # The arrow keys, Home and End move between the tabs (the WAI-ARIA tabs
+            print("Draw spectrogram: Clear, Undo, the noise carrier, and switching tabs work")
+            # The arrow keys, Home, and End move between the tabs (the WAI-ARIA tabs
             # pattern), and only the tab shown is in the Tab order.
             page.keyboard.press("ArrowLeft")  # from the first tab round to the last
             expect(page.locator("#tab-match_texture")).to_be_visible()
@@ -444,7 +444,7 @@ def main() -> None:
             expect(status).to_contain_text("Made", timeout=120_000)
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Draw path: a stroke, a speed and an elevation are drawn and heard in two ears; Clear and Undo work")
+            print("Draw path: a stroke, a speed, and an elevation are drawn and heard in two ears; Clear and Undo work")
 
             # The Scatter events tab: the example plays; a stroke on the rate
             # track makes the rate rise, and is heard; a slider applies when
@@ -504,7 +504,7 @@ def main() -> None:
             expect(status).to_contain_text("Made", timeout=120_000)
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Scatter events: a rate track, a slider, New draw, Clear, a harmonic pip and the impact are made and heard; the modulation picture is drawn")
+            print("Scatter events: a rate track, a slider, New draw, Clear, a harmonic pip, and the impact are made and heard; the modulation picture is drawn")
 
             # The Quilt a sound tab: the quilt is made and both spectrograms
             # drawn; a typed segment length applies, too few segments say so,
@@ -535,7 +535,7 @@ def main() -> None:
             expect(status).to_contain_text("Made", timeout=60_000)
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Quilt a sound: the quilt and its source are drawn; a typed segment, too few segments, New order and Scatter events as the source work")
+            print("Quilt a sound: the quilt and its source are drawn; a typed segment, too few segments, New order, and Scatter events as the source work")
 
             # The Match a texture tab: the result is made and both
             # spectrograms and the bars drawn; unticking a group is saved and
@@ -556,11 +556,11 @@ def main() -> None:
             expect(page.locator("#tab-match_texture .texture-note")).to_contain_text("of the 8 classes imposed")
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Match a texture: the result, its source and the bars are drawn; iterations and the groups kept apply")
+            print("Match a texture: the result, its source, and the bars are drawn; iterations and the groups kept apply")
 
             # The Draw a room tab: the room and the result are made and drawn
             # with the measured RT60; a stroke on the curve, a room to start
-            # from, the RT60 box and the direct sound are each saved and heard;
+            # from, the RT60 box, and the direct sound are each saved and heard;
             # Clear flattens the curve at its median.
             page.click(".tabs [data-tab=draw_room]")
             expect(page.locator("#tab-draw_room")).to_be_visible()
@@ -595,11 +595,11 @@ def main() -> None:
             expect(status).to_contain_text("Made", timeout=60_000)
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Draw a room: the room, its measured RT60 and the result are drawn; a stroke, a room to start from, the RT60 box, the direct sound, Clear and the clap work")
+            print("Draw a room: the room, its measured RT60, and the result are drawn; a stroke, a room to start from, the RT60 box, the direct sound, Clear, and the clap work")
 
             # The Draw harmonics tab: the result and three periods are drawn;
             # a stroke across the bars, a stroke into the off strip, a shape,
-            # the phases, the F0 and the number of harmonics are each saved and
+            # the phases, the F0, and the number of harmonics are each saved and
             # heard; the result says the RMS to play at; Clear goes flat.
             page.click(".tabs [data-tab=draw_harmonics]")
             expect(page.locator("#tab-draw_harmonics")).to_be_visible()
@@ -639,7 +639,7 @@ def main() -> None:
             expect(status).to_contain_text("Made", timeout=60_000)
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Draw harmonics: the result and its periods are drawn; strokes, off, a shape, the phases, the F0, the count and Clear work")
+            print("Draw harmonics: the result and its periods are drawn; strokes, off, a shape, the phases, the F0, the count, and Clear work")
 
             # The Draw a voice tab: a pitch stroke, an unvoiced stretch, a
             # breathiness stroke, a curve drawn, a vowel, a moment added and
@@ -890,11 +890,11 @@ def main() -> None:
             page.click("#reset")
             expect(status).to_contain_text("Made", timeout=60_000)
             assert page_document_in(page)["draw_modulation"] == linked_blobs, "Reset did not restore the blobs the link opened with"
-            print("modulation: New draw, Delete, Clear, Undo and Reset work")
+            print("modulation: New draw, Delete, Clear, Undo, and Reset work")
 
             # The Erase modulation tab (erase_modulation.md): it starts on the syllable
             # train with "keep below 4 Hz", and the source's spectrum is drawn
-            # on the plane once heard; a stroke, a preset, Clear and Undo
+            # on the plane once heard; a stroke, a preset, Clear, and Undo
             # change the mask and are heard; the Draw speech tab's sound and a
             # recording opened from a file are sources too; a recording sets
             # the duration, goes in saved files and never in the link.
@@ -961,7 +961,7 @@ def main() -> None:
             page.select_option("#tab-erase_modulation .source", "draw_speech")
             expect(status).to_contain_text("Made", timeout=120_000)
             assert page_document_in(page)["erase_modulation"]["source"] == "draw_speech"
-            print("Erase modulation: a preset, Undo, Clear, iterations, the tones carrier and the Draw speech tab's sound work")
+            print("Erase modulation: a preset, Undo, Clear, iterations, the tones carrier, and the Draw speech tab's sound work")
             # a recording: 1.5 s of a tone pulsing at 4 Hz, as a WAV file
             import io
             import wave

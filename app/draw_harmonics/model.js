@@ -43,7 +43,7 @@ export function schwaLevels(f0 = 100, count = 40) {
 }
 
 // Instruments at middle C (draw_harmonics.md, Q6), dB below the strongest harmonic, null where
-// below -60 dB. Flute, clarinet, trumpet and violin: measured from the
+// below -60 dB. Flute, clarinet, trumpet, and violin: measured from the
 // University of Iowa Musical Instrument Samples (Fritts; anechoic,
 // mezzo-forte) by tools/measure_instrument_spectra.py, harmonics 1 to 30.
 // Diapason: the sound pressure levels of middle C of the Great #1 Diapason

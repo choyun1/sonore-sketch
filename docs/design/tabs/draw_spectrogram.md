@@ -2,7 +2,7 @@
 
 The second tab of the app proposed in `../app.md`: paint level on a time ×
 log-frequency plane with a brush, and hear a sound whose spectrotemporal
-envelope is the painting. The brush, grid and canvas it is built on are the
+envelope is the painting. The brush, grid, and canvas it is built on are the
 **Paint** primitive (`../app.md`, "Drawing primitives"), which the Mask and
 Edit tabs will reuse; this document designs both, and leaves what is
 particular to Mask and Edit to their own documents.
@@ -28,7 +28,7 @@ were drafted by Claude (Claude Code), for Cho to review.
 People read spectrograms, but there was no way in the app to draw one and
 hear it. This tab lets a user paint level with a brush on a plane of time
 against log frequency and hear a sound whose spectrotemporal envelope is the
-painting. The brush, grid and canvas under it (the Paint primitive) were
+painting. The brush, grid, and canvas under it (the Paint primitive) were
 meant to be shared with later painting tabs.
 
 What was built: a grid of 72 rows (12 per octave, 100–6400 Hz) by 256
@@ -142,10 +142,10 @@ replace the estimate.
 the app's limit is now 30 s (`MAX_DURATION = 30.0` in
 `draw_spectrogram.py`; app.md, D10, 2026-10-14). Rerun at sonore 0.11.0 on
 the same machine type by the review, `tools/measure_paint_grid.py` gives
-10 s cold as 0.865 s on tones, 0.496 s on harmonic and 1.664 s on noise,
-against 2.184, 0.966 and 3.974 s above; the machine is shared, so these are
+10 s cold as 0.865 s on tones, 0.496 s on harmonic, and 1.664 s on noise,
+against 2.184, 0.966, and 3.974 s above; the machine is shared, so these are
 one run each. One native run at 30 s on the script's typical painting took
-5.1 s on tones, 2.3 s on harmonic and 8.0 s on noise (review, 2026-12-30);
+5.1 s on tones, 2.3 s on harmonic, and 8.0 s on noise (review, 2026-12-30);
 by the 1.3–1.7 factor, noise at 30 s would take about 10–14 s in the
 browser [estimate]. The only browser measurement is app.md D10's, on the
 harmonic example alone with Pyodide 314.0.7 and sonore 0.7.0: 1.4 s at 10 s
@@ -180,7 +180,7 @@ it moves with the seed (−94.5 to −112 dB) and with the analysis window
 (−102 to −116 dB with a Blackman-Harris window), so it should read "below
 the measurement floor, about −100 dB with a 0.3 s Hann window". A silent
 cell is exactly silent because sonore's envelope is 0 there, which
-multiplies the tones, harmonics or noise bands by 0 [read:
+multiplies the tones, harmonics, or noise bands by 0 [read:
 `sonore/sources/ripples.py`].)
 
 **P-M3. A painting fits in a link, but not a short one.** [measure] The grid
@@ -392,7 +392,7 @@ smudge tool, copying a region, painting with the level under the pointer
 rising with pressure. Each is easy to add once the grid exists.
 
 *Decided (2026-10-05):* as recommended.
-*What came of it (2026-10-06):* built with size, softness, level and paint or erase
+*What came of it (2026-10-06):* built with size, softness, level and paint, or erase
 (right-drag erases too), painting toward the level; none of the tools
 listed as not proposed was added. The JavaScript tests check that a brush is
 full inside and fades over its rim, and that a stroke paints each cell once,

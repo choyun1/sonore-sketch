@@ -103,7 +103,7 @@ export function createEraseSpectrogramTab(root, { commit, openRecording, hasReco
   async function commitBytes(next) {
     const before = state;
     const levels = await cache.encode(next);
-    // an undo, redo or opened file while encoding wins: the stroke was made on what it replaced
+    // an undo, redo, or opened file while encoding wins: the stroke was made on what it replaced
     if (state !== before) return;
     // `bytes` are on the duration's columns (load retimes them), so the span goes
     const { span: _span, ...rest } = state;

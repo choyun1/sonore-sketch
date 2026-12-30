@@ -15,7 +15,7 @@ links.
 ## Read first
 
 - README, "Development": how the page and the Python half fit together,
-  one name per tab across folders, modules, tests and design docs, and the
+  one name per tab across folders, modules, tests, and design docs, and the
   six things to keep in step (the sonore pin in two places, the worker's
   wheel list, the synthesis server, the examples, `files.json`, the HRIRs).
 - [docs/design/app.md](docs/design/app.md) for the whole page, and
@@ -43,7 +43,7 @@ pass.
   design document come from a script in `tools/` (most are
   `measure_*.py`) and name it.
 - **Reasons in words; a decision's label is only a pointer** (the same
-  rule as sonore's philosophy.md, "Code"). Code, docstrings and tests
+  rule as sonore's philosophy.md, "Code"). Code, docstrings, and tests
   state the reason for a design choice in plain words, so they read
   without the design documents. The decision's label may follow the
   reason, with its document named: "(app.md, D5)". Many existing comments

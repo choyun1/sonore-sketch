@@ -146,7 +146,7 @@ one such run. Draw speech's starting drawing is 0.6 s long
 (`starting_states()`), so its "2 s" cells are at 0.6 s. The table has not
 been remeasured. The [browser] sentence also overstates D10: D10's gaps for
 Draw speech and Draw path are 0.5 s, and D10 timed only seven tabs, not
-Draw a voice, Draw a room, Quilt a sound or Match a texture; the gap is at
+Draw a voice, Draw a room, Quilt a sound, or Match a texture; the gap is at
 most half a second on the five other tabs D10 timed.)
 
 **V4. Live views are cheap, except the F0 track.** [measure] Per 10 ms of
@@ -182,7 +182,7 @@ the pitch 9.8 s, the filter 2.5 s, the breathiness 4.9 s.
 
 **Playback before synthesis finishes.** Not possible with 0.10: every tab's
 synthesis is a whole-sound computation (least-squares resynthesis, the
-modulation iterations, quilting, texture matching, WORLD and Klatt over the
+modulation iterations, quilting, texture matching, WORLD, and Klatt over the
 whole track), and sonore refuses to resynthesize a part of a stream
 [read]. A streaming synthesis would be a sonore change, and most of these
 algorithms (iterations over the whole envelope, least squares over the
@@ -241,7 +241,7 @@ step where the sound is made; the picture panes show "Measuring…" until
 theirs arrives.
 
 *What came of it (2026-10-29):* built as (b) on three tabs (Draw
-modulation, Erase modulation and Draw a room, `page.MEASURED_AFTER`); see
+modulation, Erase modulation, and Draw a room, `page.MEASURED_AFTER`); see
 As built, L4, which checked it in headless Chromium under Pyodide.
 
 *What came of it (2026-12-30):* the 30 s savings above (20.5 s to 6.5 s,
@@ -414,7 +414,7 @@ gallery link.
 modulation, Draw a voice, Draw a room, Quilt a sound, Match a texture) has
 **● Record** under **Open audio file…**. `app/recorder.js` takes the
 microphone with Web Audio (an AudioWorklet, `app/recorder-worklet.js`; no
-echo cancellation, noise suppression or level control) at its own rate,
+echo cancellation, noise suppression, or level control) at its own rate,
 in blocks of 50 ms (2026-12-30: about 50 ms; `app/recorder.js` sends a
 block once it holds at least `Math.round(0.05 * fs)` samples, in whole
 128-sample render quanta, so 896 samples, 56 ms, at 16 kHz and 2432 at
