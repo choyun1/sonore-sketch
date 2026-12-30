@@ -13,7 +13,7 @@ Status: built, starting from a sound (S6) included (see "As built" at the end). 
 this tab on 2026-10-28, from the list of ideas for new tabs offered with
 Match a texture, and accepted every recommendation (S1-S11) the same day.
 
-Open issues: #123, #125. (#124 was fixed 2026-12-30.)
+Open issues: #123. (#124 and #125 were fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_draw_voice.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -479,7 +479,8 @@ section (`app/document.js`).)
   the 0 on, in both `pitchAt` and `draw_voice.pitch`, so a taken unvoiced
   run is heard one 5 ms window shorter than measured, and a single
   unvoiced window is not heard; review script `taken.mjs`. Tracked in
-  #125.) A line that would
+  #125.) (2026-12-30, later: fixed in #125; a time on a 0 breakpoint is
+  now unvoiced in both, so a taken run keeps every window.) A line that would
   pass 2000 breakpoints is simplified more loosely, then its shortest
   voiced or unvoiced runs merged into their neighbors. The breathiness is
   taken from the voiced windows only (unvoiced ones are all noise when

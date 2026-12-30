@@ -127,6 +127,9 @@ export function pitchAt(breakpoints, t) {
   if (after === -1) after = breakpoints.length;
   const before = breakpoints[Math.max(0, after - 1)][1];
   const next = breakpoints[Math.min(breakpoints.length - 1, after)][1];
+  // a time on a breakpoint at 0 is unvoiced, so a taken unvoiced run keeps its
+  // last window and a run of one window is heard (issue #125)
+  if (before === 0 && breakpoints[Math.max(0, after - 1)][0] === t) return 0;
   if (before === 0) return next;
   if (next === 0) return before;
   return valueAt(breakpoints, t);

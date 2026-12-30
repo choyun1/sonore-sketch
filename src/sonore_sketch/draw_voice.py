@@ -121,11 +121,16 @@ def check(state: Mapping[str, Any]) -> None:
 def pitch(state: Mapping[str, Any], times: np.ndarray) -> np.ndarray:
     """The pitch at ``times``: the drawn line, 0 wherever it is unvoiced. A
     stretch between a voiced breakpoint and one at 0 holds the voiced one's
-    pitch up to the other, so the pitch never glides down to 0."""
+    pitch up to the other, so the pitch never glides down to 0. A time on a
+    breakpoint at 0 is unvoiced, so an unvoiced run taken from a sound keeps
+    its last window, and a run of one window is heard (issue #125)."""
     t, f0 = (np.asarray(part, dtype=float) for part in state["f0"])
     after = np.searchsorted(t, times, side="right")
-    before, after = f0[np.clip(after - 1, 0, len(t) - 1)], f0[np.clip(after, 0, len(t) - 1)]
-    return np.where(before == 0, after, np.where(after == 0, before, np.interp(times, t, f0)))
+    index = np.clip(after - 1, 0, len(t) - 1)
+    before, after = f0[index], f0[np.clip(after, 0, len(t) - 1)]
+    on_zero = (before == 0) & (t[index] == times)
+    held = np.where(before == 0, after, np.where(after == 0, before, np.interp(times, t, f0)))
+    return np.where(on_zero, 0.0, held)
 
 
 def parts(state: Mapping[str, Any]) -> tuple[tuple[np.ndarray, np.ndarray], so.SpectralEnvelope, Aperiodicity]:

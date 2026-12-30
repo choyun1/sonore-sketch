@@ -117,10 +117,19 @@ test("a taken pitch line follows the measured one, unvoiced where it is", () => 
   assert.ok(line.length < 20, `${line.length} breakpoints`);
   voice.t.forEach((time, i) => {
     const heard = pitchAt(line, time);
-    if (voice.f0[i] === 0 && time > 0.5 && time < 0.6) assert.equal(heard, 0, `at ${time}`);
+    if (voice.f0[i] === 0) assert.equal(heard, 0, `at ${time}`); // every unvoiced window, its last too (issue #125)
     if (voice.f0[i] > 0) assert.ok(Math.abs(Math.log2(heard / voice.f0[i])) < 0.03, `at ${time}: ${heard} for ${voice.f0[i]}`);
   });
   assert.deepEqual(takenPitch({ t: [0, 1], f0: [0, 0] }), [[0, 0], [1, 0]]);
+});
+
+test("an unvoiced run of one window is heard unvoiced", () => {
+  // issue #125: a 0 breakpoint followed by a voiced one was read as voiced
+  const t = [0, 0.005, 0.01, 0.015, 0.02];
+  const line = takenPitch({ t, f0: [120, 120, 0, 120, 120] });
+  assert.equal(pitchAt(line, 0.01), 0);
+  assert.ok(Math.abs(pitchAt(line, 0.005) - 120) < 1e-9);
+  assert.ok(Math.abs(pitchAt(line, 0.015) - 120) < 1e-9);
 });
 
 test("a long jittery pitch still fits the breakpoint limit", () => {
