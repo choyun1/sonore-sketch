@@ -24,7 +24,10 @@ SOURCES = ("syllables", "draw_speech", "file")  # the Erase tabs' sources (erase
 def syllables(duration: float, fs: float) -> so.Sound:
     """A Klatt syllable train (erase_modulation.md, E1, a): one syllable every 0.22 s, each a
     voicing burst whose F1 and F2 move between two vowels, F0 falling from
-    130 to 90 Hz (tools/measure_erase_modulation.py measured this source)."""
+    130 to 90 Hz over its first 2 s and held there (tools/measure_erase_modulation.py
+    measured this source at 2 s). The glide is set in seconds, not stretched with
+    the duration, so the train keeps its own time as its onsets do: an erasure
+    drawn on it at one duration still meets it at another (issue #135)."""
     starts = np.arange(0.0, max(duration - 0.15, 1e-9), 0.22)
     times, av, f1, f2 = [0.0], [0.0], [300.0], [900.0]
     for i, start in enumerate(starts):
@@ -41,9 +44,21 @@ def syllables(duration: float, fs: float) -> so.Sound:
     f2.append(900)
     document = {
         "trackdraw": draw_speech.FORMAT, "sonore": so.__version__, "duration": duration, "fs": fs, "mode": "klatt",
-        "params": {"F0": [[0, duration], [130, 90]], "AV": [times, av], "F1": [times, f1], "F2": [times, f2], "F3": 2500},
+        "params": {"F0": _syllable_f0(duration), "AV": [times, av], "F1": [times, f1], "F2": [times, f2], "F3": 2500},
     }
     return draw_speech.synthesize(document)
+
+
+SYLLABLE_F0 = ((0.0, 2.0), (130.0, 90.0))  # s and Hz: the train's falling pitch, at the duration it was measured at
+
+
+def _syllable_f0(duration: float) -> list[list[float]]:
+    """The syllable train's F0 track over ``duration``: the glide in seconds,
+    cut where the train ends or held after 2 s."""
+    (t0, t1), (f_start, f_end) = SYLLABLE_F0
+    if duration <= t1:
+        return [[t0, duration], [f_start, float(np.interp(duration, (t0, t1), (f_start, f_end)))]]
+    return [[t0, t1, duration], [f_start, f_end, f_end]]
 
 
 RAIN_RATE = 300.0  # drops per second
