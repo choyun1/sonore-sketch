@@ -7,6 +7,11 @@ with no build step; the sound is made by its Python half,
 developed with AI assistance, and Cho reviews and merges every pull request.
 This file is for AI coding tools; people should start with the README.
 
+Cho's own sessions also follow Cho's working-rules skill, which holds
+the rules Cho uses in every project. Everything a contributor or another
+AI tool needs for this repository stays in this file and the documents it
+links.
+
 ## Read first
 
 - README, "Development": how the page and the Python half fit together,
