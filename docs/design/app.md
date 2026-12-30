@@ -12,9 +12,55 @@ Cho merged it on 2026-10-05 (TrackDraw PR #3), which accepts the
 recommendations below, and the name is settled (D1). As of 2026-10-06
 every step of the order of work is built: the shell and all five tabs,
 each with its own design document in `tabs/`.
+(2026-12-30: the page now has 12 tabs, `TABS` in `app/document.js` and the
+README's table of tabs; the seven added since are listed under "Order of
+work".)
+
+Open issues: #112, #113, #114, #115, #116, #117, #118, #119, #120, #121, #122, #123, #136, #142, #143, #145.
 
 This project is AI-assisted: the documents and the scripts in `tools/` were
 drafted by Claude (Claude Code) for Cho to review.
+
+## In short
+
+sonore has several views of a sound (a spectrogram, a modulation spectrum,
+formant tracks) that each have a stated route back to sound, but each route
+is a function call with arrays. Setting those arrays by drawing is easier
+for someone who wants to hear an idea without writing code, and the
+drawing ideas that started this (TrackDraw's formant tracks and blobs on a
+modulation spectrum) need the same canvas, undo, playback and saving.
+
+What was built is one static web page with tabs, one tab per route back to
+sound, where sonore runs under Pyodide in a background worker in the
+browser and the page only draws and plays. The first five tabs were built
+by 2026-10-06; the page now has 12. In one browser run on 2026-10-14
+(sonore 0.7.0, D10), 10 s of sound took 1.0–2.7 s to make on six of the
+seven tabs timed, and 63.5 s on Erase modulation; loading Python is the
+main wait otherwise (M1), and each tab's starting sound is made ahead of time so it
+plays while Python loads (D6).
+
+## Terms
+
+- **View**: what sonore shows of a sound, such as a spectrogram or a
+  modulation spectrum.
+- **Route back to sound**: a sonore function that makes a sound from a
+  view (`to_sound`, or a synthesizer such as `klatt_synthesize`).
+- **State**: a tab's drawing as plain data (JSON), what is saved in a file
+  or a link.
+- **Pyodide**: Python compiled to WebAssembly, so Python and sonore run
+  inside the browser.
+- **Web Worker**: a background thread in the browser, so drawing does not
+  wait for synthesis.
+- **Wheel**: the file format a Python package is installed from;
+  **micropip** is Pyodide's installer that fetches packages from PyPI.
+- **Modulation spectrum**: how a sound's spectrogram changes over time and
+  across frequency, on axes of **rate** (Hz, how fast the envelope moves;
+  signed for upward or downward sweeps) and **density** (cycles per
+  octave, how close the ripples are in frequency).
+- **Cold** and **warm** times: the first call (cold) and the median of the
+  next three (warm), in seconds.
+- **Synthesis server**: a native Python server that makes the sound in
+  place of Pyodide (`server/synth_server.py`); built but off (D4).
 
 ## Why
 
@@ -86,6 +132,22 @@ a curve (`Spectrum.to_sound`); parametric moving ripples with sliders
 about 0.4 s per iteration per second of sound by `texture.synthesize`'s
 docstring).
 
+*Since then (2026-12-30):* the ideas above that are not built are now held
+in issues, not here. The table's last column describes sonore 0.4.0; the
+page now pins `sonore>=0.11,<0.12` (`pyproject.toml`), which has every
+call in the table. Built: all five tabs above, under the names Draw speech
+(Tracks), Draw spectrogram (Painted), Erase spectrogram (Mask), Draw
+modulation (Blobs) and Erase modulation (Edit); texture statistics, as
+Match a texture (2026-10-28), slower than the other tabs as predicted
+(its time under Pyodide is #123). Not built, with the issue that holds each:
+sine-wave speech on the Tracks tab, #112; a long-term spectrum drawn as a
+curve, #121; parametric moving ripples, #122. The F0 contour resynthesized
+with WORLD is #143; Draw a voice draws a pitch line but makes the
+voice with `source_filter_synthesize`, not WORLD over a recording. Tab
+ideas raised later are #113 and #114 (a recording as carrier, looping),
+#116 (an FM synthesizer) and #117–#120 (Shepard tones, a morph between two
+sounds, pitch from noise, the differences between the ears).
+
 ## Measurements
 
 **M1. Synthesis in the browser is fast enough; loading is the cost.**
@@ -102,6 +164,9 @@ Python, not downloading. Split: Pyodide 1.1 s, packages 1.1 s (unpacking and
 compiling their WebAssembly, which the HTTP cache does not keep), `import
 sonore` 3.0 s, nearly all of it SciPy's `scipy.signal` (0.74 of 0.86 s
 natively), which sonore needs.
+(2026-12-30: the page now loads Pyodide 314.0.8, `PYODIDE_VERSION` in
+`app/worker.js`; the review's rerun of `python -X importtime -c "import
+sonore"` on sonore 0.11.0 put 76–80% of the import in `scipy.signal`.)
 
 **M2. The other tabs' calls are as fast or faster, natively, up to 10 s.**
 [measure] `tools/measure_tab_synthesis.py` and
@@ -123,6 +188,30 @@ factor, 10 s would take about 1.2–1.6 s for Klatt and up to about 3 s for
 blobs on noise, cold. That is fine behind a Play button, but too slow to
 play automatically after every stroke (D10). The Pyodide script now also
 times 10 s, so Cho can replace this estimate by re-running it.
+
+*Corrections (2026-12-30):* M2's headline and two of its sentences say
+more than its table shows. (1) The other calls are within about 2 times of
+Klatt, not all as fast or faster: at 10 s cold, blobs on tones take
+1.526 s and blobs on noise 1.777 s against Klatt's 0.936 s (1.6 and 1.9
+times), and at 1 s blobs on noise take 0.269 s against 0.086 s (3.1
+times); painted and mask are faster. (2) Time is not proportional to
+duration for every call: painted goes from 0.020 s at 1 s to 0.531 s at
+10 s (26.5 times for 10 times the duration); Klatt and the mask are close
+to proportional. (3) The table has no row for the Edit tab (`with_gain`
+then `to_sound` with iterations), so it does not cover every tab. (4) The
+factor of 1.3–1.7 did not carry over to the tabs as built: the browser
+times measured since (D10, 2026-10-14) give Erase spectrogram 2.7 s at
+10 s against the mask benchmark's 0.100 s natively, and Draw spectrogram
+1.4 s against painted's 0.531 s. The tabs make heavier calls than the
+benchmarks (Erase spectrogram's starting state is a syllable train with a
+256 x 256 erasure grid and a 0.032 s window, `app/examples/erase_spectrogram.json`,
+against the benchmark's noise at an n_fft of 512), so the benchmarks did not
+represent the tabs. Use D10's table for browser times. (5) Both scripts
+have changed or aged since the table: `tools/measure_tab_synthesis.py` now
+passes the noise carrier as a Sound (sonore 0.8), and its rerun on sonore
+0.11.0 gives blobs on noise 2.466 s cold at 10 s; `tools/measure_pyodide_latency.py`
+still installs sonore 0.4.0 with micropip and its matplotlib, which is not
+how the page loads, so re-running it would not time the current page.
 
 ## Proposed design
 
@@ -170,13 +259,19 @@ each one is worth getting right once:
 
 - A static page (HTML, CSS and JavaScript) for drawing and playback, on SVG
   or canvas; Web Audio plays the samples. Hosted on GitHub Pages; works on
-  a tablet with a pen.
+  a tablet with a pen. (2026-12-30: a design aim, not tested. The drawing
+  surfaces take pointer events with `touch-action: none` in
+  `app/style.css`, but `tools/check_page.py` sends no touch or pen input.)
 - Pyodide and sonore in a Web Worker, so drawing never waits on synthesis.
   The page sends a tab's state; the worker returns samples and pictures.
 - A small Python package with one function per tab, `state -> Sound`, that
   runs both in the worker and in a notebook, so a saved drawing gives the
   same sound in Python. Tested with `python -m pytest` against sonore
-  directly.
+  directly. (2026-12-30: what is tested is the same Python code run
+  natively: `tests/test_fingerprints.py` compares it with a stored fixture,
+  and CI's `tools/check_page.py` uses the local engine, which is native
+  Python. No test compares the samples Pyodide makes with native ones;
+  that is #136.)
 - Drawing can start before sonore has loaded; the first Play waits for it
   and says so.
 
@@ -202,6 +297,10 @@ al. *Decided (2026-10-05):* (b), as a new repository,
 `choyun1/TrackDraw` stays as it was. None of the four names (`sonore-sketch`, `soundsketch`,
 `trackdraw`, `drawn-sound`) was taken on PyPI on 2026-10-04; GitHub was not
 searched.
+*What came of it (2026-10-05):* built as decided: the repository
+`choyun1/sonore-sketch`, the package `sonore_sketch` (`src/sonore_sketch/`,
+`pyproject.toml`), and the Tracks tab, now named Draw speech, credits
+Assmann et al. (1994) in the README.
 
 **D2. The tab model.**
 (a) one app with tabs sharing a shell, state and recording, as above;
@@ -209,17 +308,34 @@ searched.
 *Recommended:* (a). It is what Cho described. The shared parts (canvas,
 primitives, worker, playback, save) are most of the work, and one loaded
 recording can be heard through every view.
+*What came of it (2026-10-06):* built as (a): one page whose tabs share
+the shell, the page's duration and a loaded recording (`app/main.js`,
+`app/document.js`). It held five tabs on 2026-10-06 and holds 12 now
+(`TABS` in `app/document.js`). `python tools/check_page.py` drives every
+tab in headless Chromium in CI.
 
 **D3. Platform.**
 A static browser page (recommended), a desktop app, or notebook widgets.
 *Recommended:* the browser page, now with evidence: M1 shows synthesis is
 fast enough under Pyodide. The weak point is load time (D6).
+*What came of it (2026-10-06):* built as a static page with no build step
+(`app/`), hosted on GitHub Pages; load time is still the weak point (D6).
 
 **D4. Where synthesis runs.**
 sonore under Pyodide (recommended: one copy of every formula, as Cho
 prefers), or JavaScript ports of each route. With several tabs, a port
 would mean several second copies, so the case for Pyodide is stronger than
 for Tracks alone.
+*What came of it (2026-10-06):* built as recommended: sonore runs under
+Pyodide in a Web Worker (`app/worker.js`), and the page holds no signal
+processing of its own.
+*Since then (2026-12-30):* a third option, which these options left out,
+has been built: a native synthesis server (`server/synth_server.py`,
+added 2026-10-14), which the page asks first when one is set and which
+answers without Pyodide's load wait and at native speed (`app/engine.js`,
+lines 1–7). Its costs are hosting it, recordings leaving the visitor's
+machine, and no use offline. It is off: `SYNTH_SERVER = ""` in
+`app/engine.js`. Whether to turn it on or take it out is #115.
 
 **D5. Which sonore, and when.**
 The Blobs and Edit tabs need `ModulationSpectrum.from_blobs`, `with_gain`
@@ -231,6 +347,19 @@ for new behavior).
 Painted and Mask on 0.4.0 until then. Each upgrade is a PR that bumps the
 pin and re-runs the tests comparing the app's samples with Python's.
 Whether sonore's README links to the app is a sonore PR and Cho's call.
+*What came of it (2026-10-06):* the first three tabs were built on sonore
+0.4.0 and the modulation tabs once sonore 0.5.0 was out (their documents,
+`tabs/draw_modulation.md` and `tabs/erase_modulation.md`, measure on
+0.5.0). The pin has moved with each release since, and is now
+`sonore>=0.11,<0.12` (`pyproject.toml`).
+*Corrections (2026-12-30):* (1) The page no longer installs sonore from
+PyPI with micropip: since 2026-10-13 (M1) the worker loads NumPy, SciPy
+and sonore's wheel with `pyodide.loadPackage` (`app/worker.js`, line 119).
+(2) No test compares the page's samples with Python's. The tests run the
+same Python natively: `tests/test_fingerprints.py` against a stored
+fixture, and `tools/check_page.py` in CI with the local engine, which only
+checks that a sound of the right rate came back. A test of Pyodide's
+samples against native ones is #136.
 
 **D6. Load time.**
 M1: 16 s on a first visit, 9 s on a reload, about 4 s of it `import sonore`.
@@ -257,6 +386,20 @@ first sound (timed on the page's thread, so slower than the worker). Not
 adopted: about a sixth of the wait, for a private Pyodide option
 (`_makeSnapshot`, `_loadSnapshot`) that can change with any upgrade and 31
 MB stored per visitor. Re-run the script after a Pyodide upgrade.
+*What came of it (2026-10-13):* (a) is built (drawing starts at once, and
+a progress note shows while sonore loads), and the lighter load described
+under "Since then" above; (b) was dropped by the profile, (c) not built.
+*Since then (2026-12-30):* the wait for the first sound is no longer paid
+on each visit, contrary to "only a Pyodide memory snapshot ... could skip
+it" above. Since 2026-10-14 each tab's starting sound is made ahead of
+time (`tools/make_examples.py`, `app/examples/`) and plays while Python
+loads, and a synthesis server would skip the load altogether (D4, #115).
+On the review's 4-core container, `python tools/measure_load.py` gave
+"playable in" 0.9–1.8 s and "ready in" 27–35 s over three visits (that
+machine is about 5 times slower than the GitHub runner above). The
+snapshot result still holds on Pyodide 314.0.8: a rerun of
+`tools/try_snapshot.py` gives the same refusal of the full snapshot and a
+working 31.5 MB boot snapshot.
 
 **D7. Which tabs, in which order.**
 *Recommended:* in order of rising abstraction, as Cho asked (2026-10-04):
@@ -266,6 +409,9 @@ Painted and Mask need only 0.4.0, and by the time the modulation tabs are
 reached, 0.5.0 can be out (D5). Painted and Mask share the Paint
 primitive. Edit is last because it combines a recording, a view and a
 painted mask.
+*What came of it (2026-10-06):* built in this order, as Draw speech, Draw
+spectrogram, Erase spectrogram, Draw modulation and Erase modulation. The
+tabs added since are listed under "Order of work".
 
 **D8. Sharing.**
 A drawing small enough to fit in a link (`#state=...`) can be sent to a
@@ -278,11 +424,29 @@ A link can also name only a tab, `#tab=draw-speech` (or `draw-spectrogram`,
 `erase-spectrogram`, `draw-modulation`, `erase-modulation`), which opens
 the page's example on that tab; the README's screenshots link this way
 (2026-10-13).
+*What came of it (2026-10-13):* links are built (`#state=` by
+`encodeState` in `app/share.js`), and recordings are kept out of them
+(`forLink` in `app/document.js`); old ids keep opening (`OLD_TAB_IDS`).
+*Corrections (2026-12-30):* (1) A link is about 10.8 kB, not a few hundred
+bytes. It carries the whole page except the recording, every tab's state,
+not only the tab shown (`linked = () => forLink(saved())` in
+`app/main.js`). Encoding the starting page with `forLink` and
+`encodeState` (the review's `docs/design/reviews/2026-12-30/app/linksize.mjs`,
+sonore 0.11.0) gave 10,751 characters opened on Draw speech and 10,803 on
+Draw modulation, from 8,063 and 8,102 bytes of JSON; Draw spectrogram's
+part alone is 2,984 bytes. The size grows with each tab added. Whether a
+link should carry only the tab shown is not decided. (2) `#tab=` now
+takes 12 names, `TAB_NAMES` in `app/share.js` (for example `draw-a-voice`
+and `match-a-texture`), not the five above.
 
 **D9. Generality.**
 Build the three primitives and the tab contract, and nothing more general
 ("add generality when an experiment needs it"). A new tab is a new state, a
 new sonore call and a choice of primitives.
+*What came of it (2026-10-06):* the three primitives and the tab contract
+were built for the first five tabs. Later tabs added surfaces of their own
+where a view needed one (bars on Draw harmonics, a path seen from above on
+Draw path), each recorded in its own document in `tabs/`.
 
 **D10. Longest duration.**
 Cho, 2026-10-04: let the user lengthen the sound, "up to some reasonable
@@ -295,6 +459,15 @@ puts every tab's 10 s synthesis at roughly 1–3 s in the browser
 [estimate]. Below about 3 s, sound plays automatically when a stroke ends.
 Above that, it plays on Play, and a progress note shows while it is made.
 The limit is one constant, so it can change after measuring in the browser.
+*What came of it (2026-10-14):* built as (a), first at 10 s and then, by
+Cho's call below, at 30 s (`MAX_DURATION = 30` in the page,
+`MAX_RECORDING_S = 30` for recordings, "(max 30)" on the page).
+*Corrections (2026-12-30):* (1) Recommendation (a) was made without timing
+the Edit tab: M2 has no row for it (see M2's corrections), so "every tab's
+10 s synthesis at roughly 1–3 s" did not cover it. The browser table below
+supersedes the estimate, with Erase modulation at 63.5 s for 10 s. (2) A
+sound of 3 s or less plays when a stroke ends only if the Auto-play box is
+checked (`AUTOPLAY_MAX_S = 3` and `ui.autoplay.checked` in `app/main.js`).
 
 Cho, 2026-10-14: raised to **30 s on every tab**, and said on the page
 ("(max 30)" beside the duration) and in the README. Measured in headless
@@ -315,6 +488,13 @@ pictures measured from the result):
 Time grows about linearly with duration. Erase modulation is the outlier:
 its iterations make it about 3 minutes at 30 s; fewer iterations make it
 faster.
+(2026-12-30: this table names no script. None of the committed scripts
+that run Chromium (`check_page`, `make_screenshots`, `measure_load`,
+`measure_pyodide_latency`, `time_draw_harmonics`, `try_snapshot`) times
+these tabs from Play to sound, so the table is a one-off run whose method
+and machine are not recorded and cannot be reproduced as written. Its
+30 s to 10 s ratios are 2.8–3.6 on every tab, which fits "about
+linearly". The page now loads Pyodide 314.0.8.)
 
 So that a long wait is not a mystery (Cho, 2026-10-14): the progress bar
 over the tab's figure says which step is running ("Iteration 2 of 5… 45% ·
@@ -330,6 +510,11 @@ once anything is drawn or set, switching tabs keeps it. Reset goes back to
 the tab's own starting duration. On the other tabs the Draw speech word is
 stretched to 2 s, as any change of duration stretches every tab's drawing,
 so 0.6 s gives it back as it was spoken.
+(2026-12-30: Reset now goes back to the page as a file or link last opened
+it, or else to the tab's starting page, per the comment above `opened` in
+`app/main.js`. Stretching the word to 2 s and back to 0.6 s gives it back
+exactly: the review's one-off Node script found a largest difference of
+0.)
 
 The Tracks tab's own decisions (scope, track model, file format, sine-wave
 speech upstream, drawing interaction) are in `tabs/draw_speech.md`.
@@ -352,6 +537,61 @@ After the decisions, each step a PR for Cho:
 4. The Paint primitive, then the Painted and Mask tabs.
 5. The Blobs primitive and tab, once sonore 0.5.0 is released (D5).
 6. Edit a modulation spectrum.
+
+*What came of it (2026-12-30):* steps 1–6 were built by 2026-10-06, the
+Blobs and Edit tabs as Draw modulation and Erase modulation. Seven tabs
+were added since, each from its own design document in `tabs/`: Draw path
+and Scatter events (2026-10-14), Quilt a sound (2026-10-17), Match a
+texture, Draw a voice and Draw a room (2026-10-28) and Draw harmonics
+(2026-12-22), dates from `git log`. Work not started is held in issues,
+not in this list: #112 (sine-wave speech), #113 (a recording as carrier
+on Draw modulation), #114 (loop playback), #115 (the synthesis server),
+#116 (an FM synthesizer tab), #117–#122 (tab ideas: Shepard tones, a morph
+between two sounds, pitch from noise, the differences between the ears, a
+long-term spectrum, moving ripples) and #123 (timing Match a texture and
+Draw a voice under Pyodide).
+
+## Adversarial review (2026-12-30)
+
+A fresh Claude agent reviewed this document against its code, its sources
+and sonore 0.11.0, given only the document and what it cites. This is
+still Claude checking Claude and does not replace review by Cho. The
+review confirmed M1's load and synthesis ranges against
+`docs/design/measurements/pyodide-2026-10-03.json`, M2's arithmetic, the
+snapshot result in D6, the 30 s limit, the starting durations, the
+quotations and the Assmann et al. (1994) citation.
+
+Fixed in this document:
+
+- A link is about 10.8 kB, not a few hundred bytes, because it carries the
+  whole page (D8, correction 1).
+- "Every tab at roughly 1–3 s" rested on a table without the Edit tab (D10,
+  correction 1; M2, correction 3).
+- M2's headline and its proportionality sentence contradict its own table
+  (M2, corrections 1 and 2).
+- The native-to-browser factor did not carry over to the built tabs, and
+  M2 did not point to D10's browser times (M2, correction 4).
+- D10's browser table names no script (the dated note under the table).
+- The synthesis server and the sounds made ahead of time were left out of
+  D4 and D6 (D4 and D6, "Since then (2026-12-30)"; whether the server goes
+  on is #115).
+- Out-of-date text: five tabs (the status note, "Candidate tabs" and
+  "Order of work" notes), micropip and the 0.5 pin (D5, correction 1), the
+  `#tab=` names (D8, correction 2), automatic play (D10, correction 2),
+  Reset (the note under "Starting duration"), Pyodide 314.0.8 (notes under
+  M1 and D10), the changed scripts (M2, correction 5), and the tablet with
+  a pen (the note under Architecture).
+
+Filed as issues:
+
+- No test compares the page's samples under Pyodide with Python's: #136.
+  Until it exists, D5 (correction 2) and the note under Architecture say
+  what is tested instead.
+
+Not taken up:
+
+- None. Whether a link should carry only the tab shown (D8) is left as an
+  open question for Cho, noted there.
 
 ## References
 

@@ -36,7 +36,8 @@ RAMP_S = 0.01  # raised-cosine ramps at both ends, so the tone starts and stops 
 
 # The page plays every other tab's sound scaled to a peak of -1 dBFS, which
 # here would make the loudness jump with the phases: the same levels in
-# cosine phase peak up to 13.5 dB higher than in Schroeder phase. So this
+# cosine phase peak up to 16.4 dB higher than in Schroeder phase (equal
+# levels, 64 harmonics; 13.5 dB with 30, draw_harmonics.md, Q4). So this
 # tab's sound plays at one RMS instead. No sum of N harmonics is peakier than
 # N equal ones in cosine phase, whose crest factor is sqrt(2N); at that RMS
 # even that one peaks at -1 dBFS (draw_harmonics.md, Q5 and H6).

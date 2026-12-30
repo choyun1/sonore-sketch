@@ -860,10 +860,11 @@ export function createDrawModulationTab(root, { commit: commitDocument }) {
       renderStft();
     },
     // sonore refused the drawing; if it named a depth that fits, offer a
-    // little less: it prints the depth rounded, and the depth that fits can
-    // move by a few thousandths with the depth asked for (seen in
-    // tools/check_page.py: 0.27 named, then 0.261 at 0.27). If the offer is
-    // refused too, the next refusal offers again.
+    // little less: it prints that depth rounded to three significant
+    // figures, so the number named can be a little above the depth that
+    // fits. (On sonore 0.11 the depth that fits does not change with the
+    // depth asked for: docs/design/reviews/2026-12-30/draw_modulation/depth.py.)
+    // If the offer is refused too, the next refusal offers again.
     failed(message) {
       const depth = depthThatFits(message);
       fittingDepth = depth === null ? null : Math.max(0.01, Math.floor((depth - 0.005) * 100) / 100);

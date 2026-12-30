@@ -19,8 +19,9 @@ numbers are for docs/design/streaming.md. Four parts, each printed as a table:
     python tools/measure_streaming.py --old /tmp/sonore09
     python tools/measure_streaming.py --skip-tabs    # parts 1, 3 and 4 only
 
-Pyodide timings are not here: the browser is about 2 to 4 times slower than
-this (docs/design/app.md, D10) and is left to tools/measure_load.py.
+Pyodide timings are not here; they are left to tools/measure_load.py. How much
+slower the browser is varies by tab: the timings in docs/design/streaming.md
+give about 1.6 to 7 times native (streaming.md, V4, dated note of 2026-12-30).
 """
 
 from __future__ import annotations

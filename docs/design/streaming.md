@@ -10,6 +10,56 @@ same day. L1 is built (PR #100); the rest follow "Order of work".
 This project is AI-assisted: the document and `tools/measure_streaming.py`
 were drafted by Claude (Claude Code), for Cho to review.
 
+(2026-12-30: the page is now on sonore 0.11, pinned `>=0.11,<0.12` in
+`pyproject.toml`. The measurements below were taken on sonore 0.9.0 and
+0.10.0 and were not retaken on 0.11.)
+
+## In short
+
+sonore 0.10.0 added streams: a view of a sound (a spectrogram, a
+cochleagram, a pitch track) can be computed one block of samples at a
+time, as a microphone delivers them, and the joined parts equal the
+analysis of the whole sound. This document asks what that changes on the
+page and what it makes possible. Streams analyze sound; they do not make
+it, so they cannot let a tab play its sound before its synthesis has
+finished.
+
+What was built: the upgrade to sonore 0.10.0 (L1); on the three tabs whose
+pictures take a while after the sound, the worker sends the sound first so
+it plays before its pictures are measured (L4); a Record button on every
+tab that takes a recording, with the recording's spectrogram drawn while it
+records (L6); on Draw a voice, the recording's pitch tracked while it
+records, so "Take from a sound" skips its pitch step (L7); and a README link
+to sonore's own live page instead of a live-analysis tab (L8). Playback
+before synthesis finishes (L2), a change to the start-up wait (L3) and
+hearing Erase modulation's iterations as they come (L5) were decided
+against.
+
+## Terms
+
+- **Stream**: sonore's way of running an analysis over a sound in pieces:
+  `start(fs)`, then `step(state, block)` for each block of samples, then
+  `finish(state)`.
+- **Block**: a run of consecutive samples handed to a stream at once; here
+  about 10 ms or 50 ms of sound.
+- **Batch**: the ordinary analysis of the whole sound at once, which a
+  stream's joined parts are compared with.
+- **Native**: ordinary Python on the machine, as opposed to Pyodide.
+- **Pyodide**: Python compiled to WebAssembly, which runs sonore inside the
+  browser; slower than native.
+- **Worker**: the browser thread (`app/worker.js`) that runs Pyodide, so
+  the page stays responsive while Python works.
+- **STFT** (short-time Fourier transform): the spectrogram's analysis,
+  sonore's `GaborFrame`; a window length and a hop in seconds.
+- **F0 track**: the fundamental frequency (pitch, in Hz) in each time
+  window, with whether the window is voiced.
+- **`delay`**: in sonore's `F0TrackStream`, the extra seconds of sound
+  waited for before a time window's F0 is decided.
+- **Render quantum**: the 128 samples that Web Audio hands an AudioWorklet
+  at a time.
+- **`synthesis_s`**: seconds a tab takes to make its sound, before any
+  picture is measured from it.
+
 ## What sonore 0.10 adds
 
 [read] From sonore's CHANGELOG (0.10.0, 2026-10-29) and `sonore/core/stream.py`:
@@ -22,6 +72,15 @@ were drafted by Claude (Claude Code), for Cho to review.
   a time-domain gammatone bank and its pooled envelopes (a cochleagram),
   the causal modulation spectrogram, and the F0 track (`F0TrackStream`,
   each time window decided 50 ms after it).
+  (2026-12-30: two corrections. The modulation spectrogram's joined parts
+  match the batch result only to within 1e-12 of its peak, not bit for
+  bit; sonore's 0.10.0 changelog says so, because the stream carries
+  sliding sums restarted every 1024 samples while the batch path convolves
+  by FFT. And `delay` is 50 ms beyond the samples a window's candidates
+  already need from after it, per `F0TrackStream`'s docstring: at 16 kHz in
+  10 ms blocks on 2 s of syllables, the last decided window trailed the
+  newest sample by 0.110 s at every block, measured with the 2026-12-30 review's
+  scratch script `docs/design/reviews/2026-12-30/streaming/f0_delay.py`.)
 - **A part of a stream cannot be resynthesized.** `STFT.is_whole` is false
   for a part, and `to_sound`, `griffin_lim`, `synthesize` and `adjoint`
   refuse it. Nothing in sonore makes a sound one block at a time.
@@ -75,6 +134,21 @@ only when both are done.
 6.5 s of synthesis, 20.5 s from Play to sound; Erase modulation 176 s and
 188 s. Every other tab's gap is under half a second.
 
+(2026-12-30: the review reran four tabs with sonore 0.10.0 and the code at
+this document's commit, three runs each on a quiet machine, and the table
+did not reproduce at 30 s (sound / all, seconds): Draw spectrogram
+2.86-3.45 / 2.91-3.52 against 10.8 / 10.9 here; Draw modulation
+3.74-4.21 / 8.74-9.07 against 14.7 / 21.4, a gap of about 5 s rather than
+6.7 s; Scatter events 2.89-3.72 against 4.4; Draw speech 1.66-2.87 against
+3.1. A first rerun on a shared machine gave Scatter events 11.8 s, so one
+run on a shared container is not a stable measure, and the table above is
+one such run. Draw speech's starting drawing is 0.6 s long
+(`starting_states()`), so its "2 s" cells are at 0.6 s. The table has not
+been remeasured. The [browser] sentence also overstates D10: D10's gaps for
+Draw speech and Draw path are 0.5 s, and D10 timed only seven tabs, not
+Draw a voice, Draw a room, Quilt a sound or Match a texture; the gap is at
+most half a second on the five other tabs D10 timed.)
+
 **V4. Live views are cheap, except the F0 track.** [measure] Per 10 ms of
 sound (under 10 ms keeps up with a microphone), on 30 s of the Syllables
 source:
@@ -90,6 +164,14 @@ value identical). [estimate] Pyodide has run 2 to 4 times slower than
 native here, so a live spectrogram keeps up easily, and a live F0 track
 keeps up only in 50 ms blocks and only just. sonore's live page check notes
 that it restarts when it falls behind.
+
+(2026-12-30: the "2 to 4 times" has no source; D10 makes no comparison with
+native timings. The document's own numbers give other ratios: the L7
+browser table against this table, 14.4/8.4 = 1.7 for 10 ms blocks and
+6.6/4.1 = 1.6 for 50 ms blocks; Draw modulation at 10 s, 11.79 s in the
+browser (As built, L4) against 1.63 s natively in the review's rerun, about
+7. The conclusion for the F0 track was checked in the browser anyway, in As
+built, L7.)
 
 **V5. Taking a voice from a long sound waits on the F0 track.** [measure]
 `f0_track` on 30 s of syllables: 0.9.0 19.4 s, 0.10.0 10.1 s. Draw a
@@ -124,14 +206,26 @@ round trip.
 and the version stamps. *Recommended:* yes, as PR #100 (V1: no sound
 changes; Draw a voice's "Take from a sound" gets faster, V5).
 
+*What came of it (2026-10-29):* built as recommended in PR #100; the
+fingerprint test (`tests/test_fingerprints.py`) passed unchanged, and the
+2026-12-30 review found it passes at that commit on both 0.9.0 and 0.10.0.
+
+*What came of it (2026-12-30):* the pin has since moved to
+`>=0.11,<0.12` (`pyproject.toml`).
+
 **L2. Playback before synthesis finishes.** (a) Not now: nothing in sonore
 0.10 makes a sound in blocks; (b) ask sonore for streaming synthesis.
 *Recommended:* (a). A streaming synthesis would have to change what the
 tabs' algorithms are (V3's slow tabs iterate on the whole sound), and L4
 gets the sound out sooner without it.
 
+*What came of it (2026-10-29):* not built, as recommended; no request went
+to sonore.
+
 **L3. The start-up wait.** *Recommended:* no change (V2). Re-try the
 Pyodide memory snapshot when Pyodide is next upgraded, as before.
+
+*What came of it (2026-10-29):* no change, as recommended.
 
 **L4. Send the sound before its pictures.** Today the worker sends one
 result: the sound and every picture measured from it. (a) Keep it;
@@ -146,14 +240,30 @@ already yields between steps, so the worker can post the samples at the
 step where the sound is made; the picture panes show "Measuring…" until
 theirs arrives.
 
+*What came of it (2026-10-29):* built as (b) on three tabs (Draw
+modulation, Erase modulation and Draw a room, `page.MEASURED_AFTER`); see
+As built, L4, which checked it in headless Chromium under Pyodide.
+
+*What came of it (2026-12-30):* the 30 s savings above (20.5 s to 6.5 s,
+12 s) are D10's browser numbers, measured on sonore 0.7.0, and do not
+describe the page L4 changed: As built, L4 measured Draw modulation at
+10 s in the browser playing at 11.8 s instead of 18.8 s, so its synthesis
+alone took 11.8 s at 10 s where D10 has 1.8 s. The saving measured on the
+built page is 7.0 s at 10 s; it was not measured at 30 s.
+
 **L5. Hear Erase modulation's iterations as they come.** Each iteration
 makes a whole sound (`edited.iterate(sound)`). (a) Keep waiting for the
 last; (b) with L4, play the first synthesis as soon as it is made (about
 3/8 of the wait with 5 iterations), and replace it after each iteration,
 the progress label saying which one is heard. *Recommended:* (a) for now.
 Swapping the sound while it plays is confusing, and fewer iterations
-already make the tab faster; revisit if Cho finds the wait the problem
-after L4.
+already make the tab faster [untested: no one has tried a swapped sound];
+revisit if Cho finds the wait the problem after L4.
+
+*What came of it (2026-10-29):* not built, as recommended. The 2026-12-30
+review checked "about 3/8": the first synthesis came at 36% of the
+synthesis time at 2 s (3.04 of 8.53 s) and at 10 s (8.66 of 24.33 s), one
+clean native run each.
 
 **L6. Record from the microphone, with a live spectrogram.** The page
 opens audio files but cannot record. (a) Leave it; (b) a Record button
@@ -171,6 +281,19 @@ started before Python has loaded is kept and analyzed when it is ready
 (streams take blocks of any size, so it catches up). A recording is kept
 like an opened file, so links still do not carry it.
 
+*What came of it (2026-10-29):* built as (b); see As built, L6, checked by
+`tests/test_live.py` and in headless Chromium with a stand-in microphone.
+
+*What came of it (2026-12-30):* the reason given above does not hold as
+built. The live picture equals the batch STFT of the recording with
+`live.py`'s own settings, not the tab's picture, which differs in four
+ways: hop (`page.spectrogram` uses the duration over 1200 windows, 25 ms
+at 30 s, against `live.HOP_S` = 10 ms), FFT length (512 against
+`GaborFrame`'s default), level reference (the loudest cell against a
+full-scale 1 kHz sine), and samples (the saved recording, peak-scaled to
+16 bits and resampled to the page's rate, against the microphone's samples
+as they arrive). As built, L6 names only the rate.
+
 **L7. Sing a pitch on Draw a voice.** With L6, track the recording's F0 as
 it comes in (`F0TrackStream`), drawn onto the pitch track as you sing, so
 "Take from a sound" on a recording has its pitch the moment recording
@@ -180,11 +303,25 @@ browser. *Recommended:* (b), on 50 ms blocks. V4 puts it near the limit
 in Pyodide, so it needs the browser timing first; if it falls behind, the
 page should keep recording and finish the track after, not drop samples.
 
+*What came of it (2026-10-29):* built as (b) after timing the F0 stream in
+headless Chromium under Pyodide; the timing showed it keeps up only at
+16 kHz in 50 ms blocks, so Record asks for 16 kHz and the pitch is tracked
+only at the page's rate. See As built, L7.
+
+*What came of it (2026-12-30):* "as you sing" is later than it sounds: the
+gray dots trail the voice by about 110 ms of analysis lookahead plus up to
+one block (about 56 ms at 16 kHz), so about 110 to 170 ms (see the note in
+"What sonore 0.10 adds"). The review found the live track and a fresh
+`f0_track` of the saved recording agreed in voicing in every window and to
+within 1e-5 relative in F0, on syllables with added noise.
+
 **L8. A live-analysis tab.** sonore's views of a microphone (spectrogram,
 cochleagram, modulation spectrogram, F0) as a tab of their own. (a) No:
 sonore's docs/live/ page does this already, and every tab here is about
 drawing a sound; (b) yes. *Recommended:* (a), with a link to sonore's
 live page from the README.
+
+*What came of it (2026-10-29):* built as (a); see As built, L8.
 
 ## Also seen
 
@@ -194,6 +331,12 @@ in proportion (15 times the duration, about 115 times the time). Every
 other tab grows about in proportion. Worth its own look before L7 adds
 recordings to Draw a voice.
 
+(2026-12-30: V3's table as printed does not show "about in proportion":
+Draw spectrogram grows 45 times and Draw modulation 40 times for 15 times
+the duration. The review's clean reruns do support it, about 20 times and
+15 times, and reproduce Draw a voice's growth: 0.65 s at 2 s and 92.6 s at
+30 s.)
+
 ## Order of work
 
 1. L1 (PR #100).
@@ -202,6 +345,44 @@ recordings to Draw a voice.
 3. L6: Record (Web Audio capture, blocks to the worker, the streamed
    spectrogram drawn as it grows), on every tab that takes a recording.
 4. Cho times the F0 stream in a browser; then L7.
+
+## Adversarial review (2026-12-30)
+
+A fresh Claude agent reviewed this document against its code, its sources
+and sonore 0.11.0 (with 0.9.0 and 0.10.0 installed beside it to rerun the
+measurements), given only the document and what it cites. This is still
+Claude checking Claude and does not replace review by Cho.
+
+Fixed in this document:
+
+- L4's 30 s browser savings came from D10 on sonore 0.7.0 and contradict
+  As built, L4: answered by L4's 2026-12-30 line.
+- "2 to 4 times slower than native" has no source and the document's own
+  numbers give 1.6 to about 7: answered by the note under V4. The same
+  phrase in `tools/measure_streaming.py`'s docstring, citing D10, is left
+  for a change to that file.
+- V3's table does not reproduce, its "2 s" for Draw speech is 0.6 s, and
+  as printed it contradicts "Also seen": answered by the note under V3 and
+  the note in "Also seen"; the table itself has not been remeasured.
+- L6's reason (the live picture is the one the tab shows) does not hold as
+  built: answered by L6's 2026-12-30 line.
+- "Decided 50 ms after it" understates the pitch's lateness (110 ms
+  measured, plus a block): answered by the note in "What sonore 0.10 adds"
+  and L7's 2026-12-30 line.
+- "Bit for bit" does not cover the modulation spectrogram (1e-12 of its
+  peak): answered by the note in "What sonore 0.10 adds".
+- The blocks are about 56 ms at 16 kHz, not 50 ms: answered by the note in
+  As built, L6.
+- "Every other tab's gap is under half a second" overstates D10: answered
+  by the note under V3.
+
+Filed as issues: none.
+
+Not taken up:
+
+- Cutting recorder blocks at exactly 50 ms (finding 7's optional change):
+  the stream gives the same result for any cut (`tests/test_live.py`), so
+  the block size is a matter of wording, now fixed.
 
 ## References
 
@@ -234,7 +415,10 @@ modulation, Draw a voice, Draw a room, Quilt a sound, Match a texture) has
 **● Record** under **Open audio file…**. `app/recorder.js` takes the
 microphone with Web Audio (an AudioWorklet, `app/recorder-worklet.js`; no
 echo cancellation, noise suppression or level control) at its own rate,
-in blocks of 50 ms, up to 30 s, and at the end resamples it to the page's
+in blocks of 50 ms (2026-12-30: about 50 ms; `app/recorder.js` sends a
+block once it holds at least `Math.round(0.05 * fs)` samples, in whole
+128-sample render quanta, so 896 samples, 56 ms, at 16 kHz and 2432 at
+48 kHz; `tests/test_live.py` also checks irregular cuts), up to 30 s, and at the end resamples it to the page's
 rate (`OfflineAudioContext`); it then opens like a file ("Recording 1").
 While it records, each block goes to the worker, where
 `src/sonore_sketch/live.py` (`LiveSpectrogram`) runs sonore's streamed

@@ -5,7 +5,7 @@ painting is a grid of levels in dB over time (columns) and octaves above
 ``F_LO`` (rows), read between cells by bilinear interpolation and given to
 ``so.ripple_sound`` as its ``pattern(t, x)``. The script prints:
 
-1. Speed: ``ripple_sound`` on a 256 x 60 grid for 1, 3 and 10 s with each
+1. Speed: ``ripple_sound`` on a 72-row by 256-column grid for 1, 3 and 10 s with each
    carrier, cold (first call) and warm (median of the next three).
 2. Depth: how deep a painted hole comes out. A flat field at 0 dB with a
    hole one octave wide and 0.4 s long painted at -20 dB, -40 dB and

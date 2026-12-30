@@ -19,8 +19,67 @@ sonore, so this became one tab of it. Platform, synthesis location,
 repository, generality and pinning (D2, D3, D7, D8, D9 below) now belong
 to the whole app and are decided in `../app.md`.
 
+(2026-12-30: what is built now, on sonore 0.11.0. The project is now
+sonore-sketch and the tab is Draw speech; its Python half is
+`src/sonore_sketch/draw_speech.py`, tested in `tests/test_draw_speech.py`,
+and the page is `app/draw_speech/`, tested in
+`tests/js/draw_speech.test.mjs`. The noise sources are drawable after all:
+AF and AH are tracks in a "Noise (dB)" strip and FNZ, the nasal zero, is a
+track in the formant panel (`TRACKS` in `app/draw_speech/model.js`); the
+tab's example uses all three. F0 is drawn on a log axis from 20 to 800 Hz,
+with a 20 Hz floor (Cho, 2026-10-05). Value scaling, copy synthesis and
+sine-wave speech are still not built; sine-wave speech is #112.)
+
+Open issues: #112.
+
 This project is AI-assisted: the document and the scripts in `tools/` were
 drafted by Claude (Claude Code) from Cho's handoff brief, for Cho to review.
+
+## In short
+
+Track-Draw (Assmann et al., 1994) let a person draw the formant, pitch and
+loudness tracks of a speech synthesizer with a mouse and hear the result.
+Cho's 2016 attempt to rebuild it stalled on the interface, not on the
+synthesis. sonore now has a Klatt synthesizer that takes every parameter as
+a number or a list of breakpoints, so what is left is an interface where
+drawing a track is quick and the sound follows at once. This document
+compares the original with sonore, checks the differences, and proposes
+the interface, the data model and the decisions for the tab.
+
+What was built (by 2026-10-13, the earliest commit in this checkout; the
+F0 floor is dated 2026-10-05 in the code): the Draw speech tab of
+sonore-sketch. It draws F1–F5, FNZ, F0, AV, AF, AH and B1–B5 as breakpoint
+tracks on one shared time axis, with point, line and freehand tools, undo,
+time stretch, save and open as JSON, WAV export, and a spectrogram of the
+synthesis behind the formants. One call of `so.klatt_synthesize` makes the
+sound, in the browser under Pyodide and in Python alike. Value scaling,
+copy synthesis over a recording, and sine-wave speech (#112) are not built.
+
+## Terms
+
+- **Formant** (F1–F5): a resonance of the vocal tract, given by its center
+  frequency in Hz; **bandwidth** (B1–B5) is its width in Hz.
+- **F0**: the fundamental frequency of the voice, in Hz.
+- **AV, AF, AH**: the levels in dB of the voicing, frication (hiss, as in
+  /s/) and aspiration (breath, as in /h/) sources of the Klatt synthesizer;
+  0 dB turns a source off in sonore.
+- **FNZ**: the frequency in Hz of the Klatt synthesizer's nasal
+  antiresonance, raised to make /n/ or /m/.
+- **Klatt synthesizer** (Klatt, 1980): a speech synthesizer that passes a
+  voicing or noise source through a chain (cascade) or a bank (parallel) of
+  formant resonators.
+- **Breakpoint**: one `(time, value)` point of a track; sonore draws a
+  straight line between breakpoints and holds the value past the ends.
+- **Time window**: in the paper, one 5 ms step of the parameter tables.
+- **Sine-wave speech** (Remez et al., 1981): speech replaced by one
+  sinusoid per formant, following the formant's frequency and level.
+- **Copy synthesis**: drawing the tracks over the spectrogram of a
+  recording, to imitate it.
+- **Nyquist frequency**: half the sampling rate fs, the highest frequency
+  a sampled sound can hold.
+- **RDP** (Ramer–Douglas–Peucker): a method that reduces a drawn stroke to
+  a few points that stay within a tolerance of it.
+- **Pyodide**: Python compiled to WebAssembly, so it runs in a browser.
 
 ## Why
 
@@ -52,7 +111,12 @@ Every number below is tagged:
 - **[estimate]**: not measured; the basis is given.
 
 Numbers come from Python 3.11.15, NumPy 2.4.6, SciPy 1.17.1 and sonore
-0.4.0 on a 4-core Linux cloud container.
+0.4.0 on a 4-core Linux cloud container. (2026-12-30: sonore is now pinned
+at `sonore>=0.11,<0.12` and files carry "0.11.0". The adversarial review
+below reran every [check] and [measure] number in C1–C3 and M1–M4 on sonore
+0.11.0 and each reproduces. The docstring of `measure_sine_wave_route.py`
+says "M1-M5", but it holds only M1–M4; M5's script is
+`measure_pyodide_latency.py --native`.)
 
 ## The original (1994) in brief [paper]
 
@@ -128,6 +192,21 @@ differed from Klatt's formula (inferred, not checked against the original
 M-files, which are not available). Either way the difference from sonore is
 at most about 3 dB below 3 kHz, so TrackDraw can use `SS = 1` and say so.
 
+(2026-12-30: corrections from the adversarial review. The 3 dB bound holds
+only if the paper's code used Klatt's formula, and it reaches 3.2 dB at
+3 kHz at 16 kHz, not "below 3 kHz". C1 also checked only magnitudes, and
+sonore's source differs from the paper's in two more ways. First, its band
+limit: `harmonic_complex` fades harmonics from 0.405 fs to 0.45 fs and makes
+none above, so at the paper's 8 kHz the source is 4.6 dB down at 3400 Hz,
+15.0 dB down at 3500 Hz and absent from 3600 Hz, against the |RGP| model at
+F0 = 100 Hz; the paper's Equation 2 states no such limit. Second, its
+phases: the paper takes each harmonic's phase from the angle of S(f), while
+sonore uses cosine phases, so one period's shape correlates 0.51 (0.76
+flipped) with impulses through RGP and a first difference, with crest
+factors 2.2 and 3.5. Whether the phase difference is audible is untested.
+Source: the review's scratch scripts `c1_fade.py` and `c1_phase.py`, not in
+the repository.)
+
 **C2. Bandwidths matter even in sine-wave speech.** [check] Each SWSYNTH
 tone's amplitude is |S(F_k)|, which includes the formant's own peak gain.
 At 16 kHz Klatt's resonator gains at their own frequency are 18.5 dB
@@ -144,6 +223,14 @@ undershoots 1200 Hz by 5.3 Hz each. Scaling the breakpoint times instead
 gives the stretched line to 2e-13 Hz. A breakpoint track model (D4) makes
 duration change exact and needs no spline.
 
+(2026-12-30: the overshoot comes from the spline, not from storing 5 ms
+windows. The same windows resampled with linear interpolation, MATLAB's
+`interp1`, do not overshoot: at ×1.5 they give the stretched line to
+2e-13 Hz, and at ×1.3 they err by up to 11.5 Hz at the corners between
+windows (16 kHz samples). The fair comparison is breakpoints (exact)
+against linearly resampled windows, not against the spline. Source: the
+review's scratch script `c3_linear.py`.)
+
 **M1. `harmonic_complex(harmonics=[1])` is the sine-wave carrier, to
 rounding.** [measure] On a drawn F2 track (800 → 1700 → 1100 Hz, five
 breakpoints, 0.6 s at 16 kHz), it equals cos of the trapezoid-rule running
@@ -152,6 +239,12 @@ phases differ by π (F − F_start) / fs at most, 0.18 rad here, a slowly
 drifting offset with the same instantaneous frequency. This is not an
 audible difference (inferred: a constant phase offset of one sinusoid does
 not change what it sounds like; no listening test).
+
+(2026-12-30: the two phases differ by exactly π (F − F_start) / fs, not "at
+most"; the script prints 0.1767 rad for both. Since the offset drifts, the
+instantaneous frequencies differ by F′(t) / (2 fs), about 0.1 Hz on this
+track's 3333 Hz/s slope at 16 kHz. That the 0.1 Hz difference is inaudible
+is untested.)
 
 **M2. The carrier fades near Nyquist unless `f_max` is raised.** [measure]
 `harmonic_complex` fades harmonics between 0.9 and 1.0 times `f_max`
@@ -176,6 +269,14 @@ either side, a single 0 breakpoint silences 0.095 s: from halfway to each
 neighbor, less the 5 ms ramps. For drawing, "no tone here" is better stored
 as an explicit gap (two breakpoints bounding it) than as a value (D4).
 
+(2026-12-30: two zeros do not hold a gap where it was drawn either, by the
+same halfway rule. A gap drawn from 0.25 to 0.35 s, between voiced 1000 Hz
+breakpoints at 0.1 and 0.5 s, is silent from 0.178 to 0.423 s, 2.45 times
+as long. A gap stays put only if each zero has a voiced breakpoint a sample
+or so beside it, or if the sine-wave function drops the tone exactly
+between the zeros. Source: the review's scratch script `m4_gap.py`; filed
+with sine-wave speech as #112.)
+
 **M5. Synthesis speed, native Python.** [measure] `so.klatt_synthesize` at
 16 kHz, cold (first call) and warm (median of the next three), with F0, AV
 and F1–F3 drawn as five-breakpoint tracks, and with every parameter
@@ -194,6 +295,18 @@ per-sample resonator loop: moving formants add only 0.02–0.10 s.
 At 10 s, the app's longest duration until 2026-10-14 (`../app.md`, D10), the same three
 cases take 0.94, 0.65 and 0.04 s (warm, sonore's main branch at 451f99a;
 `../app.md`, M2).
+
+(2026-12-30: M5's script is `tools/measure_pyodide_latency.py --native`.
+In `../app.md`, M2, the 10 s drawn-tracks case is 0.936 s cold and 0.920 s
+warm, so 0.94 above is the cold figure. That table has no constant-parameter
+or sine-wave row, so 0.65 and 0.04 s have no recorded source. The
+harmonic count is also off: at a constant F0 of 110 Hz there are 65
+harmonics below 7.2 kHz. And all of M5 uses F0 from 90 to 125 Hz, while the
+page allows 20 Hz. The voiced source makes every harmonic that fits below
+7.2 kHz at the lowest voiced F0, 360 at 20 Hz against 79 at 90 Hz, and
+lowering the last F0 breakpoint to 20 Hz made the drawn-tracks case 4.5 to
+4.9 times slower (the review's scratch script `f0_low_speed.py`, on a
+loaded machine, so only the ratio is meaningful).)
 
 **M6. Synthesis speed in a browser.** [measure] Cho ran
 `tools/measure_pyodide_latency.py` locally on 2026-10-03 (the cloud
@@ -227,6 +340,10 @@ feels immediate, up to about 1 s is acceptable for a "synthesize" button,
 and a first load of 10–20 s is tolerable once if the page says what it is
 doing.
 
+(2026-12-30: by that 0.1 s figure, no drawn case in M6 is immediate: 1 s of
+drawn speech took 0.13–0.22 s and 3 s up to 0.48 s, from
+`docs/design/measurements/pyodide-2026-10-03.json`.)
+
 ## Proposed design
 
 ### Interface (sketch)
@@ -256,6 +373,12 @@ is drawn behind the formant panel: of the current synthesis in SYNTH mode
 (the paper's "schematic spectrogram"), of the recording in copy-synthesis
 mode.
 
+(2026-12-30: the paper's "schematic spectrogram" is not a spectrogram of
+the sound. Its Figure 3 caption says it "redisplays the formant frequency
+tracks", and the text says it shows the synthesizer's progress frame by
+frame. The page's spectrogram of the synthesis, which is built, is a new
+feature. Copy-synthesis mode is not built.)
+
 Drawing (D10): the selected track is the one that is edited, so crossing
 or close formants are never ambiguous; clicking a track's line or its label
 selects it, which is the 2016 proximity rule used only for choosing, not
@@ -272,6 +395,19 @@ for editing.
   one gesture.
 - Every edit can be undone. Playback can start when a stroke ends: M6
   measures 0.1–0.2 s per second of speech.
+
+(2026-12-30, as built in `app/draw_speech/`: a track is selected by
+clicking its line, within 7 px, or its button or key; clicking its label
+does nothing. Point snaps within a fixed 9 px (`GRAB_PX` in `tab.js`), not
+a time setting. On F0's log axis a Line is laid as several breakpoints that
+stay straight in octaves (`lineSpan`); on linear tracks it is the two ends.
+Freehand's RDP keeps few breakpoints, not the fewest: against an exact
+minimum it kept more in 84 of 2000 random 12-point strokes (worst 11
+against 9; the review's scratch script `rdp_fewest.mjs`). Its tolerance is
+in the track's unit, so in octaves (0.02) on log F0. M6's range for 1 s of
+drawn speech is 0.13–0.22 s. Playing when a stroke ends is built as the
+page's Auto-play box, off by default and only for sounds up to 3 s
+(`AUTOPLAY_MAX_S` in `app/main.js`).)
 
 Copy synthesis adds a file picker (or drag-and-drop), the spectrogram of the
 recording, a seed F0 track from `so.f0_track`, a seed AV from a sliding RMS,
@@ -296,6 +432,17 @@ params)` or the sine-wave function. The same module runs in the browser
 under Pyodide and in a notebook, so a file drawn in the app is synthesized
 identically in Python (D5).
 
+(2026-12-30: two qualifications, as built. F0 is raised to a 20 Hz floor
+(`F0_FLOOR` in `draw_speech.py`, and `tidyDocument` in `model.js` for every
+document opened), because below it the voicing turns into clicks (Cho,
+2026-10-05). So a voicing gap must be drawn in AV, where 0 dB is off, not
+in F0: a gap drawn as F0 = 0 is silent in a direct call (RMS 2e-5) but
+plays 20 Hz pulses in the app (RMS 0.59; the review's scratch script
+`d5_exact.py`). Also, the page's samples are float32, so they match the
+float64 synthesis to 1.2e-7, not exactly; the exact match is between
+`draw_speech.synthesize(document)` and a direct call with F0 at or above
+20 Hz.)
+
 ### Architecture (if D2 and D3 go as recommended)
 
 - A static page (HTML, CSS, JavaScript) for drawing and playback, on an SVG
@@ -305,6 +452,9 @@ identically in Python (D5).
   spectrogram image.
 - `tracks.py` (document to parameters) shared by the worker and by Python
   users; tested with `python -m pytest` against sonore directly.
+
+(2026-12-30: built as described; `tracks.py` is now
+`src/sonore_sketch/draw_speech.py`.)
 
 ## Decisions
 
@@ -325,6 +475,17 @@ editable as numbers, not tracks. The case for the paper's set only: fewer
 panels and the original's scope. The case for more: sonore makes fricatives
 nearly free, and /s/ or /h/ is the first thing users will try to draw.
 
+*What came of it (2026-10-13):* SYNTH is built and copy synthesis and
+sine-wave speech are not (#112). The drawable set is wider than
+recommended: AF and AH are drawn in a "Noise (dB)" strip that is always
+shown, with no toggle, and FNZ is a drawn track in the formant panel, not a
+number. A1–A6, SS and RD cannot be edited on the page; drawing AF in a
+document with all of A1–A6 off sets A4–A6, F6 and B6 for it
+(`withFrication` in `app/draw_speech/model.js`, tested in
+`tests/js/draw_speech.test.mjs`, "drawing frication turns the parallel
+formants on only when they are all off"). The date is the earliest commit
+in this checkout; the build is older.
+
 **D2. Platform for the interface.** Moved to `../app.md` (D3 and D4); the measurements behind it stay above (M5, M6).
 
 **D3. Where synthesis runs (in the browser).** Moved to `../app.md` (D4); the measurements behind it stay above (M5, M6).
@@ -341,6 +502,20 @@ replace a span. sonore interpolates linearly while the paper splined
 time windows when stretching; with breakpoints there is nothing to spline. Gaps
 are explicit pairs of zeros (M4).
 
+*What came of it (2026-10-13):* built as (a). Point adds, moves or removes a
+breakpoint, Line and Freehand replace a span, and stretching scales every
+breakpoint time exactly (`stretch` in `app/draw_speech/model.js`; tests
+"stretching scales breakpoint times exactly" and "a line replaces the
+breakpoints under it" in `tests/js/draw_speech.test.mjs`). F0 is stored in
+Hz but drawn in octaves, so a Line on F0 is laid as several breakpoints.
+
+*What came of it (2026-12-30):* two corrections from the adversarial
+review. Pairs of zeros do not keep a gap where it was drawn (the note under
+M4; #112), and in F0 they do nothing in the app because of the 20 Hz floor,
+so voicing gaps are drawn in AV (the note under Data model). And the case
+against (b) compared breakpoints with splined windows; linearly resampled
+windows do not overshoot and err by up to 11.5 Hz (the note under C3).
+
 **D5. File format.**
 *Recommended:* JSON:
 `{"trackdraw": 1, "sonore": "0.4.0", "duration": 0.8, "fs": 16000,
@@ -351,6 +526,18 @@ the app's samples exactly (same sonore version, same `rng` seed when noise
 sources are on). Also export WAV, and import the paper's ASCII layout (one
 column per track, 5 ms rows) as breakpoints, so old files and tables from
 other programs come in.
+
+*What came of it (2026-10-13):* the JSON format is built as shown, with
+`"trackdraw": 1`, an optional `"seed"` for the noise sources, and the sonore
+version now "0.11.0" (2026-12-30). `test_document_gives_the_same_samples_as_a_direct_call`
+and `test_noise_sources_are_seeded` in `tests/test_draw_speech.py` check
+it (16 tests pass on sonore 0.11.0, 2026-12-30). WAV export is built for
+every tab; import of the paper's ASCII layout is not built.
+
+*What came of it (2026-12-30):* the exact match needs two qualifications,
+the 20 Hz F0 floor and the page's float32 samples (the note under Data
+model): it holds for `draw_speech.synthesize(document)`, in float64, for F0
+at or above 20 Hz.
 
 **D6. What goes upstream into sonore.**
 Each is a separate small sonore PR, discussed with Cho first:
@@ -368,6 +555,13 @@ shorten every page load.
 *Recommended:* (i) upstream; (ii) app-side unless Cho wants it in sonore;
 (iii) profile the import first, then decide.
 
+*What came of it (2026-12-30):* (i) is not built: sonore 0.11.0 has no
+`sine_wave_speech`, and the tab's only mode is Klatt (`MODES` in
+`draw_speech.py`); it is #112. (ii) is not built, since copy synthesis is
+not. (iii) was profiled in `../app.md`, M1: most of `import sonore` is
+`scipy.signal` (0.74 of 0.86 s natively), which that document says sonore
+needs.
+
 **D7. Repository and name.** Moved to `../app.md` (D1).
 
 **D8. Generality for later.** Moved to `../app.md` (D2).
@@ -384,6 +578,14 @@ finger does naturally; point and line keep the paper's precision. The
 simplification tolerance (Hz) and the snapping tolerance (ms) are settings,
 with defaults chosen by trying them (an estimate until then).
 
+*What came of it (2026-10-13):* built as (c), with selection by a track's
+line, button or key. The tolerances are fixed, not settings: snapping is
+9 px (`GRAB_PX` in `app/draw_speech/tab.js`), and simplification is a
+per-track constant in the track's unit (15 Hz on formants, 0.02 octave on
+log F0; `TRACKS` in `model.js`). Who chose these values, and whether by
+trying them, is not recorded. Tests in `tests/js/draw_speech.test.mjs`
+cover point edits, Line and Freehand.
+
 ## Order of work
 
 Within the app's order (`../app.md`), after the shell exists, each step a
@@ -397,6 +599,49 @@ PR for Cho:
 4. Copy synthesis: load a recording, spectrogram, F0 and AV seeds, play the
    original.
 5. Sine-wave speech: the sonore PR (D6), then the mode switch.
+
+(2026-12-30: steps 1 and 2 are built; of step 3, the bandwidth strips, the
+noise sources and the time stretch are built and value scaling is not.
+Steps 4 and 5 are not built; step 5 is #112.)
+
+## Adversarial review (2026-12-30)
+
+A fresh Claude agent reviewed this document against its code, its sources
+and sonore 0.11.0, given only the document and what it cites. This is
+still Claude checking Claude and does not replace review by Cho.
+
+Fixed in this document:
+
+- C1 left out the source's band limit and phases, and "either way"
+  overstated the 3 dB bound (findings 2 and 8): the dated note under C1.
+- M5's 10 s numbers did not match `../app.md`, M2, and its harmonic count
+  was wrong (finding 3): the dated note under M5.
+- The 20 Hz F0 floor breaks "synthesized identically" and the F0 form of
+  a voicing gap (finding 4): the notes under Data model and D5.
+- M5 and M6 leave out low F0, which can be 4.5 to 4.9 times slower
+  (finding 5): the note under M5.
+- C3 compared breakpoints only with splined windows (finding 6): the notes
+  under C3 and D4.
+- The paper's "schematic spectrogram" was misread as a spectrogram of the
+  sound (finding 7): the note under Interface.
+- M1 said "at most" for an equality and a drifting offset had "the same
+  instantaneous frequency" (finding 9): the note under M1.
+- Freehand keeps few breakpoints, not the fewest, and its F0 tolerance is
+  in octaves (finding 10): the note under Drawing. The tab's tooltip and a
+  test name in `tests/js/draw_speech.test.mjs` still say "fewest".
+- M6's range was rounded down and is above the document's own 0.1 s
+  "immediate" figure (finding 11): the notes after M6 and under Drawing.
+- Out-of-date facts (finding 12): the status note, the note under "How
+  the claims are verified", the What came of it lines under D1, D5 and
+  D10, the notes under Drawing and Architecture, and the note under Order
+  of work.
+
+Filed as issues:
+
+- A gap drawn as two zeros does not stay where it was drawn (finding 1):
+  #112, whose comment covers it.
+
+Not taken up: none.
 
 ## References
 
