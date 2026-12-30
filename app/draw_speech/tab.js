@@ -5,7 +5,8 @@
 // is the one that is edited (draw_speech.md, D10); clicking another track's line or its
 // button selects it. Tools: Point (add or drag a breakpoint; double-click
 // removes one), Line (press at one end, release at the other) and Freehand
-// (a stroke, simplified to the fewest breakpoints within a tolerance).
+// (a stroke, simplified to few breakpoints within a tolerance, by
+// Ramer-Douglas-Peucker, which is not always the fewest possible).
 
 import { drawSpectrogram, niceStep, pointerPosition } from "../plot.js";
 import {
@@ -47,7 +48,7 @@ const PANELS = [
 const TOOLS = [
   { id: "point", label: "Point", key: "p", title: "Add or drag a breakpoint; double-click one to remove it (P)" },
   { id: "line", label: "Line", key: "l", title: "Press at one end, release at the other (L)" },
-  { id: "freehand", label: "Freehand", key: "f", title: "Draw a stroke; it becomes the fewest breakpoints that follow it (F)" },
+  { id: "freehand", label: "Freehand", key: "f", title: "Draw a stroke; it becomes a few breakpoints that follow it (F)" },
 ];
 
 // Keys that select a track, matched by physical key (event.code) so they

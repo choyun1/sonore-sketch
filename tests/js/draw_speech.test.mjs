@@ -64,7 +64,7 @@ test("a line replaces the breakpoints under it, as the paper's line-draw", () =>
   assert.deepEqual(replaceSpan(pts, [[0.05, 10], [0.25, 20]]), [[0, 1], [0.05, 10], [0.25, 20], [0.3, 4]]);
 });
 
-test("freehand strokes simplify to the fewest breakpoints within the tolerance", () => {
+test("freehand strokes simplify to few breakpoints within the tolerance", () => {
   const ramp = Array.from({ length: 50 }, (_, i) => [i / 49, 1000 + 500 * (i / 49)]);
   assert.deepEqual(simplify(ramp, 1), [ramp[0], ramp[49]]);
   // A corner survives.

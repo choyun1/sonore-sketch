@@ -7,8 +7,9 @@ the page's 16 kHz, on one core (as in Pyodide, which has no threads):
    decorrelated channels, and how long the IR it makes is.
 2. Run time of convolving a source of the page's shortest and longest
    durations with those IRs (``Sound.convolve``).
-3. A drawn curve: sonore 0.8's ``synth_ir`` takes one broadband RT60 and a
-   named profile, so the drawn curves below go through ``drawn_ir``, a
+3. A drawn curve: when this was written, sonore 0.8's ``synth_ir`` took one
+   broadband RT60 and a named profile (sonore 0.9.0 and later take a curve,
+   which the tab uses), so the drawn curves below go through ``drawn_ir``, a
    prototype of the change this tab asks of sonore (an RT60 for every band,
    interpolated from the drawn points on a log-frequency axis). Each IR's
    decay is measured back with ``so.measure_rt60`` and compared with the

@@ -11,8 +11,56 @@ request as this document. A speed track was proposed afterwards
 (2026-10-14, "A speed track" below); Cho chose W7 (a), along the path,
 and W8 stands at its recommendation. Built the same day.
 
+Open issues: #130, #131.
+
 This project is AI-assisted: the document and `tools/measure_draw_path.py`
 were drafted by Claude (Claude Code), for Cho to review.
+
+## In short
+
+sonore can render a sound moving around a listener, with each ear's
+delay, level and measured head-related filtering, but only from a path
+written out as numbers. This tab lets a person draw the path instead: a
+stroke on a top view of the listener sets where the sound goes, a track
+below sets how high it is, and the result plays in headphones. The page
+needs measured head responses it is allowed to serve, and a stroke drawn
+with a mouse carries the pointer's steps and the hand's wobble.
+
+What was built (2026-10-14): a Draw path tab that serves the MIT KEMAR
+head responses with the page (1.2 MB), with the sound's travel time put
+back so paths near the head render, smooths the stroke in time and in
+shape, keeps elevation within the measured −40° to 90°, and renders at
+32 kHz through `so.move_sound`. A speed track, laid out along the path,
+was added the same day. The Python half is
+`src/sonore_sketch/draw_path.py`, tested in `tests/test_draw_path.py`; the
+page is `app/draw_path/`.
+
+## Terms
+
+- **HRIR** (head-related impulse response): the measured response from a
+  sound at one direction to the entrance of each ear of a head or
+  mannequin. A set of them, one per direction, is what makes a sound in
+  headphones seem to come from a place.
+- **KEMAR**: a standard acoustic mannequin of a head and torso, used for
+  HRIR measurements. MIT KEMAR is one such set, measured at 1.4 m.
+- **SOFA**: a standard file format for HRIR sets (read with `h5py`).
+- **Azimuth** and **elevation**: the direction of a source around the
+  head (degrees, 0° in front) and above or below ear height (degrees, 0°
+  at ear height, 90° overhead).
+- **ITD** and **ILD**: the differences in arrival time (microseconds) and
+  level (dB) between the two ears.
+- **Doppler**: the pitch shift of a sound whose distance to the ear is
+  changing.
+- **Cent**: a hundredth of a semitone, a unit of pitch difference.
+- **RT60**: a room's reverberation time, in seconds, for the sound to fall
+  by 60 dB. **Direct-to-reverberant ratio**: the level of the direct sound
+  over the room's reflections, in dB.
+- **CORS**: the web rule by which a server lets a page from another site
+  fetch its files.
+- **Pyodide**: Python compiled to run in the browser; the page runs sonore
+  under it.
+- **dBFS**: level in decibels relative to the largest value a sound file
+  can hold.
 
 ## Why
 
@@ -22,7 +70,8 @@ through measured HRIRs, with Doppler, distance and a room
 (`so.move_sound`, sonore's gallery page Moving sounds), but writing a path
 as a `(times, points)` array is the opposite of playing with it. Drawing a
 pass-by, a circle round the head or a source that comes close and leaves,
-and hearing it at once, is the quickest way to hear what each cue does.
+and hearing it at once, is the quickest way to hear what each cue does
+[untested].
 
 ## How the claims are verified
 
@@ -30,6 +79,13 @@ As in the other tab documents, every number is tagged **[measure]**
 (printed by `tools/measure_draw_path.py`, which runs sonore 0.6.0 natively on
 a 4-core Linux cloud container, so it is not an independent check),
 **[read]** (read from a source, named) or **[estimate]** (basis given).
+
+(2026-12-30: the pin is now `sonore>=0.11,<0.12` in `pyproject.toml`, and
+`tools/measure_draw_path.py` prints `sonore 0.11.0`; its output on 0.11.0
+matches this document's W-M1 to W-M4 to the stated digits, by the
+adversarial review below. Two numbers tagged [measure] are not printed by
+that script: the 1° elevation sweep in "What sonore provides" and the
+CORS request to raw.githubusercontent.com.)
 
 ## What sonore provides
 
@@ -54,7 +110,14 @@ a 4-core Linux cloud container, so it is not an independent check),
   hole as PKU-IOA: in sonore 0.7.0 every elevation from −40° to 90°
   in 1° steps, at every azimuth in 1° steps, renders, and −41° and below
   is refused [measure: a sweep at 1.4 m]. So the tab keeps elevation
-  within −40° to 90°.
+  within −40° to 90°. (2026-12-30: this sweep holds for the float64 SOFA
+  file, not for the file the tab ships. `tools/make_hrirs.py` stores the
+  positions as float32, so the lowest ring loads at −40.0000012°, and on
+  sonore 0.11.0 exactly −40° is refused at azimuths 45°, 135°, 225° and
+  315° and renders at the other 356 whole-degree azimuths; −39.999° and
+  above refuse nothing. Measured by the adversarial review's
+  `docs/design/reviews/2026-12-30/draw_path/elev.py` on `draw_path.hrirs()`; the sweep is not
+  in `tools/measure_draw_path.py`. Issue #130.)
 - `so.load_hrirs()` downloads PKU-IOA from sofacoustics.org, which a page
   cannot use (next section).
 
@@ -76,7 +139,8 @@ the connection (HTTP 403 at the proxy, for both the PKU-IOA and the MIT
 files). Even if it allows it, PKU-IOA costs 13 MB per distance per visit
 and the page would depend on a server it does not control. GitHub's own
 hosting does send `Access-Control-Allow-Origin: *` [measure: a request to
-raw.githubusercontent.com], and the page's own files on GitHub Pages need
+raw.githubusercontent.com; 2026-12-30: not printed by
+`tools/measure_draw_path.py`, and not rerun], and the page's own files on GitHub Pages need
 no CORS at all.
 
 The synthesis server (`server/`) could use PKU-IOA, since it runs natively
@@ -90,7 +154,8 @@ and 512 taps [measure]), so the browser needs no `h5py`. It is the same
 KEMAR mannequin as PKU-IOA, measured at one distance, with the same elevation
 range (−40° to 90°) that sonore's elevation design note works with. What it lacks is distance:
 nearer and farther than 1.4 m act through level (1/r) and travel time only,
-with none of the near-field changes PKU-IOA measures below about 50 cm.
+with none of the near-field changes PKU-IOA measures below about 50 cm
+[estimate].
 
 ## Measurements
 
@@ -103,9 +168,11 @@ that, and below about 1.2 m the ear delay would be negative, so it refuses
 100 cm in front is refused; 120 cm renders. Padding every IR with 1.4 m of
 travel time (180 samples at 44.1 kHz) makes every distance down to 5 cm
 render. This padding belongs in the tab's loader, not in sonore (W4).
+(2026-12-30: reproduced on sonore 0.11.0 by `tools/measure_draw_path.py`,
+in the adversarial review below.)
 
 **W-M2. Strokes need smoothing, and 30 ms is enough.** [measure] A stroke
-modelled as a hand drawing four minimum-jerk segments in front of the
+modeled as a hand drawing four minimum-jerk segments in front of the
 listener (4 s, 1.5–3 m away, true peak speed 4.7 m/s), seen as the page
 would see it: one pointer event per screen frame at 60 Hz, whole pixels of
 a 600-pixel canvas 8 m across, frame time stamps against the hand's true
@@ -135,7 +202,13 @@ fraction of each step].
 38–100 m/s), `move_sound` refused none, raw or smoothed. The limit would
 only matter on a canvas several times larger; the tab should still show
 the refusal as a note ("this path moves faster than sound") rather than an
-error.
+error. (2026-12-30: these flicks were rendered at their drawing time, but
+the tab stretches every stroke to the page's duration, which can be as
+short as 0.05 s (`MIN_DURATION` in `app/draw_speech/model.js`). Five
+in-and-out strokes drawn over 5 s and played in 0.1 s reach a peak radial
+speed of 529 m/s and are refused with the tab's note
+(`docs/design/reviews/2026-12-30/draw_path/fast.py`). So the limit is reached through short
+durations, not through the canvas's size.)
 
 **W-M4. The other tabs' 16 kHz loses the strongest elevation cues.**
 [measure] The median-plane HRTFs of MIT KEMAR (left ear, elevations −40° to
@@ -145,7 +218,12 @@ averaged over the band) at 0.5–2 kHz, 1.7 dB at 2–4 kHz, 3.6 dB at
 stops at 8 kHz, so the bands that change most with elevation are gone.
 Elevation from a non-individual head is weak and confusable anyway
 (Wenzel et al., 1993); cutting it at 8 kHz makes it weaker. So this tab
-should run at 32 kHz (W5).
+should run at 32 kHz (W5). (2026-12-30: this holds for sources that
+have energy above 8 kHz. The adversarial review found the syllable train
+made at 32 kHz has −140.9 dB re total above 8 kHz, the Draw speech example
+−37.2 dB, and a recording is decoded at the page's rate
+(`decodeAudio(file, state().fs)` in `app/sources.js`), so at 16 kHz it has
+nothing above 8 kHz either. See W5.)
 
 **W-M5. Speed is fine at 32 kHz.** [measure] A straight pass, natively:
 3 s takes 0.24 s at 16 kHz and 0.32 s at 32 kHz; 10 s takes 0.83 s and
@@ -153,6 +231,14 @@ should run at 32 kHz (W5).
 1.3–1.7 factor between native and Pyodide (`../app.md`, M2) [estimate],
 3 s at 32 kHz is about half a second in the browser, fine after each
 stroke. The HRIR file is 1.2 MB, fetched once when the tab opens.
+(2026-12-30: two corrections. The file is fetched the first time the tab
+asks for a sound, as `app/worker.js` says and step 1 of the order of
+work says, not when the tab opens. And these times cover only a dry
+straight pass: in one run of `docs/design/reviews/2026-12-30/draw_path/timing.py` on a loaded
+4-core container, the built `synthesize` on the default 3 s stroke took
+0.89 s and 0.74 s dry and 2.84 s and 3.10 s with the room, about 3.5
+times as long, and 14.8 s with the room at 30 s, all natively. The room
+and long durations were not measured under Pyodide.)
 
 ## Proposed design
 
@@ -190,7 +276,8 @@ stroke. The HRIR file is 1.2 MB, fetched once when the tab opens.
   from −40° to 90°, the measured range, flat at 0° until drawn.
 - **Sound**: the sources the Erase tabs offer (syllable train, the Draw
   speech tab's sound, a recording), plus noise, which shows the spectral
-  cues best.
+  cues best [untested; noise has energy at every frequency the HRIRs
+  shape, which is the basis].
 - **Room**: dry, or a room tail (`so.synth_ir`) at a chosen RT60 and
   direct-to-reverberant ratio.
 - **Headphones note**: the tab is meant for headphones, and says so.
@@ -202,7 +289,9 @@ stroke. The HRIR file is 1.2 MB, fetched once when the tab opens.
 [times, degrees]}`. As built, the page's `fs` stays the page's, and the
 tab renders at 32 kHz whatever it says (W5). The raw stroke is stored (times in the stroke's own seconds, meters), not
 the smoothed one, so the smoothing can change without breaking saved
-drawings.
+drawings. (2026-12-30: the `"sonore"` field now holds the release the
+page runs, 0.11.0 under the current pin; "0.8.0" above was the release
+when this was written.)
 
 ### Python side
 
@@ -215,6 +304,17 @@ KEMAR's head radius, so the path never passes through the head], and call
 the result is not normalized, so a near pass is louder than a far one;
 the page scales both ears by one gain to a peak of −1 dBFS when it plays
 or saves the sound, as it does every tab's.
+
+(2026-12-30: two corrections to the 25 cm limit. First, 25 cm is about
+three times KEMAR's head radius of roughly 8 cm [estimate, the review's
+figure], not "a little more". Second, the limit is applied to each point
+along the line to the head's center (`MIN_DISTANCE` in `trajectory`), so a
+stroke straight through the head does not go around it: a line from
+(−1, 0) to (1, 0) m drawn in 1 s jumps 0.50 m, from one ear's side to the
+other, in one 10 ms step, against a median step of 0.02 m
+(`docs/design/reviews/2026-12-30/draw_path/checks.py`, section E). The page's `timeline` in
+`app/draw_path/model.js` does not apply the limit, so its dot crosses the
+head on a path the sound does not take. Issue #131.)
 
 ### Changes sonore needs
 
@@ -240,11 +340,28 @@ first stroke's points, which is hard to make feel right.
 next step. Elevation is the least reliable cue here (W-M4), so it should not
 hold the rest of the tab back, but a track is cheap once the tab exists.
 *Decided (2026-10-14):* (b).
+*What came of it (2026-10-14):* built as decided, the top view and the elevation track together
+rather than one after the other: `elevation_at` and `trajectory` in
+`src/sonore_sketch/draw_path.py` lift the path to the track's angle and
+clip it to −40° to 90°, checked by
+`test_the_elevation_track_lifts_the_path_on_its_sphere` and
+`test_the_path_keeps_out_of_the_head_and_within_the_measured_elevations`
+in `tests/test_draw_path.py`, and the tab's example plays in
+`tools/check_page.py`.
+*What came of it (2026-12-30):* the bottom of the track, exactly −40°, is refused at four
+azimuths because the shipped positions are float32 ("What sonore
+provides", note of this date; issue #130).
 
 **W2. Which HRIRs.** MIT KEMAR served with the page, SADIE II, PKU-IOA
 from the server only, or a spherical head. *Recommended:* MIT KEMAR, for
 the reasons above. SADIE II if more directions turn out to matter.
 *Decided (2026-10-14):* as recommended.
+*What came of it (2026-10-14):* built as recommended: `tools/make_hrirs.py` converts the
+SOFA file to `src/sonore_sketch/data/mit_kemar.npz` (1,245,057 bytes,
+710 directions × 2 ears × 512 taps at 44.1 kHz, rechecked 2026-12-30), and
+`app/worker.js` fetches it for this tab. SADIE II was not taken up.
+*What came of it (2026-12-30):* the conversion stores positions as float32, which is what
+makes −40° fall a hair below the lowest ring (issue #130).
 
 **W3. Smoothing.** *Recommended:* resample every 10 ms and smooth with a
 30 ms Gaussian (W-M2), applied in Python so a saved stroke is smoothed the
@@ -258,19 +375,49 @@ through each end so a straight end stays where it was drawn, and each
 point keeps its time. A Smoothing slider sets that width from 0 to 50 cm
 (`"smoothing"` in the section, 0.15 when absent). The top view shows this
 smoothed path, the one heard.
+*What came of it (2026-10-14):* built as amended: `smoothed` and `smooth_shape` in
+`src/sonore_sketch/draw_path.py`, checked by
+`test_smoothing_takes_out_the_pointers_steps_but_keeps_the_path` and
+`test_the_shape_smoothing_takes_out_the_hands_wobble_and_keeps_straight_ends`.
+The 15 cm width was set by looking at one test stroke, not measured
+further.
+*What came of it (2026-12-30):* with the 15 cm shape smoothing added, the W-M2 stroke has a
+pitch wobble of 0.25 cents RMS and 1.05 cents peak, and its corners stray
+at most 6.2 cm from the hand's true path (`docs/design/reviews/2026-12-30/draw_path/wobble_built.py`),
+so the amendment does not undo W-M2. The top view shows the smoothed path
+but not the 25 cm head limit, so on a stroke through the head it shows a
+path the sound does not take ("Python side", note of this date; issue #131).
 
 **W4. Travel time.** *Recommended:* put the 1.4 m travel time back in the
 loader (W-M1), not in sonore.
 *Decided (2026-10-14):* as recommended.
+*What came of it (2026-10-14):* built as recommended: `hrirs()` in
+`src/sonore_sketch/draw_path.py` pads every IR with 1.4 m of travel time,
+checked by `test_the_hrirs_have_their_travel_time_put_back` (onsets within
+4.5 to 5.5 ms) and `test_a_path_close_to_the_head_renders`. Neither
+optional sonore change was made.
 
 **W5. Sampling rate.** *Recommended:* 32 kHz for this tab (W-M4, W-M5),
 unlike the others' 16 kHz.
 *Decided (2026-10-14):* as recommended.
+*What came of it (2026-10-14):* built as recommended: the tab renders at 32 kHz whatever
+the page's `fs` says, checked by
+`test_the_path_renders_in_two_channels_at_the_tabs_rate`.
+*What came of it (2026-12-30):* the reason holds for noise and the Draw speech sound, which
+have energy above 8 kHz, but not for the syllable train (−140.9 dB re
+total above 8 kHz) or for a recording, which is decoded at the page's
+rate first (W-M4, note of this date). For those two sources 32 kHz adds
+render time and no elevation cue. Whether to decode a recording at 32 kHz
+for this tab is left for Cho.
 
 **W6. Timing.** The stroke's own timing stretched to the page's duration,
 or a constant speed along the drawn shape. *Recommended:* the stroke's own
 timing; speed is half of what a moving sound is.
 *Decided (2026-10-14):* as recommended.
+*What came of it (2026-10-14):* built as recommended, checked by
+`test_the_stroke_is_stretched_to_the_duration_and_keeps_its_pace`. The
+same day the speed track below was added; with `"speed": null` the
+drawing's own timing is kept (`test_no_speed_track_keeps_the_drawings_timing`).
 
 ## A speed track (2026-10-14)
 
@@ -304,6 +451,22 @@ distance (W8). (b) **Time**, like the elevation track: the two line up,
 but slowing one part pushes every later point to a later time, so the
 point under the cursor slides while you draw. *Recommended:* (a).
 *Decided (2026-10-14):* (a).
+*What came of it (2026-10-14):* built as decided: `speed_times` in
+`src/sonore_sketch/draw_path.py` and the speed track in
+`app/draw_path/tab.js`, with an Even speed button; checked by
+`test_an_even_speed_track_moves_at_one_speed_whatever_the_drawing`,
+`test_a_slower_part_of_the_speed_track_takes_longer` and
+`test_the_page_puts_the_path_in_time_as_python_does`.
+*What came of it (2026-12-30):* a trade-off this decision did not state. Because elevation
+stays on page time while speed is laid out along the path, editing the
+speed moves where on the path the elevation changes: on a straight 6 m
+pass with elevation stepping to 60° at 0.5 s, the rise comes at azimuth
+3° with an even speed and at 53° with speed `[[0,0.5,0.5,1],[4,4,0.5,0.5]]`
+(`docs/design/reviews/2026-12-30/draw_path/checks.py`, section B). So the chosen design gives
+the elevation track the sliding that counted against (b). Two options
+not weighed here: put elevation on the path's fraction too, or keep (b)
+but freeze the time-to-place mapping during a drag and recompute it on
+release. Not taken up; for Cho.
 
 **W8. The slowest speed.** With (a), a speed of zero would take forever,
 so the track has a floor, 1/20 of its top [estimate: slow enough to
@@ -311,6 +474,17 @@ hear as lingering, and it keeps one segment from taking nearly all the
 duration]. A pause, if wanted, would be a separate "hold here" mark
 rather than a speed. *Recommended:* the floor, and no hold mark until
 asked for.
+*What came of it (2026-10-14):* built as recommended: `SLOWEST = 1 / 20` in
+`src/sonore_sketch/draw_path.py`, checked by
+`test_the_speed_track_has_a_floor`; no hold mark.
+*What came of it (2026-12-30):* the floor lies inside the track's drawn range (1/8 to 8,
+a 64:1 range), and the track draws the stored speeds without it, so the
+track can show speeds the sound does not move at: with the track drawn
+at 1/8 for the first half and 8 for the second, over 2 s, it shows 0.52
+m/s for the first half while the sound moves at 1.59 m/s
+(`docs/design/reviews/2026-12-30/draw_path/floor.mjs`). Rescaling after clamping can also
+store a speed above the track's top (10.46 here), drawn above the plot
+area. Issue #131.
 
 Data model: the paths section gains `"speed": null` (the drawing's own
 timing, as saved drawings have) or `[fractions, speeds]`, breakpoints at
@@ -332,6 +506,49 @@ own timeline of the path matches the Python side's (`tests/test_draw_path.py`).
    smoothing, the head limit, `move_sound`.
 3. The top view, playback with the moving dot.
 4. The elevation track (W1 b).
+
+## Adversarial review (2026-12-30)
+
+A fresh Claude agent reviewed this document against its code, its
+sources and sonore 0.11.0, given only the document and what it cites. Its
+scratch scripts are in `docs/design/reviews/2026-12-30/draw_path/` with its report. This is still Claude checking Claude, and it does
+not replace review by Cho. It reproduced W-M1 to W-M4, the file sizes, the
+MIT and SADIE II terms, the speed scaling formula, and all 27 tests in
+`tests/test_draw_path.py`.
+
+Fixed in this document:
+
+- Editing the speed track moves where on the path the elevation happens,
+  a case W7 did not state: the 2026-12-30 line under W7.
+- The 32 kHz reason holds for noise and the Draw speech sound only, not
+  for the syllable train or a recording: the notes under W-M4 and W5.
+- Render times covered only a dry straight pass (the room takes about 3.5
+  times as long), and the HRIR file is fetched on the first sound, not
+  when the tab opens: the note under W-M5.
+- "Faster than sound does not come up" was measured without the stretch
+  to short durations: the note under W-M3.
+- Stale version labels (sonore 0.6.0, 0.7.0 and "0.8.0" in the data
+  model) and two [measure] tags the script does not print: the notes
+  under "How the claims are verified", "What sonore provides", "Where the
+  HRIRs come from" and "Data model".
+
+Filed as issues:
+
+- Exactly −40° is refused at azimuths 45°, 135°, 225° and 315° because
+  the shipped positions are float32; the review also asks for a test at
+  that point and for the sweep to run on the shipped file: #130.
+- The speed track does not draw the 1/20 floor, and rescaling can store
+  speeds above its top: #131.
+- A stroke through the head jumps 0.5 m in one 10 ms step and the page's
+  dot does not follow the clamped path: #131. The review's point that
+  25 cm is about three head radii, not "a little more", is answered in
+  the note under "Python side".
+
+Not taken up:
+
+- None. The review's suggestion to decode a recording at 32 kHz for this
+  tab, and the alternatives it raises for W7, are recorded under W5 and
+  W7 for Cho rather than decided here.
 
 ## References
 

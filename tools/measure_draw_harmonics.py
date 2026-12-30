@@ -26,7 +26,7 @@ the page's 16 kHz, on one core (as in Pyodide, which has no threads):
    voice makes its vowel curves (resonances in cascade, -6 dB per octave
    above 200 Hz), read at harmonics 1 to 48.
 
-    OMP_NUM_THREADS=1 python tools/measure_harmonic_eq.py
+    OMP_NUM_THREADS=1 python tools/measure_draw_harmonics.py
 """
 
 import base64

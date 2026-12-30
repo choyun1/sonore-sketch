@@ -210,7 +210,7 @@ export function createScatterEventsTab(root, { commit }) {
   track.addEventListener("pointerup", finishStroke);
   track.addEventListener("pointercancel", finishStroke);
 
-  // --- the result: its spectrogram and its sparsity ------------------------------------
+  // --- the result: its spectrogram and its modulation spectrogram ------------------------------------
 
   const stftPanel = logSpectrogramPlot(stft, STFT_MARGIN);
 

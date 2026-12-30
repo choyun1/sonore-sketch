@@ -1,0 +1,12 @@
+import * as ds from "/home/user/sonore-sketch/app/draw_speech/model.js";
+import { defaultPage, stretchPage, isStartingPage } from "/home/user/sonore-sketch/app/document.js";
+const w = ds.defaultDocument();
+const back = ds.stretch(ds.stretch(w, 2), w.duration);
+console.log("word roundtrip equal:", JSON.stringify(back.params) === JSON.stringify(w.params));
+const p2 = defaultPage("draw_modulation");
+const p06 = stretchPage(p2, 0.6);
+console.log("page 2s->0.6 draw_speech equal to default:", JSON.stringify(p06.draw_speech) === JSON.stringify(defaultPage("draw_speech").draw_speech));
+console.log("isStartingPage after 2->0.6 on draw_speech:", isStartingPage({ ...p06, tab: "draw_speech" }, "draw_speech"));
+let maxd = 0; const a = JSON.stringify(p06.draw_speech), b = defaultPage("draw_speech").draw_speech;
+const walk=(x,y)=>{ if (typeof x==="number") maxd=Math.max(maxd,Math.abs(x-y)); else if (x&&typeof x==="object") for (const k in x) walk(x[k],y[k]); };
+walk(p06.draw_speech, b); console.log("max abs diff", maxd);
