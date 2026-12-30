@@ -14,7 +14,7 @@ Status: decided (2026-10-06): Cho accepted E1–E9 as recommended, and the
 tab is built (PR #33). E1 decides how a recording gets into the page for
 both this tab and Filter recording (`erase_spectrogram.md`, built after it in PR #36).
 
-Open issues: #133. (#132 was fixed 2026-12-30.)
+Open issues: none. (#132 was fixed and #133 answered and built 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_erase_modulation.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -126,6 +126,10 @@ All in `sonore/views/modulation.py` [read]:
   phase "is drawn at random from `rng`", and the tab passes `rng=seed`
   (`erase_modulation.steps`). So on tones and noise the source's timing
   is not kept; issue #133.)
+  (2026-12-30, later: Cho chose that tones keep the source's timing
+  (#133). On tones the tab now takes the edited envelopes with the
+  source's modulation phase (`to_envelopes(carrier=source)`) and puts
+  them on tones; noise still draws its phase at random.)
 - When an edit would need envelopes below zero, sonore clips them and
   warns, naming the fraction clipped.
 
@@ -370,6 +374,14 @@ correlate 0.934 with no edit, and after "keep below 4 Hz" remove 13.3 dB
 with 0 iterations, more than the default source carrier with 5 (11.6 dB),
 at about a third of the cost by E-M1 (the 2026-12-30 review's scratch script `checks.py`, in `docs/design/reviews/2026-12-30/erase_modulation/`,
 2 s syllable train). That option was not considered here; issue #133.
+*What came of it (2026-12-30, later):* Cho chose that the tones carrier
+keep the source's timing ("all as recommended", #133), and it is built.
+With nothing erased on the 2 s syllable train, the result's envelopes
+correlate with the source's 0.906 at 0 iterations and 0.915 at 5, where
+the random phase gave 0.358 and 0.369; the source carrier gives 0.978 and
+noise 0.366 (`tools/measure_tones_timing.py`, a 1/4-octave filterbank of
+its own, so its figures differ from the review's). Noise keeps a random
+phase, as before.
 
 **E6. Tools.**
 *Recommended:*

@@ -153,3 +153,16 @@ def test_the_clipping_note_is_the_first_synthesis_whatever_the_iterations():
     assert first == after > 0.05
     tab = (Path(__file__).resolve().parents[1] / "app" / "erase_modulation" / "tab.js").read_text()
     assert "in the first synthesis" in tab
+
+
+def test_the_tones_carrier_keeps_the_sources_timing():
+    # Cho, 2026-12-30 (#133): tones replace only the fine structure. With nothing
+    # erased, the result's envelopes follow the source's (tools/measure_tones_timing.py:
+    # 0.906 at 0 iterations, where a random modulation phase gave 0.358)
+    blank = erase_modulation.encode(np.zeros((erase_modulation.ROWS, erase_modulation.COLUMNS)))
+    drawing = {**STATE, "duration": 2.0, "carrier": "tones", "iterations": 0, "levels": blank}
+    bank = so.cosine_filterbank(f_lo=100, f_hi=6400, spacing=1 / 4, scale="octave")
+    source = bank.analyze(erase_modulation.source(drawing)).envelopes(fs=100).data.mean(axis=2)
+    made = bank.analyze(erase_modulation.synthesize(drawing)).envelopes(fs=100).data.mean(axis=2)
+    n = min(len(source), len(made))
+    assert np.corrcoef(source[:n].ravel(), made[:n].ravel())[0, 1] > 0.8
