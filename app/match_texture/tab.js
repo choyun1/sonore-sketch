@@ -18,7 +18,10 @@ const F_LO = 100; // Hz, the spectrograms' range
 const F_HI = 8000;
 const MARGIN = { left: 52, right: 10, top: 6, bottom: 20 };
 const BAR_MARGIN = { left: 52, right: 10, top: 8, bottom: 34 };
-const CONVERGED_DB = 20; // the paper's mark of a good match (sonore's converged_db)
+// A class matched to 20 dB or better is counted as matched. The paper's own
+// 20 dB is a test of convergence on the SNR averaged over the classes, not a
+// mark per class (#137); sonore's converged_db is the same 20 dB.
+const CONVERGED_DB = 20;
 
 export function createMatchTextureTab(root, { commit, openRecording, hasRecording, log }) {
   let state = null;
@@ -53,8 +56,8 @@ export function createMatchTextureTab(root, { commit, openRecording, hasRecordin
         ${sourceFieldset("The sound whose statistics are matched", LABELS)}
         <fieldset><legend>Keep</legend>
           <label class="check" title="The power in each cochlear band: always imposed"><input type="checkbox" checked disabled> Spectrum</label>
-          ${Object.entries(GROUPS).map(([id, { name, classes, note }]) => `
-          <label class="check" title="Impose ${classes.join(", ")}${note ? `. ${note}` : ""}"><input type="checkbox" class="keep" value="${id}"> ${name}</label>`).join("")}
+          ${Object.entries(GROUPS).map(([id, { name, classes, about, note }]) => `
+          <label class="check" title="${about ? `${about}: impose` : "Impose"} ${classes.join(", ")}${note ? `. ${note}` : ""}"><input type="checkbox" class="keep" value="${id}"> ${name}</label>`).join("")}
         </fieldset>
         <fieldset><legend>Synthesis</legend>
           <label class="field" title="How many times every statistic kept is imposed on the sound, band by band (each one an analysis and a synthesis; slower)">Iterations
@@ -102,7 +105,7 @@ export function createMatchTextureTab(root, { commit, openRecording, hasRecordin
     }
     const imposed = BARS.filter((_, i) => sound.imposed[i]);
     const reached = imposed.filter(([name]) => sound.match[BARS.findIndex(([bar]) => bar === name)] >= CONVERGED_DB);
-    ui.note.textContent = `${reached.length} of the ${imposed.length} classes imposed match the source to ${CONVERGED_DB} dB or better, the paper's mark of a good match.`;
+    ui.note.textContent = `${reached.length} of the ${imposed.length} classes imposed match the source to ${CONVERGED_DB} dB or better. (The paper uses 20 dB on the average over the classes, as a sign that synthesis converged.)`;
   }
 
   // --- the pictures ----------------------------------------------------------------

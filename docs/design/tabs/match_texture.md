@@ -17,7 +17,7 @@ accepted every recommendation (T1-T9) the same day.
 This project is AI-assisted: the document and `tools/measure_texture_stats.py`
 were drafted by Claude (Claude Code), for Cho to review.
 
-Open issues: #123, #137. (#127 was fixed 2026-12-30.)
+Open issues: #123. (#127 was fixed and #137 answered and built 2026-12-30.)
 
 ## In short
 
@@ -288,6 +288,17 @@ Figures 5A and 6A); putting the last three together is this document's
 choice. The page already labels bars C1 and C2, so the glossary argument
 is weaker than stated. One box per class is put back to Cho as #137.
 
+*What came of it (2026-12-30, later):* Cho chose five boxes, the paper's
+classes ("all as recommended", #137): Envelope marginals, Modulation
+power, Band correlation, C1 and C2, all on by default, with the spectrum
+always on. A file or link saved with the three groups opens with the
+last three boxes standing for its "correlations" and imposes the same
+classes (`OLD_GROUPS`, `withGroups`; `tests/test_match_texture.py` and
+`tests/js/match_texture.test.mjs`). The page's note no longer calls 20 dB
+per class the paper's mark: it counts the classes at 20 dB or better and
+says that the paper's 20 dB is on the average over the classes, as a
+test of convergence.
+
 **T4. Iterations.** A slider from 1 to 30, default 10 (V2), the same field
 as Erase modulation's.
 *Recommended:* as stated.
@@ -314,7 +325,8 @@ shorter ("0.3 s is too short to synthesize: the octave modulation band at
 page's minimum is 0.05 s, and the page shows sonore's message as "Not
 made". sonore's `TextureStats.measure` also notes that under about 2 s the
 0.5 Hz modulation band holds less than one cycle. Filed as #127.
-(2026-12-30, later: #127. With Correlations kept, `check()` refuses less
+(2026-12-30, later: #127. With Correlations kept (since #137, with C2
+kept: only C2 needs it, the other classes are made at 0.2 s), `check()` refuses less
 than 0.32 s before synthesis, with a message saying so, and the box's
 tooltip says it; 0.31 s is refused by sonore and 0.32 s is made
 (`tests/test_match_texture.py`). The page's 30 s note now says "perhaps 3

@@ -13,13 +13,28 @@ export const LABELS = QUILT_LABELS;
 export const SOURCES = Object.keys(LABELS);
 
 export const FORMAT = 1;
-// The groups of statistics (match_texture.md, T3), as sonore_sketch.match_texture.GROUPS, with their names on the page.
+// The statistic classes a box imposes, as sonore_sketch.match_texture.GROUPS:
+// the paper's five classes (Cho, 2026-12-30; match_texture.md, T3; #137), with
+// their names on the page.
 export const GROUPS = {
   marginals: { name: "Envelope marginals", classes: ["env_mean", "env_var", "env_skew", "env_kurt"] },
   modulation: { name: "Modulation power", classes: ["mod_power"] },
-  // needs at least 0.32 s of sound (sonore_sketch.match_texture.CORRELATIONS_MIN_DURATION)
-  correlations: { name: "Correlations", classes: ["env_corr", "c1", "c2"], note: "Needs at least 0.32 s of sound" },
+  correlation: { name: "Band correlation", classes: ["env_corr"], about: "The correlations between bands' envelopes" },
+  c1: { name: "C1", classes: ["c1"], about: "The correlations between nearby bands' envelopes within each modulation band" },
+  // needs at least 0.32 s of sound (sonore_sketch.match_texture.C2_MIN_DURATION)
+  c2: { name: "C2", classes: ["c2"], about: "The correlations between octave-spaced modulation bands within each band", note: "Needs at least 0.32 s of sound" },
 };
+// Before 2026-12-30 one box held the last three classes; saved files and links keep opening.
+const OLD_GROUPS = { correlations: ["correlation", "c1", "c2"] };
+
+// A section from a file or a link with `keep` in today's groups.
+export function withGroups(section) {
+  if (!Array.isArray(section?.keep)) return section;
+  const named = new Set(section.keep.flatMap((group) => OLD_GROUPS[group] ?? [group]));
+  const known = Object.keys(GROUPS).filter((group) => named.has(group));
+  const unknown = section.keep.filter((group) => !Object.hasOwn(GROUPS, group) && !Object.hasOwn(OLD_GROUPS, group));
+  return { ...section, keep: [...known, ...unknown] };
+}
 // The bars (match_texture.md, T7), in sonore_sketch.match_texture.BARS's order, with their
 // labels, long and short (for a narrow plot).
 export const BARS = [

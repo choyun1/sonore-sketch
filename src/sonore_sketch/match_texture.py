@@ -6,15 +6,17 @@ synthesis, as ``sonore.texture.synth.synthesize`` does it
 (docs/design/tabs/match_texture.md)::
 
     {"match_texture": 1, "sonore": "0.11.0", "duration": 2.0, "fs": 16000,
-     "source": "rain", "keep": ["marginals", "modulation", "correlations"],
+     "source": "rain", "keep": ["marginals", "modulation", "correlation", "c1", "c2"],
      "iterations": 10, "seed": 1,
      "draw_speech": {...}, "recording": {...}, "drawing": {...}}  # the source's own, as on Quilt a sound
 
 The source is one of Quilt a sound's (T2), at the page's duration. ``keep``
-names the groups of statistics imposed besides the spectrum (the subband
-variances), which ``synthesize`` always imposes (T3): the envelope
-marginals (mean, variance, skew, kurtosis), modulation power, and the
-correlations (between bands' envelopes, C1 and C2). The model is sonore's
+names the statistic classes imposed besides the spectrum (the subband
+variances), which ``synthesize`` always imposes: the paper's five classes,
+the envelope marginals (mean, variance, skew, kurtosis), modulation power,
+the correlation between bands' envelopes, C1 and C2 (Cho, 2026-12-30;
+match_texture.md, T3; #137). Files saved before name a group
+``"correlations"``, which stands for the last three. The model is sonore's
 default, the paper's, at 20 kHz (T6). ``synthesize`` runs one iteration per
 step, each starting from the last (V4), from Gaussian noise drawn from
 ``seed`` (T8); the result is brought back to the page's rate.
@@ -35,17 +37,21 @@ from .shared import number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-# The envelope correlations need sonore's slowest octave modulation band,
-# 1.5625 Hz, on the envelope grid, which takes half its period: 0.31 s is
-# refused by sonore and 0.32 s is made (issue #127).
-CORRELATIONS_MIN_DURATION = 0.32  # seconds
+# C2 needs sonore's slowest octave modulation band, 1.5625 Hz, on the
+# envelope grid, which takes half its period: 0.31 s is refused by sonore and
+# 0.32 s is made (issue #127). The other classes are made at 0.2 s.
+C2_MIN_DURATION = 0.32  # seconds
 SOURCES = quilt_sound.SOURCES  # the same sounds as Quilt a sound, so any tab's texture can be matched (match_texture.md, T2)
 DRAWN = quilt_sound.DRAWN
-GROUPS = {  # what each checkbox imposes, in sonore's class names (match_texture.md, T3)
+GROUPS = {  # what each checkbox imposes, in sonore's class names: the paper's five classes (match_texture.md, T3)
     "marginals": ("env_mean", "env_var", "env_skew", "env_kurt"),
     "modulation": ("mod_power",),
-    "correlations": ("env_corr", "c1", "c2"),
+    "correlation": ("env_corr",),
+    "c1": ("c1",),
+    "c2": ("c2",),
 }
+# The three checkboxes before 2026-12-30 had one for the last three classes; saved files keep opening.
+OLD_GROUPS = {"correlations": ("correlation", "c1", "c2")}
 SPECTRUM = "subband_var"  # imposed whatever is kept
 BARS = (SPECTRUM, *(name for names in GROUPS.values() for name in names))  # one bar per class, in the order the page draws them (match_texture.md, T7)
 ITERATION_RANGE = (1, 30)  # a slider like Erase modulation's; 10 by default (match_texture.md, T4)
@@ -64,12 +70,12 @@ def check(state: Mapping[str, Any]) -> None:
     if state.get("source") not in SOURCES:
         raise ValueError(f"'source' must be one of {SOURCES}, not {state.get('source')!r}")
     keep = state.get("keep")
-    if not isinstance(keep, list) or any(group not in GROUPS for group in keep) or len(set(keep)) != len(keep):
+    if not isinstance(keep, list) or any(group not in GROUPS and group not in OLD_GROUPS for group in keep) or len(set(keep)) != len(keep):
         raise ValueError(f"'keep' must be a list of some of {tuple(GROUPS)}, each once, not {keep!r}")
-    if "correlations" in keep and duration < CORRELATIONS_MIN_DURATION - 1e-9:
+    if "c2" in groups(keep) and duration < C2_MIN_DURATION - 1e-9:
         raise ValueError(
-            f"Correlations need at least {CORRELATIONS_MIN_DURATION:g} s of sound, and this is {duration:g} s: "
-            "make the sound longer or untick Correlations"
+            f"C2 needs at least {C2_MIN_DURATION:g} s of sound, and this is {duration:g} s: "
+            "make the sound longer or untick C2"
         )
     iterations = state.get("iterations")
     low, high = ITERATION_RANGE
@@ -80,9 +86,15 @@ def check(state: Mapping[str, Any]) -> None:
         raise ValueError(f"'seed' must be a whole number from 0 up, not {seed!r}")
 
 
+def groups(keep: list[str]) -> list[str]:
+    """``keep`` in today's groups, a saved ``"correlations"`` read as its three."""
+    named = {name for group in keep for name in OLD_GROUPS.get(group, (group,))}
+    return [group for group in GROUPS if group in named]
+
+
 def classes(keep: list[str]) -> tuple[str, ...]:
     """sonore's classes for the groups kept; with none, the spectrum alone."""
-    kept = tuple(name for group in GROUPS if group in keep for name in GROUPS[group])
+    kept = tuple(name for group in groups(keep) for name in GROUPS[group])
     return kept or (SPECTRUM,)
 
 

@@ -134,7 +134,7 @@ export function upgrade(opened) {
     draw_path: opened.draw_path ?? drawPath.defaultSection(),
     scatter_events: scatterEvents.withDefaults(opened.scatter_events ?? {}),
     quilt_sound: opened.quilt_sound ?? quiltSound.defaultSection(),
-    match_texture: opened.match_texture ?? matchTexture.defaultSection(),
+    match_texture: matchTexture.withGroups(opened.match_texture ?? matchTexture.defaultSection()),
     draw_voice: opened.draw_voice ?? voiceAt(opened.duration),
     draw_room: opened.draw_room ?? drawRoom.defaultSection(),
     draw_harmonics: opened.draw_harmonics ?? drawHarmonics.defaultSection(),

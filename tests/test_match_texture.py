@@ -97,11 +97,23 @@ def test_the_starting_rain_is_a_texture_its_statistics_bring_back():
     assert sum(db >= 20 for db in matched.values()) >= 6
 
 
-def test_correlations_say_their_shortest_length_before_synthesis():
-    # issue #127: with Correlations on, sonore refused 0.31 s and shorter mid-synthesis
+def test_c2_says_its_shortest_length_before_synthesis():
+    # issue #127: with C2 on, sonore refused 0.31 s and shorter mid-synthesis
     state = {"match_texture": 1, "sonore": "0.11.0", "duration": 0.31, "fs": 16000, "source": "syllables",
              "keep": ["marginals", "modulation", "correlations"], "iterations": 1, "seed": 1}
-    with pytest.raises(ValueError, match="at least 0.32 s"):
-        match_texture.check(state)
-    match_texture.check({**state, "keep": ["marginals", "modulation"]})
+    with pytest.raises(ValueError, match="C2 needs at least 0.32 s"):
+        match_texture.check(state)  # a saved "correlations" holds C2
+    with pytest.raises(ValueError, match="C2 needs at least 0.32 s"):
+        match_texture.check({**state, "keep": ["c2"]})
+    match_texture.check({**state, "keep": ["marginals", "modulation", "correlation", "c1"]})
     match_texture.synthesize({**state, "duration": 0.32})  # the shortest that is made
+
+
+def test_the_five_boxes_are_the_papers_classes_and_old_files_keep_theirs():
+    # Cho, 2026-12-30 (#137): one box per class of McDermott & Simoncelli (2011)
+    assert list(match_texture.GROUPS) == ["marginals", "modulation", "correlation", "c1", "c2"]
+    assert match_texture.classes(["correlation"]) == ("env_corr",)
+    assert match_texture.classes(["c2", "marginals"]) == ("env_mean", "env_var", "env_skew", "env_kurt", "c2")
+    # a file saved with the three groups imposes what it did
+    old = match_texture.classes(["marginals", "modulation", "correlations"])
+    assert old == match_texture.classes(["marginals", "modulation", "correlation", "c1", "c2"])
