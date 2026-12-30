@@ -38,15 +38,15 @@ from .sources import SOURCES, source
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-CARRIERS = ("source", "tones", "noise")  # E5
-MAX_ITERATIONS = 20  # E5
-RATE_MIN, RATE_MAX = 1.0, 64.0  # the plane's rate axis on each side (E2, as draw_modulation.md B1)
+CARRIERS = ("source", "tones", "noise")  # the source's own fine structure first, as the default (erase_modulation.md, E5)
+MAX_ITERATIONS = 20  # each one costs about as much as the first synthesis, so the range stops here (erase_modulation.md, E5)
+RATE_MIN, RATE_MAX = 1.0, 64.0  # the plane's rate axis on each side (erase_modulation.md, E2; the same axis as draw_modulation.md, B1)
 COLUMNS_PER_OCTAVE = 16
 SIDE = COLUMNS_PER_OCTAVE * round(math.log2(RATE_MAX / RATE_MIN))  # 96 columns a side
-COLUMNS = 2 * SIDE + 1  # and the center column (E4)
+COLUMNS = 2 * SIDE + 1  # and the center column (erase_modulation.md, E4)
 DENSITY_STEP = 0.125
 ROWS = 48  # density 0 to 6 cyc/oct
-FLOOR_DB = -60.0  # a cut this deep removes the cell (E3)
+FLOOR_DB = -60.0  # a cut this deep removes the cell (erase_modulation.md, E3)
 
 
 def check(state: Mapping[str, Any]) -> None:
@@ -101,13 +101,13 @@ def row_densities() -> np.ndarray:
 
 
 def keep_below(rate: float) -> np.ndarray:
-    """The "keep rates below N Hz" preset (E6): cut every column faster than ``rate``."""
+    """The "keep rates below N Hz" preset (erase_modulation.md, E6): cut every column faster than ``rate``."""
     cut = np.where(np.abs(column_rates()) > rate, -FLOOR_DB, 0.0)
     return np.broadcast_to(cut, (ROWS, COLUMNS)).copy()
 
 
 def remove_sweeps(direction: str) -> np.ndarray:
-    """The "remove downward/upward sweeps" presets (E6): cut one side of the
+    """The "remove downward/upward sweeps" presets (erase_modulation.md, E6): cut one side of the
     plane above the first row (density 0 has no direction). Positive rates
     sweep down, as on the Draw modulation tab."""
     side = column_rates() > 0 if direction == "down" else column_rates() < 0
@@ -214,7 +214,7 @@ def synthesize(state: Mapping[str, Any]) -> so.Sound:
 
 
 def plane_picture(spectrum: so.ModulationSpectrum) -> dict[str, Any]:
-    """The source's modulation spectrum on the plane (E7) as 8-bit levels,
+    """The source's modulation spectrum on the plane (erase_modulation.md, E7) as 8-bit levels,
     rows densities from 0 to 6 cyc/oct, columns rates from -64 to 64 Hz with
     rate 0 among them (the plane's center column), 0 at ``PICTURE_FLOOR_DB``
     below the peak away from rate 0 and 255 at it."""
@@ -238,5 +238,5 @@ def plane_picture(spectrum: so.ModulationSpectrum) -> dict[str, Any]:
 
 PICTURE_FLOOR_DB = -40.0
 
-# The mask the tab starts from (E8): keep rates below 4 Hz.
+# The mask the tab starts from (erase_modulation.md, E8): keep rates below 4 Hz.
 EXAMPLE_LEVELS = encode(keep_below(4))

@@ -50,7 +50,7 @@ def test_a_blank_mask_gives_the_source_back():
 
 
 def test_a_removed_band_comes_out_removed():
-    # F-M2: with the 32 ms window a removed band of noise is about 90 dB down
+    # erase_spectrogram.md, F-M2: with the 32 ms window a removed band of noise is about 90 dB down
     cut = np.zeros((erase_spectrogram.ROWS, erase_spectrogram.COLUMNS))
     rows = (erase_spectrogram.row_frequencies(FS) >= 1000) & (erase_spectrogram.row_frequencies(FS) < 2000)
     cut[np.ix_(rows, np.arange(102, 154))] = 60  # 0.8-1.2 s of 2 s

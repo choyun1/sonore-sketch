@@ -2,11 +2,11 @@
 // curve, and hear a sound in that room, through sonore's synth_ir (Traer &
 // McDermott, 2016; docs/design/tabs/draw_room.md).
 //
-// The Room box holds the curve, drawn freehand on log axes (R3), with the
-// RT60 measured back from the room made as dots over it (R9), and under it
+// The Room box holds the curve, drawn freehand on log axes (draw_room.md, R3), with the
+// RT60 measured back from the room made as dots over it (draw_room.md, R9), and under it
 // the room's impulse response as a spectrogram, where each frequency's decay
 // is a slope. The Result box holds the result's spectrogram and waveform,
-// with the room's tail after the source (R8).
+// with the room's tail after the source (draw_room.md, R8).
 
 import {
   drawAxisName,
@@ -205,7 +205,7 @@ export function createDrawRoomTab(root, { commit, openRecording, hasRecording, l
     curve.forEach((rt60, k) => (k ? context.lineTo(plot.x(f[k]), plot.y(rt60)) : context.moveTo(plot.x(f[k]), plot.y(rt60))));
     context.stroke();
     context.lineWidth = 1;
-    // the RT60 measured from the room made, where a band has one (R9)
+    // the RT60 measured from the room made, where a band has one (draw_room.md, R9)
     const measured = editedCurve ? null : sound?.measured;
     if (measured) {
       context.fillStyle = style("--ink", "#1d232b");

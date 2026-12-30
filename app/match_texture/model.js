@@ -7,19 +7,19 @@
 
 import { DRAWN as QUILT_DRAWN, LABELS as QUILT_LABELS } from "../quilt_sound/model.js";
 
-// Quilt a sound's sources (T2).
+// Quilt a sound's sources (match_texture.md, T2).
 export const DRAWN = QUILT_DRAWN;
 export const LABELS = QUILT_LABELS;
 export const SOURCES = Object.keys(LABELS);
 
 export const FORMAT = 1;
-// The groups of statistics (T3), as sonore_sketch.match_texture.GROUPS, with their names on the page.
+// The groups of statistics (match_texture.md, T3), as sonore_sketch.match_texture.GROUPS, with their names on the page.
 export const GROUPS = {
   marginals: { name: "Envelope marginals", classes: ["env_mean", "env_var", "env_skew", "env_kurt"] },
   modulation: { name: "Modulation power", classes: ["mod_power"] },
   correlations: { name: "Correlations", classes: ["env_corr", "c1", "c2"] },
 };
-// The bars (T7), in sonore_sketch.match_texture.BARS's order, with their
+// The bars (match_texture.md, T7), in sonore_sketch.match_texture.BARS's order, with their
 // labels, long and short (for a narrow plot).
 export const BARS = [
   ["subband_var", "spectrum", "spec."],
@@ -27,7 +27,7 @@ export const BARS = [
   ["mod_power", "mod. power", "mod."],
   ["env_corr", "env. corr.", "corr."], ["c1", "C1", "C1"], ["c2", "C2", "C2"],
 ];
-export const ITERATION_RANGE = [1, 30]; // T4
+export const ITERATION_RANGE = [1, 30]; // a slider like Erase modulation's; 10 by default (match_texture.md, T4)
 export const SNR_RANGE = [-20, 60]; // dB, the bars' axis (sonore_sketch.match_texture.SNR_RANGE)
 
 export function defaultSection() {

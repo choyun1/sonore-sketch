@@ -6,7 +6,7 @@
 // Nothing is drawn here. The Source box shows the source's spectrogram; the
 // Result box shows the result's, its waveform, and a bar for each class of
 // statistics: how well the result matches the source, solid where it was
-// imposed (T7).
+// imposed (match_texture.md, T7).
 
 import { drawBorder, drawPlayhead, drawTitle, drawValueTicks, drawWaveform, fitCanvasInCssPixels, logSpectrogramPlot, soundSeconds } from "../plot.js";
 import { typedNumber } from "../draw_spectrogram/model.js";
@@ -131,7 +131,7 @@ export function createMatchTextureTab(root, { commit, openRecording, hasRecordin
     drawWaveform(ui.wave, sound, sound ? soundSeconds(sound) : state?.duration ?? 1);
   }
 
-  // A bar per class, from the axis's floor up to its SNR (T7).
+  // A bar per class, from the axis's floor up to its SNR (match_texture.md, T7).
   function renderBars() {
     const canvas = ui.bars;
     const context = fitCanvasInCssPixels(canvas);

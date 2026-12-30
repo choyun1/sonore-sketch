@@ -3,10 +3,10 @@
 //
 // The plane is the Draw modulation tab's (signed log rate, 1 to 64 Hz each side;
 // density 0 to 6 cyc/oct) with a narrow center strip for |rate| < 1 Hz, the
-// sound's static spectral shape (E2). It shows the source's modulation
+// sound's static spectral shape (erase_modulation.md, E2). It shows the source's modulation
 // spectrum, analyzed by Python with each sound made; the mask painted on it
 // darkens what it cuts and is outlined where the cut is deep, so the source
-// stays readable (E7). A stroke collects each cell's largest brush weight
+// stays readable (erase_modulation.md, E7). A stroke collects each cell's largest brush weight
 // and moves every cell toward the brush's cut by its weight when it ends, as
 // the Draw spectrogram tab's brush does.
 //
@@ -157,7 +157,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
       tabState.draw_speech ?? null, tabState.recording?.pcm16.length ?? 0, tabState.recording?.name ?? "",
     ]);
 
-  // the Source controls, opening a recording among them (E1, c)
+  // the Source controls, opening a recording among them (erase_modulation.md, E1, c)
   const showSource = attachSourceControls(root, { state: () => state, commit, openRecording, hasRecording, log });
 
   function showSettings() {
@@ -174,7 +174,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
     if (iterations >= 0 && iterations <= MAX_ITERATIONS && iterations !== state.iterations) commit({ ...state, iterations });
     else ui.iterations.value = state.iterations;
   });
-  // A preset replaces the mask; Undo brings the old one back (E6).
+  // A preset replaces the mask; Undo brings the old one back (erase_modulation.md, E6).
   ui.keepBelow.addEventListener("click", () => {
     const rate = Math.min(RATE_MAX, Math.max(RATE_MIN, Number(ui.keepRate.value) || 4));
     ui.keepRate.value = rate;
@@ -319,7 +319,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
 
   // What came out: the result's own modulation spectrum, measured from the
   // sound on the plane's axes, with the mask's outline over it, so what was
-  // painted and what was heard compare by eye (E7; E-M3: an edit comes out
+  // painted and what was heard compare by eye (erase_modulation.md, E7; E-M3: an edit comes out
   // weaker than painted).
   const MEASURED_MARGIN = { left: MARGIN.left, right: MARGIN.right, top: 6, bottom: 22 };
   function renderMeasured() {
@@ -342,7 +342,7 @@ export function createEraseModulationTab(root, { commit, openRecording, hasRecor
     drawTitle(context, plot, shown ? "The result's modulation spectrum, measured; what was erased is outlined" : "The result's modulation spectrum: Play to measure it");
   }
 
-  // E9: sonore clips envelopes an edit pushes below zero; say how much, not as an error.
+  // sonore clips envelopes an edit pushes below zero; say how much, as a note rather than an error, since the sound is still made (erase_modulation.md, E9).
   function showClipping() {
     const clipped = sound?.clipped ?? 0;
     ui.clipNote.hidden = !(clipped > 0);

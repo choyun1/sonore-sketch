@@ -87,7 +87,7 @@ class PyodideEngine {
   // A recording's picture as it is made (live.py; streaming.md, L6): start(fs,
   // {onColumns, onPitch, onDone, onError}, {pitch}), then block(samples) for
   // each block (handed over), then stop(); with pitch, its pitch is tracked
-  // too (L7). The worker waits for Python if it is still loading.
+  // too (streaming.md, L7). The worker waits for Python if it is still loading.
   get live() {
     return {
       start: (fs, handlers, { pitch = false } = {}) => {

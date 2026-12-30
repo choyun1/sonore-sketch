@@ -5,8 +5,8 @@
 //
 // The rate track is drawn freehand over the page's time, on a log axis, and
 // replaces what it passes over, like the elevation track on the Draw path
-// tab. A slider's change is committed when it is let go (E6). Under the
-// sound's spectrogram, its modulation spectrogram (E7): the depth pooled
+// tab. A slider's change is committed when it is let go (scatter_events.md, E6). Under the
+// sound's spectrogram, its modulation spectrogram (scatter_events.md, E7): the depth pooled
 // over bands, rate by time, and beside it the band x rate depth at one
 // moment, which follows the playhead, as on sonore's gallery page.
 

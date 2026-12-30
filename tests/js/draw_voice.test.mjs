@@ -99,7 +99,7 @@ test("a saved page with a bad voice does not open", () => {
   assert.deepEqual(openDocument(older).draw_voice, page.draw_voice); // a page saved before the tab gets its starting voice
 });
 
-// --- taken from a sound (S6) ---------------------------------------------------------
+// --- taken from a sound (draw_voice.md, S6) ---------------------------------------------------------
 
 // A measured voice: 120 Hz gliding to 240 Hz over 0.2-0.4 s, unvoiced from 0.5 to 0.6 s.
 function measured() {

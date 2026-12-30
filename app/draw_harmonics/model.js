@@ -5,7 +5,7 @@
 // FLOOR_DB to 0 (null for a harmonic switched off), the phases (one of
 // sonore's presets) and the seed for random phases. The levels belong to
 // the harmonic numbers, not to frequencies, so a new F0 moves the whole
-// shape with the pitch (H2).
+// shape with the pitch (draw_harmonics.md, H2).
 //
 // No DOM here, so this file runs under `node --test`.
 
@@ -13,11 +13,11 @@ import { round } from "../draw_speech/model.js";
 import { vowelLevel } from "../draw_voice/model.js";
 
 export const FORMAT = 1;
-export const MAX_HARMONICS = 64; // few enough to draw across on a phone (H3)
-export const F0_RANGE = [50, 2000]; // Hz (H3)
-export const FLOOR_DB = -60; // the bars' axis; below it a harmonic is off (H4)
+export const MAX_HARMONICS = 64; // few enough to draw across on a phone (draw_harmonics.md, H3)
+export const F0_RANGE = [50, 2000]; // Hz (draw_harmonics.md, H3)
+export const FLOOR_DB = -60; // the bars' axis; below it a harmonic is off (draw_harmonics.md, H4)
 export const F_TOP = 8000; // Hz: harmonics at or above it (or Nyquist) are left out
-export const MIDDLE_C = 261.6; // Hz, the note the instruments were measured at (Q6)
+export const MIDDLE_C = 261.6; // Hz, the note the instruments were measured at (draw_harmonics.md, Q6)
 
 export const PHASES = {
   cosine: "Cosine",
@@ -30,7 +30,7 @@ export const PHASES = {
 
 const clampLevel = (value) => round(Math.min(0, Math.max(FLOOR_DB, value)), 1);
 
-// The schwa (Q7): Draw speech's neutral vowel (F1-F5 at 500 to 4500 Hz with
+// The schwa (draw_harmonics.md, Q7): Draw speech's neutral vowel (F1-F5 at 500 to 4500 Hz with
 // its default bandwidths, the resonances of a uniform tube) made as Draw a
 // voice makes its vowel curves (draw_voice/model.js, vowelLevel: resonances
 // in cascade and a -6 dB per octave slope above 200 Hz), read at the
@@ -42,7 +42,7 @@ export function schwaLevels(f0 = 100, count = 40) {
   return db.map((level) => clampLevel(level - peak));
 }
 
-// Instruments at middle C (Q6), dB below the strongest harmonic, null where
+// Instruments at middle C (draw_harmonics.md, Q6), dB below the strongest harmonic, null where
 // below -60 dB. Flute, clarinet, trumpet and violin: measured from the
 // University of Iowa Musical Instrument Samples (Fritts; anechoic,
 // mezzo-forte) by tools/measure_instrument_spectra.py, harmonics 1 to 30.
@@ -69,7 +69,7 @@ export const TEXTBOOK = {
   one_up: ["5th harmonic up", (count) => Array.from({ length: count }, (_, k) => (k === 4 ? 0 : -30))],
 };
 
-// The Shape menu (H5): the schwa, the instruments, then the textbook shapes.
+// The Shape menu (draw_harmonics.md, H5): the schwa, the instruments, then the textbook shapes.
 export const SHAPES = {
   schwa: "Schwa, 100 Hz",
   ...Object.fromEntries(Object.entries(INSTRUMENTS).map(([id, [name]]) => [id, `${name}, C4`])),

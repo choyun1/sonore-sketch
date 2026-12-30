@@ -5,7 +5,7 @@
 //
 // Messages in:  {id, request: {tab, state}},
 //               or for a recording's live picture (streaming.md, L6) {live: "start", fs, pitch}
-//               (pitch: also track its pitch, L7),
+//               (pitch: also track its pitch, streaming.md, L7),
 //               {live: "block", samples: Float32Array} and {live: "stop"}
 // Messages out: {type: "progress", text} while loading,
 //               {type: "ready", versions},

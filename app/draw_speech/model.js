@@ -1,6 +1,6 @@
 // The Draw speech tab's document and the edits drawing makes to it.
 //
-// A document is the file format of docs/design/tabs/draw_speech.md (D5), kept as
+// A document is the file format of docs/design/tabs/draw_speech.md, D5, kept as
 // is in memory: each parameter is a number or [times, values], which is what
 // sonore_sketch.draw_speech hands to so.klatt_synthesize. Edits never change a
 // document in place; each returns a new one, so undo is a list of documents.
@@ -15,7 +15,7 @@ export const MIN_DURATION = 0.05;
 // The drawable tracks (draw_speech.md, D1: the paper's voiced set). The formants
 // go up to 8 kHz, the top of 16 kHz sound; their panel shows up to 5 kHz or
 // 8 kHz (a viewing choice in the tab), and drawing stays inside what it shows. `tolerance`
-// is the freehand simplification tolerance in the track's own unit (D10: a
+// is the freehand simplification tolerance in the track's own unit (draw_speech.md, D10: a
 // default to be tuned by trying it).
 const FORMANT_COLORS = ["#d1495b", "#2e86ab", "#3c9d5d", "#9a6fb0", "#c07a1e"];
 // The same tracks over the magma spectrogram, whose black-purple-red-orange-

@@ -14,7 +14,7 @@ export const SOURCES = ["syllables", "draw_speech", "file"];
 // The order every Source list keeps (Cho, 2026-10-17): sounds made here
 // first, then the tabs' sounds in the order of the tabs, then a file last.
 export const SOURCE_LABELS = { syllables: "Syllable train", draw_speech: "Draw speech tab's sound", file: "From a file…" };
-export const MAX_RECORDING_S = 30; // F6: a recording sets the duration, up to the page's limit
+export const MAX_RECORDING_S = 30; // a recording sets the duration, up to the page's limit (erase_modulation.md, F6)
 
 // --- recordings --------------------------------------------------------------------
 
@@ -181,7 +181,7 @@ export function attachSourceControls(root, { state, commit, openRecording, hasRe
         onBlock: (samples, fs) => {
           if (!live) return;
           if (!picturing) {
-            // the pitch only at the page's rate, up to 16 kHz: faster rates fall behind (L7)
+            // the pitch only at the page's rate, up to 16 kHz: faster rates fall behind (streaming.md, L7)
             const tracking = Boolean(pitch) && fs === pageFs && fs <= 16000;
             if (pitch && !tracking) pitch.unavailable(`the microphone records at ${fs} Hz`);
             live.start(

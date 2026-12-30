@@ -27,9 +27,9 @@ from .shared import number
 
 FORMAT = 1
 MAX_DURATION = 30.0  # seconds, the whole app's limit (docs/design/app.md, D10)
-MAX_HARMONICS = 64  # few enough to draw across on a phone (H3)
-F0_RANGE = (50.0, 2000.0)  # Hz (H3)
-FLOOR_DB = -60.0  # the bars' axis; below it a harmonic is off (H4)
+MAX_HARMONICS = 64  # few enough to draw across on a phone (draw_harmonics.md, H3)
+F0_RANGE = (50.0, 2000.0)  # Hz (draw_harmonics.md, H3)
+FLOOR_DB = -60.0  # the bars' axis; below it a harmonic is off (draw_harmonics.md, H4)
 F_TOP = 8000.0  # Hz: the page shows and makes sound up to here
 PHASES = ("cosine", "sine", "alternating", "random", "schroeder+", "schroeder-")
 RAMP_S = 0.01  # raised-cosine ramps at both ends, so the tone starts and stops without a click

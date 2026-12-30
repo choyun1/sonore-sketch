@@ -4,9 +4,9 @@
 // A stroke is the pointer's positions on the top view as drawn, [[t, x, y],
 // ...]: t in seconds from the stroke's start, x to the listener's right and
 // y ahead, in meters. It keeps its own timing, stretched to the page's
-// duration (W6), unless a speed track is drawn: `speed` is null (the
+// duration (draw_path.md, W6), unless a speed track is drawn: `speed` is null (the
 // drawing's timing) or [fractions, speeds], relative speeds at fractions of
-// the path's length from its start (W7), 1 being the average, which the
+// the path's length from its start (draw_path.md, W7), 1 being the average, which the
 // duration sets. The elevation is a track over the page's time, a number of
 // degrees or [times, degrees], from -40 to 90 (the measured range).
 //
@@ -27,7 +27,7 @@ export const MEASURED_DISTANCE = 1.4; // m, where MIT KEMAR was measured
 export const MIN_DISTANCE = 0.25; // m from the head's center (sonore_sketch.draw_path.MIN_DISTANCE)
 export const ELEVATION_RANGE = [-40, 90]; // degrees, the measured range
 export const MAX_POINTS = 20000; // sonore_sketch.draw_path.MAX_POINTS
-export const SLOWEST = 1 / 20; // of the speed track's fastest (W8; sonore_sketch.draw_path.SLOWEST)
+export const SLOWEST = 1 / 20; // of the speed track's fastest (draw_path.md, W8; sonore_sketch.draw_path.SLOWEST)
 export const SPEED_RANGE = [1 / 8, 8]; // the track's range, times the average speed
 const STEP = 0.01; // s (sonore_sketch.draw_path.STEP)
 const SMOOTHING = 0.03; // s (sonore_sketch.draw_path.SMOOTHING)

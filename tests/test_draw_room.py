@@ -19,9 +19,9 @@ def test_the_points_run_from_50_hz_to_8_khz_on_a_log_axis():
 def test_the_result_is_two_channels_and_keeps_the_rooms_tail():
     sound, ir = draw_room.shared.finish(draw_room.steps(STATE))
     assert sound.n_channels == ir.n_channels == 2 and sound.fs == 16000
-    assert sound.n_samples == 16000 + ir.n_samples - 1  # the source and the whole tail (R8)
+    assert sound.n_samples == 16000 + ir.n_samples - 1  # the source and the whole tail (draw_room.md, R8)
     assert sound.rms == pytest.approx(1) and np.isfinite(sound.data).all()
-    assert abs(np.corrcoef(sound.data[2000:, 0], sound.data[2000:, 1])[0, 1]) < 0.2  # two independent tails (R7)
+    assert abs(np.corrcoef(sound.data[2000:, 0], sound.data[2000:, 1])[0, 1]) < 0.2  # two independent tails (draw_room.md, R7)
 
 
 def test_the_clap_is_one_click_so_the_result_is_the_room_itself():

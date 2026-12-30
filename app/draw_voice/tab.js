@@ -7,7 +7,7 @@
 // level over frequency (an ERB axis) at each of a few moments, marked on the
 // strip under the tracks: choose one to draw its curve, drag it to move it,
 // double-click the strip to add one where you click. Under them, the
-// result's spectrogram. Or take them from a sound (S6): its pitch and
+// result's spectrogram. Or take them from a sound (draw_voice.md, S6): its pitch and
 // breathiness for the source, or its filter at the chosen moment.
 
 import {
@@ -64,7 +64,7 @@ const PITCH_TOLERANCE = 0.01; // octaves a simplified pitch stroke may stray
 const SHARE_TOLERANCE = 0.01; // of the share
 const GRAB_PX = 8; // how near a moment's mark a press grabs it
 
-// `measure(onStep, pitch)` measures the voice of the chosen source (S6), with
+// `measure(onStep, pitch)` measures the voice of the chosen source (draw_voice.md, S6), with
 // `pitch` ({t, f0}) as its pitch when given, or gives null when a newer sound
 // took its place; `recording()` is the page's.
 export function createDrawVoiceTab(root, { commit, openRecording, hasRecording, recording, measure, log }) {
@@ -160,7 +160,7 @@ export function createDrawVoiceTab(root, { commit, openRecording, hasRecording, 
   });
 
   // Measure the source, then make the change `apply(section, voice)` gives
-  // to the section as it is then (S6).
+  // to the section as it is then (draw_voice.md, S6).
   async function fromSource(apply, done) {
     ui.take.disabled = ui.copy.disabled = true;
     ui.measureNote.textContent = "Measuring the source…";
@@ -329,7 +329,7 @@ export function createDrawVoiceTab(root, { commit, openRecording, hasRecording, 
       context.fillStyle = "rgba(128, 128, 128, 0.2)";
       context.fillRect(plot.x(Math.min(...ts)), plot.y0, plot.x(Math.max(...ts)) - plot.x(Math.min(...ts)), plot.y1 - plot.y0);
     }
-    // the recording's pitch as it was heard (L7): gray dots where it was voiced
+    // the recording's pitch as it was heard (streaming.md, L7): gray dots where it was voiced
     if (heard && (!heard.pcm16 || heardPitch())) {
       context.fillStyle = style("--muted", "#6b7280");
       for (let i = 0; i < heard.t.length; i++) {

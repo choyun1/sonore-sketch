@@ -107,7 +107,7 @@ def test_the_filter_blends_between_moments():
     assert db[0][0] > db[0][1] + 30 and db[2][1] > db[2][0] + 30
 
 
-# --- taken from a sound (S6) ---------------------------------------------------------
+# --- taken from a sound (draw_voice.md, S6) ---------------------------------------------------------
 
 
 def _recording(sound):
