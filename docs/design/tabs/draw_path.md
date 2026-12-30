@@ -11,7 +11,7 @@ request as this document. A speed track was proposed afterwards
 (2026-10-14, "A speed track" below); Cho chose W7 (a), along the path,
 and W8 stands at its recommendation. Built the same day.
 
-Open issues: #130, #131.
+Open issues: none. (#130 and #131 were fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_draw_path.py`
 were drafted by Claude (Claude Code), for Cho to review.
@@ -362,6 +362,9 @@ SOFA file to `src/sonore_sketch/data/mit_kemar.npz` (1,245,057 bytes,
 `app/worker.js` fetches it for this tab. SADIE II was not taken up.
 *What came of it (2026-12-30):* the conversion stores positions as float32, which is what
 makes −40° fall a hair below the lowest ring (issue #130).
+What came of it (2026-12-30, later): fixed in #130. `tools/make_hrirs.py`
+stores the directions as float64, so the ring loads at −40°, and
+`tests/test_draw_path.py` renders −40° at the four azimuths.
 
 **W3. Smoothing.** *Recommended:* resample every 10 ms and smooth with a
 30 ms Gaussian (W-M2), applied in Python so a saved stroke is smoothed the
@@ -387,6 +390,12 @@ at most 6.2 cm from the hand's true path (`docs/design/reviews/2026-12-30/draw_p
 so the amendment does not undo W-M2. The top view shows the smoothed path
 but not the 25 cm head limit, so on a stroke through the head it shows a
 path the sound does not take ("Python side", note of this date; issue #131).
+What came of it (2026-12-30, later): fixed in #131. `withSpeed` stores
+each speed at least `SLOWEST` of the fastest and within the track's range
+after rescaling, `speedPoints` draws a saved track with the same floor,
+and `timeline` keeps the path 25 cm from the head's center as
+`trajectory` does. `tests/js/draw_path.test.mjs` checks that the drawn
+speed is the speed `timeline` moves at, within 0.02 octave.
 
 **W4. Travel time.** *Recommended:* put the 1.4 m travel time back in the
 loader (W-M1), not in sonore.

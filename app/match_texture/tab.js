@@ -30,7 +30,8 @@ export function createMatchTextureTab(root, { commit, openRecording, hasRecordin
     <div class="match-texture-body">
       <div class="paint-area">
         <p class="advisory"><strong>Be advised:</strong> this tab is slow. Each iteration analyzes and resynthesizes the whole
-          sound, so 10 iterations of a 2 s sound take about 10 to 15 s in the browser and of a 30 s one 2 to 3 minutes.
+          sound, so 10 iterations of a 2 s sound take about 10 to 15 s in the browser, and of a 30 s one perhaps 3 to 8 minutes
+          (an estimate: the cost grows faster than the length, and the browser time at 30 s is not measured yet).
           Fewer iterations or a shorter duration are faster.</p>
         <section class="panel-box design-box">
           <h3 class="panel-group" title="The sound whose statistics are matched">Source</h3>
@@ -52,8 +53,8 @@ export function createMatchTextureTab(root, { commit, openRecording, hasRecordin
         ${sourceFieldset("The sound whose statistics are matched", LABELS)}
         <fieldset><legend>Keep</legend>
           <label class="check" title="The power in each cochlear band: always imposed"><input type="checkbox" checked disabled> Spectrum</label>
-          ${Object.entries(GROUPS).map(([id, { name, classes }]) => `
-          <label class="check" title="Impose ${classes.join(", ")}"><input type="checkbox" class="keep" value="${id}"> ${name}</label>`).join("")}
+          ${Object.entries(GROUPS).map(([id, { name, classes, note }]) => `
+          <label class="check" title="Impose ${classes.join(", ")}${note ? `. ${note}` : ""}"><input type="checkbox" class="keep" value="${id}"> ${name}</label>`).join("")}
         </fieldset>
         <fieldset><legend>Synthesis</legend>
           <label class="field" title="How many times every statistic kept is imposed on the sound, band by band (each one an analysis and a synthesis; slower)">Iterations

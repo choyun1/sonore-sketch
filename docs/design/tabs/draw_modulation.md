@@ -20,7 +20,7 @@ Filter recording) is a source to edit, not a carrier here.
 Band-limiting the sound with drawn bands is designed in `bands.md`; the
 measured result (B7) is built with it, under the plane.
 
-Open issues: #113, #139, #141. (#129 was fixed 2026-12-30.)
+Open issues: #113, #141. (#129 and #139 were fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_draw_modulation.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -527,6 +527,8 @@ Filed as issues:
 - On the harmonic carrier the measured picture is scaled to a peak below
   1 Hz that the plane does not show (11–15 dB). Issue #139; B7's
   2026-12-30 line states the finding.
+  (2026-12-30, later: fixed in #139; the picture's peak is taken over
+  rates of 1 Hz and up, the ones the plane shows.)
 
 Not taken up: none.
 

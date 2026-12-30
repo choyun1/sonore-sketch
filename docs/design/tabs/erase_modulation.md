@@ -14,7 +14,7 @@ Status: decided (2026-10-06): Cho accepted E1–E9 as recommended, and the
 tab is built (PR #33). E1 decides how a recording gets into the page for
 both this tab and Filter recording (`erase_spectrogram.md`, built after it in PR #36).
 
-Open issues: #132, #133.
+Open issues: #133. (#132 was fixed 2026-12-30.)
 
 This project is AI-assisted: the document and `tools/measure_erase_modulation.py` were
 drafted by Claude (Claude Code), for Cho to review.
@@ -439,6 +439,9 @@ carrier) the first synthesis clips 14% and iterations 1–5 clip 19.0%,
 20.9%, 21.7%, 22.0% and 22.1%, so the page shows 14% for a sound whose
 envelopes were 22% clipped (the 2026-12-30 review's scratch script `clip_iter.py`, in `docs/design/reviews/2026-12-30/erase_modulation/`).
 Issue #132.
+What came of it (2026-12-30, later): fixed in #132. The note gives the
+last pass's clipping (22% for the starting mask at 3 s, 5 iterations),
+read by rebuilding the last pass's envelopes with sonore's warning on.
 
 ## Order of work
 

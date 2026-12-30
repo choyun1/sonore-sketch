@@ -17,7 +17,7 @@ accepted every recommendation (T1-T9) the same day.
 This project is AI-assisted: the document and `tools/measure_texture_stats.py`
 were drafted by Claude (Claude Code), for Cho to review.
 
-Open issues: #123, #127, #137.
+Open issues: #123, #137. (#127 was fixed 2026-12-30.)
 
 ## In short
 
@@ -314,6 +314,11 @@ shorter ("0.3 s is too short to synthesize: the octave modulation band at
 page's minimum is 0.05 s, and the page shows sonore's message as "Not
 made". sonore's `TextureStats.measure` also notes that under about 2 s the
 0.5 Hz modulation band holds less than one cycle. Filed as #127.
+(2026-12-30, later: #127. With Correlations kept, `check()` refuses less
+than 0.32 s before synthesis, with a message saying so, and the box's
+tooltip says it; 0.31 s is refused by sonore and 0.32 s is made
+(`tests/test_match_texture.py`). The page's 30 s note now says "perhaps 3
+to 8 minutes", the estimate above, until #123 measures it.)
 
 **T6. The model's rate.** (a) sonore's default model at 20 kHz (20 Hz to
 10 kHz, as in the paper), resampled to and from the page's 16 kHz; (b) the

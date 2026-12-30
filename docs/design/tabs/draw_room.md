@@ -19,7 +19,7 @@ released in sonore 0.9.0 the same day.
 This project is AI-assisted: the document and `tools/measure_draw_room.py`
 were drafted by Claude (Claude Code), for Cho to review.
 
-Open issues: #128.
+Open issues: none. (#128 was fixed 2026-12-30.)
 
 ## In short
 
