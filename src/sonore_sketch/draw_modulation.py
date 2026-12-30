@@ -285,6 +285,7 @@ def _on_harmonics(state: Mapping[str, Any]) -> so.Sound:
 
 # The measured result under the plane (draw_modulation.md, B7): the plane's own range.
 MEASURED_RATE_MAX = 64.0  # Hz, each side
+MEASURED_RATE_MIN = 1.0  # Hz, the slowest rate the plane shows (model.js, RATE_MIN)
 MEASURED_DENSITY_MAX = 6.0  # cycles/octave
 MEASURED_FLOOR_DB = -40.0  # the picture's range below its peak, as the plane's
 ENV_FS = 1000.0  # sonore's envelope rate for octave() and from_blobs
@@ -317,14 +318,17 @@ def measured(sound: so.Sound, state: Mapping[str, Any]) -> so.ModulationSpectrum
 
 def measured_picture(spectrum: so.ModulationSpectrum) -> dict[str, Any]:
     """The measured spectrum on the plane's range as 8-bit levels, 0 at
-    ``MEASURED_FLOOR_DB`` below the peak and 255 at it, the peak taken away
-    from rate 0 (the long-term spectrum, which the plane does not show).
+    ``MEASURED_FLOOR_DB`` below the peak and 255 at it, the peak taken over
+    the rates the plane shows (1 Hz and faster). Slower rates, rate 0 (the
+    long-term spectrum) among them, are not shown; on the harmonic carrier
+    the peak at 0.33 Hz left the brightest cell shown 11 to 15 dB down
+    (issue #139).
     Rows are densities from 0 up, columns rates from the most negative."""
     rate_shown = np.abs(spectrum.w_t) <= MEASURED_RATE_MAX
     density_shown = spectrum.w_f <= MEASURED_DENSITY_MAX + 1e-9
     level = spectrum.level[np.ix_(density_shown, rate_shown)]
     rates = spectrum.w_t[rate_shown]
-    peak = level[:, np.abs(rates) > 0].max()
+    peak = level[:, np.abs(rates) >= MEASURED_RATE_MIN - 1e-9].max()
     scaled = np.round(255 * (1 - np.clip(level - peak, MEASURED_FLOOR_DB, 0) / MEASURED_FLOOR_DB))
     return {
         "data": np.ascontiguousarray(scaled, dtype=np.uint8).tobytes(),

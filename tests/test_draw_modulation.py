@@ -302,3 +302,14 @@ def test_the_page_gets_the_measured_plane_on_the_modulation_tab():
 if __name__ == "__main__":
     FIXTURE.write_text(json.dumps(picture_fixture(), indent=0) + "\n")
     print(f"wrote {FIXTURE.relative_to(ROOT)}")
+
+
+def test_the_measured_pictures_scale_is_set_by_a_cell_the_plane_shows():
+    # issue #139: on the harmonic carrier the peak is at 0.33 Hz, which the plane
+    # does not show, so the brightest cell shown was 11 to 15 dB below the top
+    drawing = state(duration=3.0, carrier="harmonic", f0=100, bands=[band([(0, 500)], width=2)])
+    picture = draw_modulation.measured_picture(draw_modulation.measured(draw_modulation.synthesize(drawing), drawing))
+    levels = np.frombuffer(picture["data"], dtype=np.uint8).reshape(picture["n_densities"], picture["n_rates"])
+    rates = picture["rate_first"] + picture["rate_step"] * np.arange(picture["n_rates"])
+    assert levels[:, np.abs(rates) >= 1 - 1e-9].max() == 255
+    assert np.isclose(draw_modulation.MEASURED_RATE_MIN, 1.0)  # the page's RATE_MIN in app/draw_modulation/model.js
