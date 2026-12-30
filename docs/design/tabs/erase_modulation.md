@@ -439,9 +439,13 @@ carrier) the first synthesis clips 14% and iterations 1–5 clip 19.0%,
 20.9%, 21.7%, 22.0% and 22.1%, so the page shows 14% for a sound whose
 envelopes were 22% clipped (the 2026-12-30 review's scratch script `clip_iter.py`, in `docs/design/reviews/2026-12-30/erase_modulation/`).
 Issue #132.
-What came of it (2026-12-30, later): fixed in #132. The note gives the
-last pass's clipping (22% for the starting mask at 3 s, 5 iterations),
-read by rebuilding the last pass's envelopes with sonore's warning on.
+What came of it (2026-12-30, later): #132. The note keeps the first
+synthesis's figure and now says so, adding that the iterations clip
+quietly and can clip more. Reporting the last pass instead was tried and
+dropped: with nothing erased, one iteration rebuilds 10.9% of the
+envelope values below zero, 3.0% below −0.1% of the peak and none below
+−1% (2 s, the syllable train; `tools/measure_unedited_clipping.py`), so
+the note would have shown clipping where nothing was erased.
 
 ## Order of work
 

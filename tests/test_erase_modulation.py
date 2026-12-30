@@ -1,4 +1,5 @@
 import base64
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -144,9 +145,11 @@ def _run(state):
             return done.value[:2]
 
 
-def test_the_clipping_note_is_the_last_pass_not_the_first():
-    # issue #132: iterate clips quietly, so the note read only the first synthesis
-    # (14% at 3 s while five iterations ended at 22%). The last pass is reported.
+def test_the_clipping_note_is_the_first_synthesis_whatever_the_iterations():
+    # issue #132: the note gives the first synthesis's clipping, and the page says
+    # so; the iterations clip quietly (14% shown at 3 s, 22% after five)
     first = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 0}))[2]
-    last = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 5}))[2]
-    assert last > first + 0.03
+    after = shared.finish(erase_modulation.steps({**STATE, "duration": 3.0, "iterations": 2}))[2]
+    assert first == after > 0.05
+    tab = (Path(__file__).resolve().parents[1] / "app" / "erase_modulation" / "tab.js").read_text()
+    assert "in the first synthesis" in tab

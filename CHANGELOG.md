@@ -28,9 +28,10 @@ merged.
   −40° ring loads at −40° and a path at −40° and an azimuth of 45°, 135°,
   225° or 315° renders instead of being refused (#130). The IRs are
   unchanged and the fingerprints did not move.
-- **Erase modulation**: the clipping note now gives the last pass's
-  clipping, not the first synthesis's (#132): 22% instead of 14% for the
-  starting mask at 3 s with 5 iterations. The sound is unchanged.
+- **Erase modulation**: the clipping note now says that its figure is the
+  first synthesis's, and that the iterations clip quietly and can clip
+  more (#132): for the starting mask at 3 s it reads 14% where five
+  iterations end at 22%. The sound is unchanged.
 - **Draw modulation**: the measured picture's brightest color is now the
   brightest cell the plane shows (rates of 1 Hz and up), not a hidden
   slower one (#139). On the harmonic carrier the picture is 11 to 15 dB
