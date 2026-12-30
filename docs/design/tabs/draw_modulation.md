@@ -36,7 +36,7 @@ there and listen.
 What was built: a tab where the user places up to 8 Gaussian blobs on a
 signed, logarithmic rate axis (1 to 64 Hz each side) by density (0 to
 6 cyc/oct), and hears a sound made by sonore's
-`ModulationSpectrum.from_blobs(...).to_sound(...)` on a tones, harmonic or
+`ModulationSpectrum.from_blobs(...).to_sound(...)` on a tones, harmonic, or
 noise carrier, with fields for depth, iterations, and seed. Under the plane
 the page shows the result's own measured modulation spectrum, so drawn and
 heard can be compared. Bands drawn on the spectrogram can confine the
@@ -54,7 +54,7 @@ sound (`bands.md`).
   cycles per octave (cyc/oct). 0 means every band moves together.
 - **Blob:** a Gaussian bump of power on the plane (`so.ModulationBlob`),
   with a center (rate, density), a rate width in octaves of rate, a
-  density width in cyc/oct (both one standard deviation) and a level in dB.
+  density width in cyc/oct (both one standard deviation), and a level in dB.
 - **Carrier:** the sound whose bands carry the drawn envelopes: log-spaced
   tones, a harmonic complex on F0, or noise.
 - **Depth (`rms_depth`):** the RMS of the drawn envelope modulation,
@@ -72,17 +72,17 @@ The Speech tab draws a voice's parameters and the Spectrogram tab draws the
 spectrogram. A modulation spectrum is one step further from the waveform:
 it says how fast the spectrogram's envelope changes in time (rate, Hz) and
 across frequency (density, cycles/octave), and in which direction things
-sweep. It is the view most people have never *heard*. A blob at 4 Hz and
-0 cyc/oct is a syllable-rate flutter; move it to 1 cyc/oct and it becomes
-ripples sweeping down; flip the rate's sign and they sweep up. Dragging a
-blob and pressing Play is the quickest way to learn what the axes mean.
+sweep. A blob at 4 Hz and 0 cyc/oct makes every band rise and fall together
+four times a second. At 1 cyc/oct the peaks of the envelope sweep down
+in frequency, and with the rate's sign flipped they sweep up (sonore's sign
+convention, "What sonore provides"). The tab lets a reader hear these by dragging a blob and pressing Play; no listening test was run.
 
 ## How the claims are verified
 
 As in `draw_spectrogram.md`, every number is tagged **[measure]** (printed by
 `tools/measure_draw_modulation.py`, which runs sonore 0.5.0 natively at 16 kHz,
 100–6400 Hz, on a 4-core Linux cloud container, so it is not an independent
-check), **[read]** (read from sonore's source, file named) or
+check), **[read]** (read from sonore's source, file named), or
 **[estimate]** (basis given).
 
 (2026-12-30: the pin is now `sonore>=0.11,<0.12` in `pyproject.toml`, and
@@ -123,7 +123,7 @@ All in `sonore/views/modulation.py` [read]:
 
 ## Measurements
 
-**B-M1. Speed: fine behind Play without iterations; iterations are slow.**
+**B-M1. Native times of synthesis, iterations, and analysis.**
 [measure] Warm median of three, two blobs:
 
 | Case | 1 s | 3 s | 10 s |
@@ -133,18 +133,18 @@ All in `sonore/views/modulation.py` [read]:
 | tones, 5 iterations | 2.98 s | 5.47 s | 15.0 s |
 | analysis of the result (`octave`) | 0.26 s | 0.48 s | 1.09 s |
 
-By the Pyodide factor of 1.3–1.7 measured for Klatt (`../app.md`, M1)
+By the Pyodide factor of 1.3–1.7 measured for Klatt (`../app.md`, M2)
 [estimate], 10 s on noise plus its analysis would take about 4–5 s in the
 browser, and 5 iterations at 10 s about 20–25 s. Iterations need a
 "working" note and a way to give up on a long call (B4).
 
 (2026-12-30: the review's rerun on sonore 0.11.0 gave 0.139 / 0.345 /
 1.248 s for tones, 0.629 / 1.256 / 2.386 s for noise, 7.05 / 13.8 / 42.7 s
-for 5 iterations and 1.87 / 2.70 / 4.37 s for the analysis. The machine
+for 5 iterations, and 1.87 / 2.70 / 4.37 s for the analysis. The 1.3–1.7 factor above was later found not to carry over to the tabs as built (`../app.md`, M2, correction 4), so the browser figures in this paragraph are not a guide; app.md's D10 table has this tab's browser times on sonore 0.7.0. The machine
 was shared with other agents, so these may reflect load rather than
 sonore; output in the review's `measure.txt`.)
 
-**B-M2. The energy lands where the blob is, at the grid's resolution.**
+**B-M2. Where the measured peak lies near each blob.**
 [measure] Peak of the result's measured spectrum near each blob, tones
 carrier:
 
@@ -172,7 +172,7 @@ lies 1.4 standard deviations from the blob, not within its width. On
 sonore 0.11.0 the 0.6 s row's 8 Hz blob gives 6.67 Hz, 0.85 and the 10 s
 row's 4 Hz blob gives 3.80 Hz.)
 
-**B-M3. Depth: the default fits; much deeper does not.** [measure] At 3 s,
+**B-M3. The largest depth that fits.** [measure] At 3 s,
 rng 1, the default `rms_depth` of 0.2 fits; the largest that fits is 0.342
 for one blob and 0.252 for three. sonore's docstring gives about 0.28 for a
 typical one-blob target [read].
@@ -188,7 +188,7 @@ within |rate| ≤ 32 Hz and density ≤ 4 cyc/oct:
 | noise | 14.6 dB | 21.7 dB |
 
 Noise adds modulation of its own, as `to_sound`'s docstring says, so a
-drawing is clearest on tones. That is worth showing, not hiding (B7).
+drawing comes out most strongly on tones. B7 shows the difference on the page.
 
 (2026-12-30: on sonore 0.11.0 the tones row is 28.5 dB at 0 iterations
 and 33.1 dB at 5; the noise row reproduces, 14.7 and 21.6 dB [measure].)
@@ -323,7 +323,7 @@ comparison, one-off]. Iterations are offered on it only with bands drawn
 result's spectrogram (the shell's 5 ms STFT) is shown on a log-frequency
 axis over 100–6400 Hz.
 
-*What came of it (2026-10-13):* tones, harmonic (F0 field, 20–1000 Hz)
+*What came of it (2026-10-13):* tones, harmonic (F0 field, 20–1000 Hz),
 and noise carriers are built (`CARRIERS` in `draw_modulation.py`;
 `test_every_carrier_gives_the_same_samples_twice`,
 `test_the_harmonic_carrier_is_a_harmonic_complex_on_f0`). Iterations on
@@ -334,7 +334,7 @@ recording as carrier is not built (#113).
 *What came of it (2026-12-30):* the harmonic figures above leave out
 every cell with |rate| < 1 Hz (the cells the plane does not show), not
 rate 0 alone. With rate 0 alone left out, the same comparison gives 9.1,
-8.3 and 7.6 dB at F0 100, 150, and 200 Hz; with |rate| < 1 Hz left out it
+8.3, and 7.6 dB at F0 100, 150, and 200 Hz; with |rate| < 1 Hz left out it
 gives 23.0, 22.2, and 20.9 dB (sonore 0.11.0, B9's blobs, seed 1, review
 script `harm.py`). So the harmonic carrier puts strong modulation below
 1 Hz that is not in the drawing. On 0.11.0 the tones figure is 28.7 dB and
@@ -387,7 +387,7 @@ also stop a depth from fitting; the refusal then offers one again.
 and the page check sees a refusal offer the depth that fits. It also does
 part of (b), which this decision rejected: when sonore names a depth at
 least 90% of the one asked (`NEAR_MISS = 0.9` in `draw_modulation.py`),
-`steps` retries at that depth times 0.995, 0.98, 0.95 or 0.92, and plays
+`steps` retries at that depth times 0.995, 0.98, 0.95, or 0.92, and plays
 the sound without telling the page
 (`test_a_near_miss_is_heard_at_the_depth_that_fits`). The code's comment
 gives the reason: Cho hit a refusal at the default 0.2 that named "at most
@@ -528,7 +528,7 @@ Fixed in this document:
   B-M2, B-M4, B3, and B4.
 - `to_sound`'s carrier argument, the data model's missing `f0` and
   `bands`, and the old `blobs.py` name. Answered by dated notes in "What
-  sonore provides", "Data model" and "Order of work".
+  sonore provides", "Data model", and "Order of work".
 
 Filed as issues:
 
@@ -538,9 +538,9 @@ Filed as issues:
   (2026-12-30, later: fixed in #139; the picture's peak is taken over
   rates of 1 Hz and up, the ones the plane shows.)
 
-Not taken up: none.
+The headings of B-M1,
 
-## References
+B-M2, and B-M3 were reworded on 2026-12-30 to say what each measures; they read "Speed: fine behind Play without iterations; iterations are slow", "The energy lands where the blob is, at the grid's resolution", and "Depth: the default fits; much deeper does not". Not taken up: none. ## References
 
 - sonore: `src/sonore/views/modulation.py` (`ModulationBlob`,
   `ModulationSpectrum.from_blobs`, `to_sound`, `octave`), and its design
