@@ -98,7 +98,11 @@ kbd { font-size: 11px; color: var(--muted); }
 .loading.failed strong { color: var(--error); }
 .loading.failed .loading-bar, .loading.failed .loading-note, .loading.failed #loading-time { display: none; }
 .tab-caption { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
-.tabs { display: flex; gap: 2px; }
+/* The tab buttons wrap instead of running off the page: in one row they
+   need about 975 px, so at tablet widths the last tabs could be reached only
+   by scrolling the page sideways. Below 1000 px they are drawn as separate
+   buttons, which read better in two rows than tabs do. */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; }
 .tabs button { border-radius: 6px 6px 0 0; border-bottom: none; }
 .tabs button.active { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
@@ -299,6 +303,12 @@ canvas.measured {
 
 .side { width: 150px; display: flex; flex-direction: column; gap: 10px; }
 .side fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0; padding: 6px 8px 8px; }
+/* A fieldset is otherwise as wide as its widest list's longest choice (such
+   as Draw a room's "A real room, inverted (over 50 Hz to 8 kHz)"), which ran
+   past the side panel and off the page; the list shows its choices in full
+   when opened. */
+.side fieldset { min-width: 0; }
+.side select { max-width: 100%; }
 .side legend { color: var(--muted); font-size: 12px; padding: 0 4px; }
 .choice { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
 .choice kbd { margin-left: auto; }
@@ -348,10 +358,11 @@ main[data-tab="scatter_events"] > .result { margin-right: 470px; }
   /* the side panel above the plots, which take the whole width */
   .draw-speech-body, .draw-spectrogram-body, .draw-modulation-body, .erase-modulation-body, .erase-spectrogram-body, .draw-path-body, .quilt-sound-body, .match-texture-body, .draw-room-body, .draw-harmonics-body { flex-direction: column-reverse; align-items: stretch; }
   .side { width: 100%; flex-direction: row; flex-wrap: wrap; }
-  /* the tab buttons wrap instead of running off the page */
-  .tabs { flex-wrap: wrap; }
-  .tabs button { border-radius: 6px; border-bottom: 1px solid var(--line); }
   .result, main[data-tab="scatter_events"] > .result { margin-right: 10px; }
+}
+
+@media (max-width: 1000px) {
+  .tabs button { border-radius: 6px; border-bottom: 1px solid var(--line); }
 }
 
 .log { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }

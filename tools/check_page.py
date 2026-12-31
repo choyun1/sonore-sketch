@@ -554,9 +554,24 @@ def main() -> None:
             assert page_document_in(page)["match_texture"]["iterations"] == 2
             expect(status).to_contain_text("Made", timeout=120_000)
             expect(page.locator("#tab-match_texture .texture-note")).to_contain_text("of the 8 classes imposed")
+            # A sound too short for C2 is refused; Undo goes back to the sound
+            # made before, and the status line and the note say so again
+            # instead of keeping the refusal.
+            before_refusal = len(errors)
+            page.check("#tab-match_texture .keep[value=c2]")
+            expect(status).to_contain_text("Made", timeout=120_000)
+            page.fill("#duration", "0.1")
+            page.press("#duration", "Enter")
+            expect(status).to_contain_text("C2 needs at least", timeout=60_000)
+            expect(page.locator("#tab-match_texture .texture-note")).to_contain_text("Not made")
+            page.click("#undo")
+            expect(status).to_contain_text("Made")
+            expect(page.locator("#tab-match_texture .texture-note")).to_contain_text("classes imposed match")
+            # the local server answers the refusal with HTTP 400, as above
+            errors[before_refusal:] = [e for e in errors[before_refusal:] if "400 (Bad Request)" not in e]
             page.click(".tabs [data-tab=draw_speech]")
             expect(status).to_contain_text("Made", timeout=60_000)
-            print("Match a texture: the result, its source, and the bars are drawn; iterations and the groups kept apply")
+            print("Match a texture: the result, its source, and the bars are drawn; iterations and the groups kept apply; Undo after a refusal says the sound is made")
 
             # The Draw a room tab: the room and the result are made and drawn
             # with the measured RT60; a stroke on the curve, a room to start
@@ -1066,6 +1081,17 @@ def main() -> None:
             assert recorded["erase_spectrogram"]["source"] == "file" and 1.0 < recorded["duration"] < 5, recorded["duration"]
             expect(status).to_contain_text("Made", timeout=120_000)
             print(f"Erase spectrogram: Record took {recorded['duration']} s from the microphone and was heard")
+            # Nothing on any tab runs past the right edge of the window, at a
+            # tablet's width or a laptop's (a list's long choice once widened
+            # Draw a room's side panel at 1280 px, and the row of tab buttons
+            # ran off the page below about 975 px).
+            for width in (800, 1280):
+                page.set_viewport_size({"width": width, "height": 900})
+                for button in page.locator(".tabs [data-tab]").all():
+                    button.click()
+                    overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+                    assert overflow <= 0, f"{button.get_attribute('data-tab')} runs {overflow} px past the right edge of a {width} px window"
+            print("every tab fits windows 800 and 1280 px wide")
             if args.screenshot:
                 page.screenshot(path=args.screenshot)
             browser.close()

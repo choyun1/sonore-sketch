@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { START_DURATION, clearTab, defaultPage, isStartingPage, openDocument, resetTab, stretchPage, tabState, upgrade, withTabState } from "../../app/document.js";
+import { START_DURATION, clearTab, defaultPage, emptySource, isStartingPage, openDocument, resetTab, stretchPage, tabState, upgrade, withTabState } from "../../app/document.js";
 import * as drawSpectrogram from "../../app/draw_spectrogram/model.js";
 import * as eraseModulation from "../../app/erase_modulation/model.js";
 import * as eraseSpectrogram from "../../app/erase_spectrogram/model.js";
@@ -123,4 +123,19 @@ test("Reset puts the tab shown back as the page opened, the others stay", () => 
   assert.deepEqual(reset.draw_modulation.items, []);
   assert.deepEqual(resetTab(changed, "draw_speech").draw_speech, defaultPage().draw_speech); // with no start, the defaults
   assert.equal(resetTab(changed, "draw_modulation", defaultPage("draw_modulation")).duration, 2); // a tab's own starting duration
+});
+
+test("emptySource names a cleared source tab, and nothing else", async () => {
+  const page = defaultPage();
+  for (const tab of ["quilt_sound", "draw_room", "match_texture"]) {
+    for (const source of ["draw_spectrogram", "draw_modulation"]) {
+      const taking = { ...page, [tab]: { ...page[tab], source } };
+      assert.equal(await emptySource(taking, tab), null, `${tab} from the starting ${source}`);
+      const cleared = await clearTab(taking, source);
+      assert.match(await emptySource(cleared, tab), source === "draw_spectrogram" ? /nothing painted/ : /no blobs/, `${tab} from a cleared ${source}`);
+    }
+  }
+  // Draw a voice only measures its source when asked, so a cleared one does not stop its sound
+  const voice = await clearTab({ ...page, draw_voice: { ...page.draw_voice, source: "draw_modulation" } }, "draw_modulation");
+  assert.equal(await emptySource(voice, "draw_voice"), null);
 });

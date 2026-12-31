@@ -190,6 +190,30 @@ export function soundState(page, tab) {
   return heard;
 }
 
+// Why the tab whose drawing `tab` takes as its source has no sound to give,
+// or null. The Draw spectrogram tab with nothing painted and the Draw
+// modulation tab with no blobs say so on their own tabs; a tab that takes
+// one of them as its source (Quilt a sound, Draw a room, Match a texture)
+// said "Synthesis failed" instead and pointed to Reset, which does not help.
+export async function emptySource(page, tab) {
+  if (tab === "draw_voice") return null; // its source is only measured, when asked (soundState)
+  const source = page[tab]?.source;
+  if (source === "draw_modulation" && !page.draw_modulation?.items?.length) {
+    return "The Draw modulation tab, this tab's source, has no blobs yet: add one there, or choose another source.";
+  }
+  if (source === "draw_spectrogram") {
+    const section = tabState(page, "draw_spectrogram");
+    let bytes;
+    try {
+      bytes = await drawSpectrogram.decodeLevels(section.levels, drawSpectrogram.rows(section) * section.columns);
+    } catch {
+      return null; // a painting that cannot be read: synthesis says what is wrong with it
+    }
+    if (drawSpectrogram.isSilent(bytes, section)) return "The Draw spectrogram tab, this tab's source, has nothing painted yet: paint there, or choose another source.";
+  }
+  return null;
+}
+
 // What Draw a voice measures to take its source or copy its filter from a
 // sound (draw_voice.md, S6): its state with the source's own drawing or recording, as on
 // Quilt a sound (sonore_sketch.draw_voice.measure_steps).

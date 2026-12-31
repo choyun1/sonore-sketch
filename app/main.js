@@ -10,7 +10,7 @@ import { Log } from "./log.js";
 import { drawWaveform } from "./plot.js";
 import { encodeState, stateFromHash, tabFromHash } from "./share.js";
 import { useLiveAnalysis } from "./sources.js";
-import { clearTab, defaultPage, forLink, isStartingPage, openDocument, resetTab, soundState, stretchPage, measureState, tabState, withRecording, withTabState } from "./document.js";
+import { clearTab, defaultPage, emptySource, forLink, isStartingPage, openDocument, resetTab, soundState, stretchPage, measureState, tabState, withRecording, withTabState } from "./document.js";
 import { createDrawModulationTab } from "./draw_modulation/tab.js";
 import { createEraseModulationTab } from "./erase_modulation/tab.js";
 import { createScatterEventsTab } from "./scatter_events/tab.js";
@@ -103,7 +103,7 @@ const engine = new LatestOnly(
 useLiveAnalysis(() => engine.live); // a recording's spectrogram as it is made (streaming.md, L6)
 
 const player = new Player();
-let result = null; // {key, page, sound}: the last sound made, from which tab's state
+let result = null; // {key, page, sound, said}: the last sound made, from which tab's state, and what the status line said of it
 
 function status(text, error = false) {
   ui.status.textContent = text;
@@ -363,10 +363,17 @@ async function synthesize({ play }) {
   if (result?.key === key) {
     running = null;
     showProgress(null);
+    // Back to a drawing whose sound is already made (as after Undo): show it
+    // and say so again, or a failure since then would still be on the status
+    // line and the tab's note while this sound plays.
+    if (ui.status.classList.contains("error") && result.said) {
+      showResult();
+      status(result.said);
+    }
     if (play) start(result.sound);
     return result.sound;
   }
-  const blocked = await tab.blocked?.();
+  const blocked = (await tab.blocked?.()) || (await emptySource(page, tab.id));
   if (thisRequest !== latestRequest) return null; // a newer drawing came while this tab read its own
   if (blocked) {
     running = null;
@@ -381,9 +388,9 @@ async function synthesize({ play }) {
   if (madeAheadSound) {
     running = null;
     showProgress(null);
-    result = { key, page, sound: madeAheadSound };
+    result = { key, page, sound: madeAheadSound, said: ready ? `Made ${page.duration} s ahead of time.` : "Made ahead of time: press Play. Your own drawings are made once sonore has loaded." };
     showResult();
-    status(ready ? `Made ${page.duration} s ahead of time.` : "Made ahead of time: press Play. Your own drawings are made once sonore has loaded.");
+    status(result.said);
     if (!player.playing) {
       ui.play.disabled = false;
       ui.play.textContent = "▶ Play";
@@ -438,15 +445,15 @@ async function synthesize({ play }) {
   }
   if (!sound) return null; // a newer drawing replaced this request
   if (!stillShown()) return null;
-  result = { key, page, sound };
-  showResult();
   // the whole wait, pictures of the result included; the log also has synthesis alone
   const waited = (performance.now() - askedAt) / 1000;
-  status(
+  const said =
     heardAfter === null
       ? `Made ${page.duration} s in ${waited.toFixed(2)} s.`
-      : `Made ${page.duration} s in ${heardAfter.toFixed(2)} s, measured in ${waited.toFixed(2)} s.`,
-  );
+      : `Made ${page.duration} s in ${heardAfter.toFixed(2)} s, measured in ${waited.toFixed(2)} s.`;
+  result = { key, page, sound, said };
+  showResult();
+  status(said);
   log.info(`made ${page.duration} s in ${waited.toFixed(2)} s (synthesis ${sound.synthesisSeconds.toFixed(2)} s)`);
   if (asking.play && stillShown()) start(sound);
   return sound;
