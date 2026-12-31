@@ -97,7 +97,7 @@ def test_the_longest_duration_is_the_same_everywhere():
     html = (root / "index.html").read_text()
     label = re.search(r'<label class="duration".*?</label>', html, re.S).group(0)
     assert f'max="{seconds}"' in label and f"up to {seconds} s" in label and f"(max {seconds})" in label
-    assert f"(up to {seconds} s on every tab)" in (root / "README.md").read_text()
+    assert f"(up to {seconds} s on every tab)" in (root / "docs" / "guide.md").read_text()
 
 
 def test_the_page_colors_levels_with_matplotlibs_magma_as_sonore_does():
