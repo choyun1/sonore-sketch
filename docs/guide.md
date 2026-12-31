@@ -9,8 +9,9 @@ them. [How the sound is made](method.md) explains what each tab computes.
 Each tab's starting drawing plays at once: its sound is made ahead of time.
 Your own drawings are made by Python, NumPy, SciPy, and sonore in the browser,
 which take several seconds to start on every visit even when the browser has
-them cached (about 3 s of it is `import sonore`); the first visit also
-downloads them. You can draw while they load. After that, a sound is made
+them cached; the first visit also downloads them. The page ships these
+modules already compiled, which saves about 2 s of the wait
+([design/startup.md](design/startup.md)). You can draw while they load. After that, a sound is made
 each time you finish a change.
 
 These controls work the same way on every tab:

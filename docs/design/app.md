@@ -400,6 +400,11 @@ machine is about 5 times slower than the GitHub runner above). The
 snapshot result still holds on Pyodide 314.0.8: a rerun of
 `tools/try_snapshot.py` gives the same refusal of the full snapshot and a
 working 31.5 MB boot snapshot.
+*Since then (2026-12-31):* about 2 s of the wait for the visitor's own
+drawings is gone on later visits (median 7.65 s to 5.4 s in headless
+Chromium, `startup.md`, S2): the page ships its Python modules compiled,
+because Pyodide's packages hold only source and compiling it was 2.6 s of a
+4.6 s import (`startup.md`, B1).
 
 **D7. Which tabs, in which order.**
 *Recommended:* in order of rising abstraction, as Cho asked (2026-10-04):

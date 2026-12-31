@@ -81,10 +81,16 @@ Six things to keep in step:
   made by `tools/make_hrirs.py` from MIT's SOFA file; the worker fetches
   that file the first time the tab makes a sound.
 
+The compiled Python files that the worker unpacks before importing,
+`app/python-bytecode.tar.gz`, need no such step: the Pages workflow makes
+them with `tools/make_bytecode.py` at each deploy. A page served from a
+checkout has none and compiles the source, unless you run that script first.
+
 ## Design documents
 
 Every tab is designed before it is built, in `docs/design/`: `app.md` for
-the page as a whole, and `tabs/` for each tab (`draw_speech.md` for Draw speech, `draw_voice.md` for Draw a voice,
+the page as a whole, `startup.md` for how its Python start-up is
+shortened, and `tabs/` for each tab (`draw_speech.md` for Draw speech, `draw_voice.md` for Draw a voice,
 `draw_harmonics.md` for Draw harmonics, `draw_spectrogram.md` for Draw spectrogram, `draw_modulation.md` and `bands.md` for Draw modulation,
 `erase_spectrogram.md` for Erase spectrogram, `erase_modulation.md` for Erase modulation, `draw_path.md`
 for Draw path, `draw_room.md` for Draw a room, `scatter_events.md` for Scatter events, `match_texture.md` for Match a texture).

@@ -173,3 +173,27 @@ def test_only_links_to_other_sites_open_a_new_tab():
         href = re.search(r'href="([^"]*)"', tag)
         outside = bool(href) and re.match(r"https?://(?!choyun1\.github\.io/)", href.group(1))
         assert ('target="_blank"' in tag) == bool(outside), tag
+
+
+def test_the_compiled_python_files_cover_what_the_worker_imports_and_are_deployed():
+    # tools/make_bytecode.py compiles what the worker imports before it says
+    # it is ready; a module the worker starts importing there must be added to
+    # its IMPORTS, or every visit compiles it again (startup.md, B4). The Pages
+    # workflow makes the archive under the name the worker fetches (B2).
+    root = Path(__file__).resolve().parents[1]
+    worker = (root / "app" / "worker.js").read_text()
+    load = worker[worker.index("async function load()") :]
+    load = load[: load.index("\n}\n")]
+    python = "\n".join(re.findall(r"runPython\(\s*`([^`]*)`", load) + re.findall(r'runPython\(\s*"([^"]*)"', load))
+    imported = set(re.findall(r"^\s*from ([\w.]+) import", python, re.MULTILINE))
+    for names in re.findall(r"^\s*import ([\w., ]+)", python, re.MULTILINE):
+        imported |= {name.strip() for name in names.split(",")}
+    assert {"sonore", "sonore_sketch.page"} <= imported  # the parsing still finds the worker's imports
+    tool = (root / "tools" / "make_bytecode.py").read_text()
+    compiled = set(re.search(r'IMPORTS = "import ([^"]+)"', tool).group(1).split(", "))
+    assert imported - {"json", "sys"} <= compiled  # the standard library is in Pyodide's zip, which the archive cannot hold
+    archive = re.search(r'const BYTECODE = "([^"]+)"', worker).group(1)
+    assert re.search(r'ARCHIVE = ROOT / "app" / "([^"]+)"', tool).group(1) == archive
+    pages = (root / ".github" / "workflows" / "pages.yml").read_text()
+    assert pages.index("python tools/make_bytecode.py") < pages.index("cp -r app _site/")
+    assert f"app/{archive}" in (root / ".gitignore").read_text()  # made at each deploy, never committed
