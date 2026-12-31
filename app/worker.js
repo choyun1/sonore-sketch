@@ -32,6 +32,17 @@ const SONORE_WHEEL =
 // deploy the browser can still run its kept copy of this file, and an old list
 // here would leave a new module out of the new package.
 const PYTHON_FILES = "files.json";
+// The bytecode of the modules imported below, compiled ahead of time by
+// tools/make_bytecode.py when the page is deployed. Pyodide's NumPy and SciPy
+// and sonore's wheel hold only source, so without it every visit compiles
+// about 600 modules (2.6 s of a 4.6 s import in headless Chromium,
+// tools/measure_compile.py). Each file holds a hash of its source, so Python
+// uses it only where the source is the one it was made from (and compiles the
+// source otherwise). When the archive is missing, as when the page is served
+// from a checkout, the modules are compiled as before (docs/design/startup.md,
+// B1-B3).
+const BYTECODE = "python-bytecode.tar.gz";
+const BYTECODE_WAIT_MS = 1000; // longer than reading it from the HTTP cache, shorter than the 2.6 s it saves
 
 let steps = null;
 let python = null; // the Pyodide instance, once loaded
@@ -119,8 +130,18 @@ async function load() {
   await pyodide.loadPackage(["numpy", "scipy", SONORE_WHEEL], { errorCallback: (text) => problems.push(text) });
   if (problems.length) throw new Error(`could not load the packages: ${problems.join("; ")}`);
   phase("packages");
+  // Asked for only now, so that on a first visit its 6 MB does not slow the
+  // downloads of Pyodide and the packages, which every sound needs. If it has
+  // not arrived within BYTECODE_WAIT_MS, the modules are compiled this time and
+  // the download goes on, so the browser has it for the next visit
+  // (startup.md, B5).
+  const bytecode = fetch(new URL(BYTECODE, self.location))
+    .then((response) => (response.ok ? response.arrayBuffer() : null))
+    .catch(() => null);
   pyodide.FS.mkdirTree(FOLDER);
   for (const [name, text] of await sources) pyodide.FS.writeFile(`${FOLDER}/${name}`, text);
+  const archive = await Promise.race([bytecode, new Promise((resolve) => setTimeout(() => resolve(null), BYTECODE_WAIT_MS))]);
+  phase(unpackBytecode(pyodide, archive) ? "compiled files unpacked" : "no compiled files");
   python = pyodide;
   progress(`Importing sonore… (${seconds()} s)`);
   steps = pyodide.runPython(`
@@ -139,6 +160,23 @@ lambda text: handle_steps(json.loads(text))
     seconds: Number(seconds()),
     phases: phases.join(", "),
   });
+}
+
+// The archive's paths start at the root ("lib/python3.14/site-packages/...",
+// "home/pyodide/sonore_sketch/..."). A server may already have undone its gzip
+// (Content-Encoding), so the format is read from its first bytes. Any failure
+// leaves Python to compile the source, which is slower but the same.
+function unpackBytecode(pyodide, archive) {
+  if (!archive) return false;
+  const bytes = new Uint8Array(archive);
+  try {
+    pyodide.unpackArchive(archive, bytes[0] === 0x1f && bytes[1] === 0x8b ? "gztar" : "tar", { extractDir: "/" });
+    return true;
+  } catch (error) {
+    const reason = error.message.trim().split("\n").pop(); // the Python exception's last line, not its traceback
+    progress(`Could not unpack the compiled Python files (${reason}); compiling them instead…`);
+    return false;
+  }
 }
 
 function loadHrirs() {

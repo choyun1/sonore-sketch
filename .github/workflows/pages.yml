@@ -3,7 +3,9 @@ name: pages
 # Publish the page to GitHub Pages once the tests pass on main, so it can be
 # used without running tools/serve.py and a broken main is never published.
 # The page is static: index.html, app/, and the Python package the Pyodide
-# worker fetches (../src/sonore_sketch/*.py).
+# worker fetches (../src/sonore_sketch/*.py), plus app/python-bytecode.tar.gz,
+# which tools/make_bytecode.py makes here so that it always matches the
+# Pyodide, NumPy, SciPy, and sonore being deployed (docs/design/startup.md, B2).
 
 on:
   workflow_run:
@@ -33,6 +35,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # The compiled Python files only shorten the page's start-up: if they
+      # cannot be made (say the Pyodide CDN is down), the page is deployed
+      # without them and compiles the source in the browser, as it did before.
+      - name: Compile the page's Python ahead of time
+        continue-on-error: true
+        timeout-minutes: 15  # a stalled download fails the step instead of holding the deploy
+        run: |
+          python -m pip install -e ".[test]"
+          python -m playwright install --with-deps chromium
+          python tools/make_bytecode.py
       - name: Collect the page's files
         run: |
           mkdir -p _site/src
