@@ -3,10 +3,10 @@
 How the page shortens the wait, on every visit, until Python can make sounds
 from the visitor's own drawings.
 
-Status: B1 accepted by Cho on 2026-12-31 ("ok still on hold, do the
-precompiling", after the measurements below were shown); B2-B5 are
-Claude's recommendations, built in the same pull request for Cho to accept
-or change there. The synthesis server (#115) stays on hold.
+Status: accepted. Cho accepted B1 on 2026-12-31 ("ok still on hold, do
+the precompiling", after the measurements below were shown), and B2-B5 as
+recommended the same day ("ok all as recommended"). The synthesis server
+(#115) stays on hold.
 
 This project is AI-assisted: the document, `tools/measure_compile.py`, and
 `tools/make_bytecode.py` were drafted by Claude (Claude Code), for Cho to
@@ -129,6 +129,7 @@ needs the Pyodide CDN and PyPI and installs Chromium, which was not timed.
 The step may fail, or time out after 15 minutes, without stopping the
 deploy, which then ships without the archive (B5). A page served from a checkout has no
 archive unless `tools/make_bytecode.py` is run there.
+*Accepted by Cho (2026-12-31).*
 
 **B3. Checked or unchecked `.pyc`.** (a) Checked-hash files: Python hashes
 each source before using its `.pyc`; (b) unchecked-hash files, used without
@@ -139,6 +140,7 @@ that version's old code with no sign. A scratch run in CPython 3.13
 confirmed it: a checked `.pyc` of `X = "old"` was ignored after the source
 became `X = "new"`. The cost of hashing each source was not measured separately; it is
 included in S2's import times.
+*Accepted by Cho (2026-12-31).*
 
 **B4. Which modules.** (a) Those the worker has imported when it says it is
 ready (`import sonore, sonore_sketch.page, sonore_sketch.live`: 643 files,
@@ -151,6 +153,7 @@ loads, so its archive would be larger for every visitor.
 `tests/test_page.py` checks that every module the worker's start-up
 Python imports by name, other than the standard library's, is in
 `make_bytecode.py`'s list.
+*Accepted by Cho (2026-12-31).*
 
 **B5. When the archive is fetched, and when it is missing.** (a) Fetch it
 once the packages have loaded, and use it only if it arrives within 1 s,
@@ -169,6 +172,7 @@ the way), and on a failure to unpack says why in the progress line and the
 Log and compiles the source. The Log's "loaded in" line names the step
 "compiled files unpacked", or "no compiled files"; "unpacked" does not
 show whether Python then used every file.
+*Accepted by Cho (2026-12-31).*
 
 ## Order of work
 
