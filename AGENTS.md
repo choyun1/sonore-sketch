@@ -14,7 +14,7 @@ links.
 
 ## Read first
 
-- README, "Development": how the page and the Python half fit together,
+- [docs/development.md](docs/development.md): how the page and the Python half fit together,
   one name per tab across folders, modules, tests, and design docs, and the
   six things to keep in step (the sonore pin in two places, the worker's
   wheel list, the synthesis server, the examples, `files.json`, the HRIRs).
@@ -59,7 +59,7 @@ pass.
   fixture (`python tests/test_fingerprints.py`), say why in the pull
   request, and add an entry with the change's size to `CHANGELOG.md`.
 - **Old saved files and links keep opening,** including those with the
-  pre-2026-10-20 ids the README lists.
+  pre-2026-10-20 ids docs/development.md lists.
 - **Writing:** American spelling, readable variable names (field-standard
   short names such as `fs` and `f0` are fine), and say only what the tests
   and measurements show.
