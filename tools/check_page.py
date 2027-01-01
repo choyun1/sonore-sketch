@@ -450,7 +450,8 @@ def main() -> None:
 
             # The Scatter events tab: the example plays; a stroke on the rate
             # track makes the rate rise, and is heard; a slider applies when
-            # let go; New draw changes the seed; Clear makes the rate flat.
+            # let go; New draw changes the seed; Clear makes the rate flat; the
+            # Event rate box sets one rate.
             page.click(".tabs [data-tab=scatter_events]")
             expect(page.locator("#tab-scatter_events")).to_be_visible()
             expect(status).to_contain_text("Made", timeout=60_000)
@@ -462,6 +463,8 @@ def main() -> None:
             rate = page_document_in(page)["scatter_events"]["rate"]
             drawn_rate = rate[1][1:-1]  # the ends outside the stroke keep the starting 10 per second
             assert isinstance(rate, list) and max(drawn_rate) > 100 and drawn_rate[-1] > 10 * drawn_rate[0], rate
+            rate_typed = page.locator("#tab-scatter_events .rate-knob .slider-value")
+            assert rate_typed.input_value() == ""  # empty while the drawn rate varies
             expect(status).to_contain_text("Made", timeout=120_000)
             # a stroke drawn back and forth keeps only its newest pass, not a
             # zigzag between passes: back and forth at two heights, ending low
@@ -492,6 +495,12 @@ def main() -> None:
             expect(status).to_contain_text("Made", timeout=120_000)
             page.click("#clear")
             assert page_document_in(page)["scatter_events"]["rate"] == 10
+            expect(status).to_contain_text("Made", timeout=120_000)
+            # the Event rate box sets the whole track to one rate, kept to three digits
+            rate_typed.fill("25.04")
+            rate_typed.press("Enter")
+            assert page_document_in(page)["scatter_events"]["rate"] == 25
+            assert rate_typed.input_value() == "25"
             expect(status).to_contain_text("Made", timeout=120_000)
             page.select_option("#tab-scatter_events select.event", "pip")
             expect(status).to_contain_text("Made", timeout=120_000)

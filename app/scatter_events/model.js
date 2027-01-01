@@ -134,6 +134,43 @@ export function stretchSection(section, from, to) {
   return withRate(section, ratePoints(section, from).map(([t, rate]) => [t * factor, rate]));
 }
 
+// The Event rate box and slider set the whole track to one rate. The
+// slider moves by equal ratios from 1 to 1000 per second, as the track's
+// axis does, and keeps three significant digits, as a drawn rate does.
+
+// The one rate the box shows, or null while the drawn rate varies over time.
+export const flatRate = (section) => (typeof section.rate === "number" ? section.rate : null);
+
+// The slider's position for the track: its rate while flat; while it varies,
+// its average over time on the log axis (the geometric mean, sampled at 200
+// moments), so the slider sits in the middle of what was drawn.
+export function rateToSlider(section, duration) {
+  const [low, high] = RATE_RANGE;
+  let rate = flatRate(section);
+  if (rate === null) {
+    const count = 200;
+    let sum = 0;
+    for (let i = 0; i < count; i++) sum += Math.log(rateAt(section, duration, ((i + 0.5) / count) * duration));
+    rate = Math.exp(sum / count);
+  }
+  return Math.round((Math.log(rate / low) / Math.log(high / low)) * SLIDER_STEPS);
+}
+
+// The rate at a slider position, 0 to SLIDER_STEPS.
+export function rateFromSlider(position) {
+  const [low, high] = RATE_RANGE;
+  const fraction = Math.min(1, Math.max(0, position / SLIDER_STEPS));
+  return roundRate(clampRate(low * (high / low) ** fraction));
+}
+
+// The rate typed in the box, kept to 1 to 1000 per second and three
+// significant digits, or null when it is not a number.
+export function rateFromTyped(text) {
+  const typed = Number(text);
+  if (String(text).trim() === "" || !Number.isFinite(typed)) return null;
+  return roundRate(clampRate(typed));
+}
+
 // Raise an Error saying what is wrong with a state from a file or a link;
 // sonore_sketch.scatter_events.check checks the same.
 export function check(state) {
