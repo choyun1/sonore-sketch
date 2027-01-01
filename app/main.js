@@ -4,6 +4,7 @@
 // `commit` callback when an edit ends, and a picture of the last result.
 
 import { Player, wavBlob } from "./audio.js";
+import { countEvent } from "./count.js";
 import { LatestOnly, createEngine, readResult } from "./engine.js";
 import { History } from "./history.js";
 import { Log } from "./log.js";
@@ -193,6 +194,7 @@ const tabs = {
 // The tab shown is not an edit (undo does not switch tabs); it is saved with
 // the document, so a link opens on the tab it was made on.
 let tab = tabs[initial.tab] ?? tabs.draw_speech;
+countEvent(`tab ${tab.id}`);
 const tabButtons = [...document.querySelectorAll(".tabs [data-tab]")];
 
 function showTab() {
@@ -238,6 +240,7 @@ function switchTab(id, { synthesizes = true } = {}) {
   show();
   showResult();
   log.info(`switched to the ${id} tab`);
+  countEvent(`tab ${id}`);
   if (synthesizes) synthesize({ play: false });
 }
 for (const button of tabButtons) button.addEventListener("click", () => switchTab(button.dataset.tab));
@@ -486,6 +489,7 @@ function showResult() {
 let ticking = false; // one playhead loop, however often a sound is restarted
 
 function start(sound) {
+  countEvent(`play ${tab.id}`);
   player.play(sound.samples, sound.fs, sound.right, sound.playbackRmsDb);
   ui.play.textContent = "■ Stop";
   if (ticking) return;

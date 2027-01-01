@@ -353,6 +353,7 @@ main[data-tab="scatter_events"] > .result { margin-right: 470px; }
   font-size: 12px;
 }
 .status .error { color: var(--error); }
+.status .counted a { color: inherit; }
 
 @media (max-width: 720px) {
   /* the side panel above the plots, which take the whole width */
