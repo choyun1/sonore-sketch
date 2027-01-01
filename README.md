@@ -65,6 +65,14 @@ drawing names the version that made it, but a later version may make a
 different sound from it. Changes to what an existing tab plays are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
+The published page counts visits with
+[GoatCounter](https://www.goatcounter.com/help/privacy), as sonore's site
+does: the totals of visits, of the tabs opened and of the tabs played,
+with no cookies and no stored IP addresses. A drawing is never sent, since
+it travels in the part of a link after "#". The counting is in
+[app/count.js](app/count.js), and it does nothing outside
+choyun1.github.io.
+
 ## Development
 
 The page is static JavaScript with no build step, and its Python half, in
