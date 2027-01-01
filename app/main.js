@@ -207,7 +207,22 @@ function showTab() {
   document.querySelector("main > .result").hidden = Boolean(tab.ownWaveform);
   document.querySelector("main").dataset.tab = tab.id; // the waveform's width follows the tab's plots (style.css)
   ui.clear.disabled = tab.clearable === false; // a tab with nothing drawn on it (Quilt a sound, Match a texture)
-  byId("tab-caption").textContent = tabButtons.find((button) => button.dataset.tab === tab.id)?.dataset.caption ?? "";
+  showCaption(tabButtons.find((button) => button.dataset.tab === tab.id));
+}
+
+// The caption says what the tab does, and its link opens the section of
+// sonore's gallery that explains the same sound, where that gallery section
+// links back to this tab. The link stays in this browser tab, as the logo's
+// does: the address always holds the drawing, less any recording (show), so
+// Back brings it back.
+function showCaption(button) {
+  const caption = byId("tab-caption");
+  caption.textContent = button?.dataset.caption ?? "";
+  if (!button?.dataset.gallery) return;
+  const link = document.createElement("a");
+  link.href = button.dataset.gallery;
+  link.textContent = button.dataset.galleryTitle;
+  caption.append(" More in sonore's gallery: ", link, ".");
 }
 
 function switchTab(id, { synthesizes = true } = {}) {
