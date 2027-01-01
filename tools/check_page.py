@@ -108,6 +108,8 @@ def main() -> None:
             expect(page.locator("#duration")).to_have_value("0.6")
             page.click(".tabs [data-tab=draw_spectrogram]")
             expect(page.locator("#duration")).to_have_value("2")
+            # the caption links to the gallery section on the same sound
+            expect(page.locator("#tab-caption a")).to_have_attribute("href", re.compile(r"/gallery/ripples\.html#h-"))
             expect(status).to_contain_text("Made", timeout=60_000)
             page.click(".tabs [data-tab=draw_speech]")
             expect(page.locator("#duration")).to_have_value("0.6")
