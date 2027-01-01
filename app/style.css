@@ -411,7 +411,7 @@ canvas.mod-pooled, canvas.mod-moment {
 }
 .side .knob .knob-name { flex: 1; }
 .side .knob input[type=range] { flex-basis: 100%; }
-.side .draw, .side .flat { display: block; width: 100%; margin-top: 4px; }
+.side .draw { display: block; width: 100%; margin-top: 4px; }
 .side select.event { width: 100%; }
 @media (max-width: 720px) {
   .scatter-events-body { flex-direction: column-reverse; }

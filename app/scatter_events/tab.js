@@ -8,7 +8,8 @@
 // tab. A slider's change is committed when it is let go (scatter_events.md, E6). Under the
 // sound's spectrogram, its modulation spectrogram (scatter_events.md, E7): the depth pooled
 // over bands, rate by time, and beside it the band x rate depth at one
-// moment, which follows the playhead, as on sonore's gallery page.
+// moment, which follows the playhead, as on sonore's gallery page. An Event
+// rate box and slider set the whole rate track to one rate.
 
 import { randomSeed } from "../seed.js";
 import { magma } from "../colormap.js";
@@ -26,19 +27,22 @@ import {
 } from "../plot.js";
 import { extendStroke, replaceSpan, simplify } from "../draw_speech/model.js";
 import {
-  DEFAULT_RATE,
   EVENTS,
   KNOBS,
   RATE_RANGE,
   TONES,
   SLIDER_STEPS,
   fromSlider,
+  flatRate,
   fromTyped,
   knobNumber,
   knobName,
   knobShown,
   rateAt,
+  rateFromSlider,
+  rateFromTyped,
   ratePoints,
+  rateToSlider,
   toSlider,
   withRate,
 } from "./model.js";
@@ -52,7 +56,9 @@ const MOD_TICKS = [2, 4, 8, 16, 32, 64]; // Hz, the modulation rates' axis
 const F_LOW = 100; // Hz, the spectrogram's lowest frequency
 const FREQUENCY_TICKS = [100, 200, 500, 1000, 2000, 5000];
 const INVALID = "rgba(128, 128, 128, 0.35)"; // a cell the modulation spectrogram cannot trust
-const RATE_MARK = "rgba(255, 255, 255, 0.85)"; // the drawn rate, dashed over the modulation pictures
+const RATE_MARK = "rgba(255, 255, 255, 0.85)"; // the drawn rate, dashed on the band x rate picture
+
+const RATE_TITLE = `How many events come each second, from ${RATE_RANGE[0]} to ${RATE_RANGE[1]}, the same throughout the sound. The box is empty while the rate drawn on the track changes over time; setting it replaces the drawing`;
 
 const EVENT_KNOBS = KNOBS.filter((entry) => entry.events !== null);
 const COPY_KNOBS = KNOBS.filter((entry) => entry.events === null);
@@ -77,7 +83,7 @@ export function createScatterEventsTab(root, { commit }) {
         <canvas class="stft" aria-label="The result's spectrogram"></canvas>
         <canvas class="mod-pooled" aria-label="The modulation spectrogram: modulation depth by rate over time, pooled over frequency bands; click to choose a moment"></canvas>
         <canvas class="mod-moment" aria-label="Modulation depth by frequency band and rate at one moment"></canvas>
-        <p class="hint">The modulation spectrogram (sonore's ModulationSpectrogram) shows how deeply the sound's envelope rises and falls at each rate, up to 64 times a second, over time. Every rate is measured over the same window, a third of the sound long and at most 1 s; the slowest rate shown holds two cycles in it (2 Hz from a 3 s sound on). The picture under it, on the same time axis, pools the bands, and the one beside them shows each band at one moment, following the sound as it plays; click the spectrogram or the pooled picture to choose the moment. Brighter is deeper, over the top 30 dB. The gray ends of the pooled picture cannot be measured: there the window runs off the sound, so near the ends the band picture shows the nearest moment that was. The dashed line is the rate you drew. Events that stand apart modulate deeply at many rates; regular ones (Regularity toward 64) put a peak on the dashed line, and fainter ones at its multiples; random ones (Regularity 1) put none there, since random timing spreads its modulation over every rate; many overlapping ones leave the shallow, even modulation of noise. It leaves out the fine structure, and rates above 64 Hz.</p>
+        <p class="hint">The modulation spectrogram (sonore's ModulationSpectrogram) shows how deeply the sound's envelope rises and falls at each rate, up to 64 times a second, over time. Every rate is measured over the same window, a third of the sound long and at most 1 s; the slowest rate shown holds two cycles in it (2 Hz from a 3 s sound on). The picture under it, on the same time axis, pools the bands, and the one beside them shows each band at one moment, following the sound as it plays; click the spectrogram or the pooled picture to choose the moment. Brighter is deeper, over the top 30 dB. The gray ends of the pooled picture cannot be measured: there the window runs off the sound, so near the ends the band picture shows the nearest moment that was. The dashed line on the band picture is the rate you drew, at that moment, when it is 64 per second or less. Events that stand apart modulate deeply at many rates; regular ones (Regularity toward 64) put a peak at the rate you drew, and fainter ones at its multiples; random ones (Regularity 1) put none there, since random timing spreads its modulation over every rate; many overlapping ones leave the shallow, even modulation of noise. It leaves out the fine structure, and rates above 64 Hz.</p>
       </div>
       <aside class="side">
         <fieldset><legend>Event</legend>
@@ -88,11 +94,13 @@ export function createScatterEventsTab(root, { commit }) {
           ${EVENT_KNOBS.map(knobField).join("")}
         </fieldset>
         <fieldset><legend>Copies</legend>
+          <label class="field knob rate-knob" title="${RATE_TITLE}"><span class="knob-name">Event rate</span>
+            <input type="number" class="slider-value" min="${RATE_RANGE[0]}" max="${RATE_RANGE[1]}" step="any" placeholder="drawn" title="${RATE_TITLE}"><span class="unit">/s</span>
+            <input type="range" min="0" max="${SLIDER_STEPS}" step="1"></label>
           ${COPY_KNOBS.map(knobField).join("")}
           <button type="button" class="draw" title="Draw new times, levels, and pitches with the same settings, and hear them">New draw</button>
-          <button type="button" class="flat" title="Set the rate back to ${DEFAULT_RATE} events per second throughout">Rate back to ${DEFAULT_RATE}/s</button>
         </fieldset>
-        <p class="hint">Drag on the rate track to draw how many events come each second. The sliders apply when you let go. Space plays.</p>
+        <p class="hint">Set one event rate above, or drag on the rate track to draw how many events come each second over time. The sliders apply when you let go. Space plays.</p>
       </aside>
     </div>`;
   const query = (selector) => root.querySelector(selector);
@@ -100,8 +108,9 @@ export function createScatterEventsTab(root, { commit }) {
   const stft = query("canvas.stft");
   const pooled = query("canvas.mod-pooled");
   const momentCanvas = query("canvas.mod-moment");
-  const ui = { event: query(".event"), tone: query(".tone"), toneField: query(".tone-field"), draw: query(".draw"), flat: query(".flat") };
-  const fields = [...root.querySelectorAll(".knob")];
+  const ui = { event: query(".event"), tone: query(".tone"), toneField: query(".tone-field"), draw: query(".draw") };
+  const rateField = { box: query(".rate-knob .slider-value"), slider: query(".rate-knob input[type=range]") };
+  const fields = [...root.querySelectorAll(".knob[data-knob]")];
 
   const style = (name, fallback) => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
 
@@ -118,7 +127,11 @@ export function createScatterEventsTab(root, { commit }) {
       field.querySelector("input[type=range]").value = toSlider(name, state[name]);
       field.querySelector(".slider-value").value = knobNumber(name, state[name]);
     }
-    ui.flat.disabled = state.rate === DEFAULT_RATE;
+    // while the drawn rate varies the box is empty (its placeholder says
+    // "drawn") and the slider sits at the drawing's average on the log axis
+    const rate = flatRate(state);
+    rateField.box.value = rate === null ? "" : String(rate);
+    rateField.slider.value = rateToSlider(state, state.duration);
   }
   ui.event.addEventListener("change", () => commit({ ...state, event: ui.event.value }));
   ui.tone.addEventListener("change", () => commit({ ...state, tone: ui.tone.value }));
@@ -144,7 +157,21 @@ export function createScatterEventsTab(root, { commit }) {
     commit(changed);
   }
   ui.draw.addEventListener("click", () => commit({ ...state, seed: randomSeed(state.seed) }, { play: true }));
-  ui.flat.addEventListener("click", () => commit({ ...state, rate: DEFAULT_RATE }));
+
+  // The Event rate box and slider make the whole track one rate; the track
+  // can be drawn over afterwards. Like the other sliders, it applies when let go.
+  function setRate(rate) {
+    if (rate === state.rate) return showSettings();
+    commit({ ...state, rate });
+  }
+  rateField.slider.addEventListener("input", () => (rateField.box.value = String(rateFromSlider(Number(rateField.slider.value)))));
+  rateField.slider.addEventListener("change", () => setRate(rateFromSlider(Number(rateField.slider.value))));
+  rateField.box.addEventListener("change", () => {
+    const typed = rateFromTyped(rateField.box.value);
+    if (typed === null) return showSettings();
+    setRate(typed);
+    showSettings(); // a rate kept differently from how it was typed (past 1000, or 4 digits) shows as kept
+  });
 
   // --- the rate track ------------------------------------------------------------------
 
@@ -289,25 +316,6 @@ export function createScatterEventsTab(root, { commit }) {
     context.fillText(text, plot.x0, plot.y0 - 6);
   }
 
-  // The drawn rate, dashed over the pooled picture on its own time and rate
-  // axes: where a peak lands when the timing is regular. Rates past the
-  // picture's top run off it.
-  function drawRateTrack(context, plot) {
-    const points = ratePoints(state, state.duration);
-    const ends = [[0, points[0][1]], ...points, [state.duration, points[points.length - 1][1]]];
-    context.save();
-    context.beginPath();
-    context.rect(plot.x0, plot.y0, plot.x1 - plot.x0, plot.y1 - plot.y0);
-    context.clip();
-    context.strokeStyle = RATE_MARK;
-    context.lineWidth = 1.5;
-    context.setLineDash([4, 3]);
-    context.beginPath();
-    ends.forEach(([t, rate], i) => (i ? context.lineTo(plot.x(t), plot.y(rate)) : context.moveTo(plot.x(t), plot.y(rate))));
-    context.stroke();
-    context.restore();
-  }
-
   function renderPooled() {
     const context = fitCanvasInCssPixels(pooled);
     const plot = pooledPlot();
@@ -332,7 +340,9 @@ export function createScatterEventsTab(root, { commit }) {
     drawAxisName(context, plot, "rate, Hz");
     drawTimeTicks(context, plot, plot.duration, 4);
     title(context, plot, "Modulation depth, pooled over bands");
-    drawRateTrack(context, plot);
+    // The drawn rate is not drawn here: it reaches 1000 per second, far past
+    // the picture's 64 Hz top, and the rate track above shows it on the same
+    // time axis. The band picture beside this one marks it at one moment.
     const at = shownTime();
     drawPlayhead(context, plot, plot.x(at), playhead !== null ? style("--error", "#d1495b") : style("--accent", "#2e86ab"));
   }

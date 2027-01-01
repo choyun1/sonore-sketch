@@ -505,6 +505,37 @@ wide [measure: every measured window is valid in every band and rate, 0.6
 and 3 s]. Near the ends, where the window runs off the sound, the band by
 rate picture shows the nearest window that was measured.
 
+## Event rate box, and the pooled picture's rate line (2027-01-01)
+
+Cho could not find where to set the rate: the only way was to drag on the
+rate track, and the only hint was the side panel's last line. Cho accepted
+an **Event rate** box and slider at the top of Copies (project chat,
+2027-01-01). It sets the whole track to one rate, from 1 to 1000 per
+second, kept to three significant digits as a drawn rate is; the track can
+be drawn over afterwards. Two choices the offer left open were made here:
+
+- **While the drawn rate varies, the box is empty** (its placeholder reads
+  "drawn") and the slider sits at the drawing's geometric mean over time
+  (sampled at 200 moments), so it starts from the middle of what was drawn.
+  Showing one number there would claim a rate the sound does not have.
+- **"Rate back to 10/s" is removed:** typing 10 does the same, and Clear
+  still makes the rate a flat 10 per second.
+
+Cho also found the dashed drawn rate on the pooled modulation picture
+unhelpful, since the rate track reaches 1000 per second and the picture
+stops at 64 Hz, so the line is off the top for most rates. The line is
+removed from the pooled picture (the coordinator's suggestion, not yet
+confirmed by Cho at the time of writing). A second axis for it was not
+used: the line means something only on the picture's own rate axis, where
+a regular train's peak sits on it, and the rate track above already shows
+the rate on the same time axis. The dashed line on the band by rate
+picture, at the moment shown, stays: it is drawn only when the rate is
+within that picture's axis.
+
+Tested in `tests/js/scatter_events.test.mjs` (the slider's range and steps,
+a typed rate, the box's empty state) and `tools/check_page.py` (a typed
+rate is kept and heard). No sound changes.
+
 ## Adversarial review (2026-12-30)
 
 A fresh Claude agent reviewed this document against its code, its sources,

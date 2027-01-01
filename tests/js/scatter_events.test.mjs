@@ -7,13 +7,17 @@ import {
   SLIDER_STEPS,
   check,
   defaultSection,
+  flatRate,
   fromSlider,
   fromTyped,
   knobNumber,
   knobName,
   knobShown,
   rateAt,
+  rateFromSlider,
+  rateFromTyped,
   ratePoints,
+  rateToSlider,
   stretchSection,
   toSlider,
   withDefaults,
@@ -118,4 +122,36 @@ test("bad states are refused", () => {
   assert.throws(() => check({ ...good, rate: 0.5 }), /rate must stay/);
   assert.throws(() => check({ ...good, rate: [[1, 0], [10, 20]] }), /must increase/);
   assert.throws(() => check({ ...good, rate: [[0], [10, 20]] }), /rate must be/);
+});
+
+test("the Event rate box shows the one rate, and is empty while the drawn rate varies", () => {
+  assert.equal(flatRate(defaultSection()), 10);
+  assert.equal(flatRate(withRate(defaultSection(), [[0, 2], [2, 200]])), null);
+});
+
+test("the Event rate slider runs from 1 to 1000 per second by equal ratios, keeping three digits", () => {
+  assert.equal(rateFromSlider(0), 1);
+  assert.equal(rateFromSlider(SLIDER_STEPS), 1000);
+  assert.equal(rateFromSlider(SLIDER_STEPS / 2), 31.6);
+  assert.equal(rateToSlider(defaultSection(), 2), Math.round(SLIDER_STEPS / 3));
+  // a slider step is 0.7% of the rate (1000 to the power 1/1000), so a rate
+  // shown on the slider reads back within that
+  for (const rate of [1, 2.5, 10, 64, 1000]) {
+    const back = rateFromSlider(rateToSlider({ rate }, 2));
+    assert.ok(Math.abs(back / rate - 1) <= 0.007, `${rate} -> ${back}`);
+  }
+  // a rate rising in a straight line from 10 to 100 per second puts the
+  // slider at its geometric mean over time, exp(mean of ln rate) = 47.5/s
+  // (from the integral of ln x from 10 to 100, over 90)
+  const rising = withRate(defaultSection(), [[0, 10], [2, 100]]);
+  assert.equal(rateFromSlider(rateToSlider(rising, 2)), 47.5);
+});
+
+test("a typed event rate is kept to 1 to 1000 per second and three digits", () => {
+  assert.equal(rateFromTyped("25"), 25);
+  assert.equal(rateFromTyped("12.345"), 12.3);
+  assert.equal(rateFromTyped("5000"), 1000);
+  assert.equal(rateFromTyped("0"), 1);
+  assert.equal(rateFromTyped(""), null);
+  assert.equal(rateFromTyped("fast"), null);
 });

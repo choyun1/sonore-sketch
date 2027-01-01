@@ -213,9 +213,11 @@ harmonic complex: its F0 and how many harmonics) or a noise burst (the
 lowest and highest frequency of its band), each 10 to 500 ms long, or an
 impact, a noise burst that dies away (its **Decay**) through a lowpass
 (its **Cutoff**: low for a knock, higher for a clap).
-Drag on the rate track to draw how many copies come each second, from 1
-to 1000 on a log axis; **Rate back to 10/s** makes it flat again, as does
-Clear. **Regularity** sets how evenly the copies are spaced at the same
+**Event rate** sets how many copies come each second, from 1 to 1000, the
+same throughout the sound. To make it change over time, drag on the rate
+track above the spectrogram (a log axis); the box is empty while the drawn
+rate varies, and typing a number or moving the slider makes it one rate
+again, as Clear does with 10 per second. **Regularity** sets how evenly the copies are spaced at the same
 rate: at 1 the gaps are random (Poisson timing), at 64 nearly like a
 clock. **Level spread** and **Pitch spread** (up to 1200 cents) draw each
 copy's level and pitch from a normal distribution. The sliders apply when
